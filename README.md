@@ -18,3 +18,8 @@ A dark chat app with servers, text channels, profiles (banners, bios, pronouns, 
 3. After about a minute, the site is live at `https://n38345159-dev.github.io/CONCORD/`.
 
 Libraries are bundled in `vendor/` (three.js r128 and nostr-tools 2.26.1).
+
+## App and download
+
+- Concord can be installed as an app (PWA): `manifest.webmanifest`, `sw.js` and `icons/`. In Chrome use the install icon in the address bar, or ⋮ → Cast, save and share → Install page as app.
+- `concord.html` is a single-file copy (the backend and Nostr library are inlined) for downloading. After changing the app, rebuild it with `python3 tools/build_single.py`.

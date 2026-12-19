@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Concord</title>
+<title>CONCORD</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17181c">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="Concord is a dark chat app with servers, text channels, user profiles with banners, bios, pronouns, statuses and IDs, an owner role with server settings, a live member list and a typing indicator, plus friend requests and direct messages, in the style of Discord. It has a built-in game button that launches Bloxro, a blocky 3D multiplayer obby game in the style of Roblox where everyone online runs the same obstacle course together, with chat bubbles and a leaderboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -306,6 +310,7 @@ html{overflow:hidden}
 #emo .emoh{grid-column:1/-1;font:700 11px Inter;color:var(--mute);padding:4px 4px 2px;display:flex;justify-content:space-between;align-items:center}.emoadd{font:700 11px Inter!important;height:auto!important;padding:3px 8px;background:var(--hov)}#emo button img{width:28px;height:28px;object-fit:contain}.emonone{grid-column:1/-1;font-size:12px;color:var(--mute);padding:2px 4px 6px}
 #emo{max-height:340px;overflow-y:auto}
 .apimg.emo{width:64px;height:64px}.myemo{display:flex;flex-direction:column;gap:6px}.myemoi{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:8px;padding:6px 8px}.myemoi img{width:32px;height:32px;object-fit:contain}.myemoi small{color:var(--mute);flex:1}
+.getapp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.getapp a.sbtn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
 .rolebox{background:var(--hov);border-radius:10px;padding:8px 10px;margin-bottom:8px}.rcol{width:28px;height:28px;border-radius:50%;flex:none}.perms{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.perm{display:inline-flex!important;align-items:center;gap:5px;font:500 13px Inter!important;margin:0!important;color:var(--ink)!important;text-transform:none!important}
 .pacts button{flex:1}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -393,10 +398,14 @@ html{overflow:hidden}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!$('#settings').classList.contains('hide')&&tab==='account')renderSettings()});
+addEventListener('appinstalled',()=>{installEvt=null});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!document.documentElement.dataset.singleFile)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const isApp=()=>matchMedia('(display-mode: standalone)').matches;
 addEventListener('beforeunload',e=>{if(LS.get('askClose',true)){e.preventDefault();e.returnValue=''}});
 const rid=()=>Math.random().toString(36).slice(2,10);
 const cid=LS.get('cid',null)||rid();LS.set('cid',cid);
@@ -460,6 +469,7 @@ function renderSettings(){
   renderTabs();const d=draft;let h='';
   if(tab==='account'){
     h=`<label>Theme</label><div class="stat themes">${THEMES.map(([k,l])=>`<button type="button" data-thm="${k}" class="${LS.get('theme','dark')===k?'on':''}">${l}</button>`).join('')}</div>
+    <label>Get the app</label><div class="getapp">${isApp()?'<span class="hint" style="margin:0">✅ You’re using the Concord app.</span>':installEvt?'<button type="button" class="sbtn go" id="instApp">📲 Install Concord app</button>':document.documentElement.dataset.singleFile?'':'<span class="hint" style="margin:0">📲 To install: Chrome menu <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app</b> (or the install icon in the address bar).</span>'}${document.documentElement.dataset.singleFile?'<span class="hint" style="margin:0">📄 You’re using the downloaded Concord file.</span>':'<a class="sbtn" href="concord.html" download="concord.html">⬇️ Download Concord file</a>'}</div>
     <label class="perm" style="margin-top:12px"><input type="checkbox" id="fAskClose" ${LS.get('askClose',true)?'checked':''}> Ask “are you sure?” before closing the tab</label>
     <label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div><div class="norealname" id="nrn1">🚫 No real names allowed! Use a nickname.</div>
     <label for="fDisp">Display name</label><input type="text" id="fDisp" maxlength="32" value="${esc(d.display)}" placeholder="What people see in chat"><div class="norealname" id="nrn2">🚫 No real names allowed! Use a nickname.</div>${firstRun&&rulesList().length?`<label>${esc(srv.name)} rules</label><ol class="rules sm">${rulesList().map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="hint">By joining, you agree to follow these rules.</div>`:''}
@@ -530,6 +540,7 @@ $('#tabBody').addEventListener('input',e=>{const t=e.target;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),draft,true)});
 $('#tabBody').addEventListener('click',e=>{
   const s=e.target.closest('.sw button');if(s){const k=s.parentElement.dataset.key;if(k.startsWith('av.'))draft.av[k.slice(3)]=s.dataset.c;else draft[k]=s.dataset.c;renderSettings();return}
+  if(e.target.id==='instApp'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;renderSettings()});return}
   const th=e.target.closest('[data-thm]');if(th){LS.set('theme',th.dataset.thm);applyTheme(th.dataset.thm);renderSettings();return}
   const st=e.target.closest('[data-st]');if(st){draft.status=st.dataset.st;renderSettings();return}
   if(e.target.id==='fPicRm'){draft.pic='';renderSettings();return}
@@ -594,7 +605,7 @@ function switchCh(id){if(!channels().find(c=>c.id===id))id=channels()[0].id;cur=
 function markSeen(){const l=cache[cur]||[];seen[cur]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
 const CONCORD_LOGO=$('#homeBtn').innerHTML;
 function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`:CONCORD_LOGO}
-function applySrv(){document.title=srv.name;$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
+function applySrv(){$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
 /* ---------- roles & moderation ---------- */
 const PERMS=[['timeout','Timeout members'],['ban','Ban members'],['del','Delete messages'],['approve','Approve images'],['ping','Ping @everyone & any role']];
@@ -1145,7 +1156,7 @@ $('#feed').addEventListener('submit',e=>{if(e.target.id!=='addFr')return;e.preve
   renderFriends()});
 $('#chans').addEventListener('click',e=>{const d=e.target.closest('[data-dm]');if(d){openDm(d.dataset.dm);return}if(e.target.closest('[data-friends]'))openFriends()});
 $('#dmBtn').onclick=()=>{if(mode==='server'){mode=dmWith&&canDm(dmWith)?'dm':'friends';LS.set('mode',mode);refreshAll(true)}else app.classList.add('shownav')};
-function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server');const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n)}
+function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server');const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n);const dmn=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0);document.title=dmn?'CONCORD ('+dmn+')':'CONCORD'}
 function initSocial(){
   if(!dmReady())return;
   db.collection('social').onSnapshot(s=>{Object.keys(socials).forEach(k=>delete socials[k]);s.docs.forEach(d=>socials[d.id]=d.data());syncDmSubs();renderChans();if(mode==='friends')renderFriends();renderMembers()},()=>{});
