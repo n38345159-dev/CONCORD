@@ -183,10 +183,12 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
       <div id="edbar" class="hide">Editing message · <button type="button" id="edCancel">cancel</button></div>
       <div class="cbox">
         <textarea id="msg" rows="1" maxlength="1000" placeholder="Message #general"></textarea>
+        <button type="button" class="ib gifb" id="gifBtn" aria-label="GIFs">GIF</button>
         <button type="button" class="ib" id="emoBtn" aria-label="Emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></svg></button>
         <button type="submit" class="ib" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
       </div>
       <div id="emo" class="hide"></div>
+      <div id="gifpop" class="hide"></div>
       <div id="mpop" class="hide" role="listbox" aria-label="Mention someone"></div>
     </form>
   </main>
@@ -295,6 +297,13 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 .bottag{background:#5865f2;color:#fff;font:700 10px Inter;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}.botmsg .tx{line-height:1.55}.rules{margin:8px 0;padding-left:22px}.rules li{margin:4px 0}.rules.sm{font-size:14px;background:var(--in);border-radius:10px;padding:10px 10px 10px 30px}
 #mpop{position:absolute;left:14px;right:14px;bottom:calc(100% - 6px);background:var(--side);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0005;padding:6px;z-index:20;max-height:320px;overflow-y:auto}.mph{font:700 11px Inter;color:var(--mute);padding:4px 8px 6px}.mpi{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:8px;text-align:left}.mpi.on,.mpi:hover{background:var(--hov)}.mpi small{color:var(--mute);margin-left:auto}.mpi .av{width:28px;height:28px;font-size:13px}
 .themes{grid-template-columns:repeat(3,1fr)!important}
+.gifb{font:800 11px Inter!important;border:2px solid currentColor;border-radius:6px;width:auto!important;padding:0 5px;height:24px!important;margin:auto 2px;opacity:.85}
+#gifpop{position:absolute;bottom:64px;right:14px;width:min(420px,calc(100% - 28px));height:380px;background:var(--side);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0004;z-index:21;display:flex;flex-direction:column;padding:8px;gap:6px}#gifpop.hide{display:none}#gifQ{background:var(--in);border:0;border-radius:8px;padding:9px 10px;color:var(--ink);font:500 14px Inter}#gifGrid{flex:1;overflow-y:auto;columns:2;column-gap:6px}#gifGrid button{display:block;width:100%;margin-bottom:6px;border-radius:8px;overflow:hidden;break-inside:avoid;background:var(--hov)}#gifGrid img{width:100%;display:block}.gifby{font:600 10px Inter;color:var(--mute);text-align:right}.gifmsgbox{padding:16px;color:var(--mute);font-size:14px;line-height:1.5}
+.gifmsg img{max-width:min(300px,100%);max-height:260px;border-radius:8px;margin-top:4px;display:block;background:var(--hov)}
+.cemo{width:22px;height:22px;vertical-align:-5px;object-fit:contain;display:inline-block}.cemo.ld{width:auto}
+#emo .emoh{grid-column:1/-1;font:700 11px Inter;color:var(--mute);padding:4px 4px 2px;display:flex;justify-content:space-between;align-items:center}.emoadd{font:700 11px Inter!important;height:auto!important;padding:3px 8px;background:var(--hov)}#emo button img{width:28px;height:28px;object-fit:contain}.emonone{grid-column:1/-1;font-size:12px;color:var(--mute);padding:2px 4px 6px}
+#emo{max-height:340px;overflow-y:auto}
+.apimg.emo{width:64px;height:64px}.myemo{display:flex;flex-direction:column;gap:6px}.myemoi{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:8px;padding:6px 8px}.myemoi img{width:32px;height:32px;object-fit:contain}.myemoi small{color:var(--mute);flex:1}
 .rolebox{background:var(--hov);border-radius:10px;padding:8px 10px;margin-bottom:8px}.rcol{width:28px;height:28px;border-radius:50%;flex:none}.perms{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.perm{display:inline-flex!important;align-items:center;gap:5px;font:500 13px Inter!important;margin:0!important;color:var(--ink)!important;text-transform:none!important}
 .pacts button{flex:1}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -376,13 +385,13 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 </div>
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
-<script src="web-backend.js?v=1.9.0"></script>
+<script src="web-backend.js?v=2.0.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='1.9.0';
+const VERSION='2.0.0';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -434,7 +443,7 @@ let draft=null,sdraft=null,tab='account',firstRun=false;
 function openSettings(t){
   draft=JSON.parse(JSON.stringify(me||normP({color:pick(COLS),av:{s:pick(SHIRTS),p:pick(PANTS),k:pick(SKINS)}})));
   if(!me){draft.banner=draft.color}
-  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels(),icon:srv.icon||'',roles:roles(),rules:rulesList(),bot:botCfg()}));
+  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels(),icon:srv.icon||'',roles:roles(),rules:rulesList(),bot:botCfg(),gifs:gifCfg()}));
   firstRun=!me;tab=t||'account';
   $('#setH').textContent=firstRun?'Create your profile':'Settings';
   $('#setSave').textContent=firstRun?'Join '+srv.name:'Save changes';
@@ -473,6 +482,7 @@ function renderSettings(){
     <div class="hint">Only you can change these. Deleting a channel hides it and its messages.</div>
     <label>Roles</label>${sdraft.roles.map((r,i)=>`<div class="rolebox"><div class="chrow"><button type="button" class="rcol" data-rcol="${i}" style="background:${esc(r.color)}" aria-label="Change role colour"></button><input type="text" data-rname="${i}" maxlength="24" value="${esc(r.name)}" placeholder="Role name" aria-label="Role name"><button type="button" class="sbtn red" data-rmrole="${i}">Delete</button></div><div class="perms">${PERMS.map(([k,l])=>`<label class="perm"><input type="checkbox" data-rperm="${i}:${k}" ${r.perms&&r.perms[k]?'checked':''}> ${l}</label>`).join('')}<label class="perm"><input type="checkbox" data-rpingable="${i}" ${r.pingable?'checked':''}> Anyone can @ this role</label></div></div>`).join('')}
     <button type="button" class="sbtn" id="addRole">+ Create role</button>
+    <label>🎞 GIFs</label><div class="rolebox"><label class="perm"><input type="checkbox" data-gifon="1" ${sdraft.gifs.on?'checked':''}> Let people post GIFs from GIPHY (G-rated only)</label><div class="chrow" style="margin-top:8px"><span class="hint" style="margin:0;flex:none">GIPHY key</span><input type="text" id="fGifKey" maxlength="64" value="${esc(sdraft.gifs.key)}" placeholder="Paste your GIPHY API key" autocomplete="off" spellcheck="false"></div><div class="hint">Get a free key: go to developers.giphy.com → sign up → <b>Create an App</b> → pick <b>API</b> → copy the key. This key is made to go inside websites, so it’s fine that it’s public.</div></div>
     <label for="fRules">Rules</label><textarea id="fRules" maxlength="1500" placeholder="One rule per line, like:&#10;Be nice to everyone&#10;No real names&#10;No swearing" style="min-height:110px">${esc(sdraft.rules.join('\n'))}</textarea><div class="hint">One rule per line. Everyone sees them in 📜 rules, new members see them when they join, and Helper Bot 3000 shows them with !rules.</div>
     <label>🤖 ${esc(botName())}</label><div class="rolebox"><div class="chrow" style="margin-bottom:6px"><span class="hint" style="margin:0;flex:none">Bot name</span><input type="text" id="fBotName" maxlength="32" value="${esc(sdraft.bot.name)}" placeholder="Helper Bot 3000"></div>${botPowerless()?'<div class="pun" style="font-size:13px">⚠️ The bot has no powers yet! Tap it in the member list and give it a role with Delete messages and Timeout members.</div>':''}<label class="perm"><input type="checkbox" data-bot="on" ${sdraft.bot.on?'checked':''}> Turn on the bot</label> <label class="perm"><input type="checkbox" data-bot="skip" ${sdraft.bot.skip?'checked':''}> Let the owner and mods skip the bot</label><div class="perms">${[['bad','Block bad words'],['spam','Block spam'],['info','Block personal info (phone, email, address)'],['links','Block links'],['caps','Block ALL CAPS']].map(([k,l])=>`<label class="perm"><input type="checkbox" data-botf="${k}" ${sdraft.bot.f[k]?'checked':''}> ${l}</label>`).join('')}</div>
     <div class="chrow" style="margin-top:8px"><span class="hint" style="margin:0;flex:none">Extra blocked words</span><input type="text" id="fBotWords" maxlength="400" value="${esc(sdraft.bot.words.join(', '))}" placeholder="word1, word2"></div>
@@ -509,6 +519,7 @@ $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fUser'||t.id==='fDisp'){const n=$(t.id==='fUser'?'#nrn1':'#nrn2');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
   if(t.id==='fDisp')draft.display=t.value;if(t.id==='fPro')draft.pronouns=t.value;if(t.id==='fCs')draft.cstat=t.value;
   if(t.id==='fBio'){draft.bio=t.value;$('#bioN').textContent=t.value.length}
+  if(t.dataset.gifon)sdraft.gifs.on=t.checked;if(t.id==='fGifKey')sdraft.gifs.key=t.value.trim();
   if(t.id==='fRules')sdraft.rules=t.value.split('\n').map(x=>x.trim().slice(0,200)).filter(Boolean).slice(0,20);if(t.id==='fBotWords')sdraft.bot.words=t.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,50);if(t.id==='fBotLim')sdraft.bot.limit=+t.value;if(t.dataset.bot)sdraft.bot[t.dataset.bot]=t.checked;if(t.id==='fBotName')sdraft.bot.name=t.value.slice(0,32);if(t.dataset.botf)sdraft.bot.f[t.dataset.botf]=t.checked;
   if(t.id==='fSrv')sdraft.name=t.value;if(t.dataset.rname)sdraft.roles[+t.dataset.rname].name=t.value;if(t.dataset.rpingable)sdraft.roles[+t.dataset.rpingable].pingable=t.checked;if(t.dataset.rperm){const [i,k]=t.dataset.rperm.split(':');const r=sdraft.roles[+i];r.perms={...(r.perms||{}),[k]:t.checked}}if(t.dataset.topic)sdraft.channels[+t.dataset.topic].topic=t.value;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),draft,true)});
@@ -547,9 +558,9 @@ $('#setSave').onclick=async()=>{
   renderMe();renderMembers();renderFeed();pushPresence();if(G)G.reskin();
 };
 async function saveServer(){
-  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));const icon=sdraft.icon||'';const rules=sdraft.rules||[];const bot={name:(sdraft.bot.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!sdraft.bot.skip,on:!!sdraft.bot.on,f:sdraft.bot.f,words:sdraft.bot.words,limit:sdraft.bot.limit};const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{},pingable:!!r.pingable}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
-  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot});applySrv();return}
-  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));const icon=sdraft.icon||'';const rules=sdraft.rules||[];const gifs={on:!!sdraft.gifs.on,key:String(sdraft.gifs.key||'').trim().slice(0,64)};const bot={name:(sdraft.bot.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!sdraft.bot.skip,on:!!sdraft.bot.on,f:sdraft.bot.f,words:sdraft.bot.words,limit:sdraft.bot.limit};const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{},pingable:!!r.pingable}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
+  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot,gifs};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot,gifs});applySrv();return}
+  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,gifs,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
   if(isBanned(myId()))return;
@@ -658,22 +669,22 @@ const apprDocs={};
 function imgStatus(ref){let best=null;for(const [actor,d] of Object.entries(apprDocs)){const a=d&&d.imgs&&d.imgs[ref];if(!a||typeof a.ts!=='number'||!hasPerm(actor,'approve'))continue;if(!best||a.ts>best.ts)best=a}return best?best.s:null}
 function picOk(p,f){const ref=p&&p[f];if(!ref)return false;const id=p._id;if(!id||id===myId()||hasPerm(id,'approve'))return true;return imgStatus(ref)===1}
 function pendNote(p){const out=[];for(const [f,l] of [['pic','profile picture'],['bpic','banner']]){const ref=p[f];if(!ref||hasPerm(myId(),'approve'))continue;const st=imgStatus(ref);if(st===null)out.push('🕓 Your '+l+' is waiting for approval. Only you can see it for now.');else if(st===0)out.push('❌ Your '+l+' was not approved. Nobody else can see it.')}return out.length?`<div class="sec pend">${out.map(esc).join('<br>')}</div>`:''}
-function pendingImgs(){const out=[];for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}return out}
+function pendingImgs(){const out=[];for(const e of emojiState().pend)out.push({id:e.by,f:'emo',ref:e.r,p:prof(e.by)||normP({name:'Someone'}),n:e.n});for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}return out}
 async function setImg(ref,ok){const mine=apprDocs[myId()]||{imgs:{}};const imgs={...(mine.imgs||{})};imgs[ref]={s:ok?1:0,ts:Date.now()};
   const keep=Object.entries(imgs).sort((a,b)=>b[1].ts-a[1].ts).slice(0,300);const doc={imgs:Object.fromEntries(keep)};apprDocs[myId()]=doc;onAppr();
   if(db&&!localMode){try{await db.doc('approve/'+myId()).set(doc)}catch(e){showBanner('Could not save that approval: '+(e&&e.message||''))}}}
 function openApprovals(){
   const list=pendingImgs();const ds=$('#popout').dataset;ds.pid='';ds.view='appr';
-  $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody" style="padding:16px"><h2>🖼 Image approvals</h2><p class="hint">Only approve pictures that are OK for everyone. Nobody else sees a member’s picture until it’s approved.</p>${list.length?list.map(x=>{const u=picUrl(x.ref);return `<div class="aprow"><div class="apimg ${x.f}">${u?`<img src="${u}" alt="">`:'<span>Loading…</span>'}</div><div class="apinfo"><b>${esc(dn(x.p))}</b><small>${x.f==='pic'?'Profile picture':'Banner'}</small><div class="modrow"><button type="button" class="sbtn go" data-appr="1" data-ref="${esc(x.ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(x.ref)}">Reject</button></div></div></div>`}).join(''):'<p>Nothing waiting. 🎉</p>'}</div></div>`;
+  $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody" style="padding:16px"><h2>🖼 Image approvals</h2><p class="hint">Only approve pictures and emojis that are OK for everyone. Nobody else sees them until they’re approved.</p>${list.length?list.map(x=>{const u=picUrl(x.ref);return `<div class="aprow"><div class="apimg ${x.f}">${u?`<img src="${u}" alt="">`:'<span>Loading…</span>'}</div><div class="apinfo"><b>${esc(dn(x.p))}</b><small>${x.f==='emo'?'Emoji :'+esc(x.n)+':':x.f==='pic'?'Profile picture':'Banner'}</small><div class="modrow"><button type="button" class="sbtn go" data-appr="1" data-ref="${esc(x.ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(x.ref)}">Reject</button></div></div></div>`}).join(''):'<p>Nothing waiting. 🎉</p>'}</div></div>`;
   $('#popout').classList.remove('hide');
 }
-function onAppr(){renderFeed();renderMembers();renderChans();renderMe();if(!$('#popout').classList.contains('hide')){if($('#popout').dataset.view==='appr')openApprovals();else if($('#popout').dataset.pid)openProfile($('#popout').dataset.pid)}if(!$('#settings').classList.contains('hide')&&tab!=='account'&&tab!=='server')$('#preview').innerHTML=profileCard(myId(),draft,true)}
+function onAppr(){emoMemo.sig='';if(!$('#emo').classList.contains('hide'))renderEmo();if(!$('#popout').classList.contains('hide')&&$('#popout').dataset.view==='addemo'){}renderFeed();renderMembers();renderChans();renderMe();if(!$('#popout').classList.contains('hide')){if($('#popout').dataset.view==='appr')openApprovals();else if($('#popout').dataset.pid)openProfile($('#popout').dataset.pid)}if(!$('#settings').classList.contains('hide')&&tab!=='account'&&tab!=='server')$('#preview').innerHTML=profileCard(myId(),draft,true)}
 let imgT=0;addEventListener('concord-img',()=>{clearTimeout(imgT);imgT=setTimeout(onAppr,150)});
 $('#popout').addEventListener('click',e=>{const b=e.target.closest('[data-appr]');if(b)setImg(b.dataset.ref,b.dataset.appr==='1')});
-async function uploadImg(file,w,h){
+async function uploadImg(file,w,h,maxGif){maxGif=maxGif||1024*1024;
   if(!assets)throw new Error('Uploads aren’t available here.');
   let blob=file;
-  if(file.type==='image/gif'){if(file.size>1024*1024)throw new Error('That GIF is too big. Pick one under 1 MB.')}
+  if(file.type==='image/gif'){if(file.size>maxGif)throw new Error('That GIF is too big. Pick one under '+(maxGif>=1048576?'1 MB':Math.round(maxGif/1024)+' KB')+'.')}
   else{const bmp=await createImageBitmap(file);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const sc=Math.max(w/bmp.width,h/bmp.height),sw=w/sc,sh=h/sc;g.drawImage(bmp,(bmp.width-sw)/2,(bmp.height-sh)/2,sw,sh,0,0,w,h);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86))}
   const res=await assets.upload(blob,{w,h});return res.id;
 }
@@ -712,7 +723,7 @@ function botScan(){
     for(const c of ch){const l=cache[c.id]||[];
       for(let i=0;i<l.length;i++){const m=l[i];if(botExempt(m.a))continue;
         let r=botTextReason(m.t);
-        if(!r&&botCfg().f.spam){let same=0,fast=0;for(let j=i-1;j>=0&&m.ts-l[j].ts<60e3;j--){if(l[j].a!==m.a)continue;if(String(l[j].t).trim().toLowerCase()===String(m.t).trim().toLowerCase())same++;if(m.ts-l[j].ts<5e3)fast++}if(same>=2||fast>=4)r='no spamming'}
+        if(!r&&botCfg().f.spam){let same=0,fast=0;for(let j=i-1;j>=0&&m.ts-l[j].ts<60e3;j--){if(l[j].a!==m.a)continue;if((String(l[j].t).trim().toLowerCase()+(l[j].gif?l[j].gif.u:''))===(String(m.t).trim().toLowerCase()+(m.gif?m.gif.u:'')))same++;if(m.ts-l[j].ts<5e3)fast++}if(same>=2||fast>=4)r='no spamming'}
         if(r){vio.set(c.id+'/'+m.id,r);if(canPunish(m.a)){if(!strikes.has(m.a))strikes.set(m.a,[]);strikes.get(m.a).push(m.ts)}}}}
     for(const l of strikes.values())l.sort((a,b)=>a-b);
   }
@@ -763,6 +774,78 @@ function openRules(){const r=rulesList();const ds=$('#popout').dataset;ds.pid=''
   $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody" style="padding:16px"><h2>📜 ${esc(srv.name)} rules</h2>${r.length?`<ol class="rules">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p>The owner hasn’t written any rules yet.</p>'}<p class="hint">${esc(botName())} 🤖 helps enforce these. Breaking them can get you strikes, timeouts or a ban.</p></div></div>`;
   $('#popout').classList.remove('hide')}
 
+/* ---------- custom emojis (need approval) ---------- */
+const emojiDocs={};
+const EMO_RE=/^[a-z0-9_]{2,24}$/;
+let emoMemo={sig:'',ok:new Map(),pend:[]};
+function emojiState(){
+  const sig=JSON.stringify(emojiDocs).length+':'+JSON.stringify(apprDocs).length+':'+JSON.stringify(srv.members||{}).length+':'+JSON.stringify(srv.roles||[]).length+':'+Object.keys(emojiDocs).join();
+  if(sig===emoMemo.sig)return emoMemo;
+  const all=[];for(const [uid2,d] of Object.entries(emojiDocs))for(const e of (d&&Array.isArray(d.list)?d.list:[]))if(e&&EMO_RE.test(e.n||'')&&e.r&&!isBanned(uid2))all.push({...e,by:uid2});
+  all.sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const ok=new Map(),pend=[];
+  for(const e of all){const auto=hasPerm(e.by,'approve');const st=auto?1:imgStatus(e.r);if(st===1){if(!ok.has(e.n))ok.set(e.n,e)}else if(st===null)pend.push(e)}
+  return emoMemo={sig,ok,pend};
+}
+const emojiUrl=n=>{const e=emojiState().ok.get(n);return e?picUrl(e.r):''};
+function emojify(html){return html.replace(/:([a-z0-9_]{2,24}):/g,(all,n)=>{const e=emojiState().ok.get(n);if(!e)return all;const u=picUrl(e.r);return u?`<img class="cemo" src="${u}" alt=":${n}:" title=":${n}:">`:`<span class="cemo ld" title=":${n}:">:${n}:</span>`})}
+async function saveMyEmojis(list){emojiDocs[myId()]={list};emoMemo.sig='';renderEmo();onAppr();
+  if(db&&!localMode){try{await db.doc('emoji/'+myId()).set({list})}catch(e){showBanner('Could not save emoji: '+(e&&e.message||''))}}}
+function openAddEmoji(){
+  const ds=$('#popout').dataset;ds.pid='';ds.view='addemo';$('#emo').classList.add('hide');
+  const mine=(emojiDocs[myId()]&&emojiDocs[myId()].list)||[];
+  $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody f" style="padding:16px"><h2>😀 Add a custom emoji</h2>
+  <label for="emName">Emoji name</label><input type="text" id="emName" maxlength="24" placeholder="bruh" autocapitalize="off" spellcheck="false"><div class="hint">Lowercase letters, numbers and _. People type it like <b>:bruh:</b></div>
+  <label>Picture</label><label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Choose picture or GIF<input type="file" id="emFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label> <span class="hint" id="emStat"></span>
+  <div class="hint">${hasPerm(myId(),'approve')?'Your emojis work right away.':'The owner or a helper has to approve it before anyone can use it.'} GIFs up to 256 KB.</div>
+  ${mine.length?`<label>Your emojis</label><div class="myemo">${mine.map((e,i)=>{const u=picUrl(e.r);const st=hasPerm(myId(),'approve')?1:imgStatus(e.r);return `<div class="myemoi">${u?`<img src="${u}" alt="">`:''}<b>:${esc(e.n)}:</b><small>${st===1?'✅ approved':st===0?'❌ not approved':'🕓 waiting'}</small><button type="button" class="sbtn red" data-rmemo="${i}">Delete</button></div>`}).join('')}</div>`:''}
+  </div></div>`;
+  $('#popout').classList.remove('hide');
+}
+$('#popout').addEventListener('change',async e=>{if(e.target.id!=='emFile'||!e.target.files[0])return;
+  const n=$('#emName').value.trim().toLowerCase().replace(/^:|:$/g,'');const st=$('#emStat');
+  if(!EMO_RE.test(n)){st.textContent='Pick a name first: 2–24 lowercase letters, numbers or _.';e.target.value='';return}
+  if(botTextReason(n)){st.textContent='That name isn’t allowed.';e.target.value='';return}
+  if(emojiState().ok.has(n)){st.textContent=':'+n+': is already taken.';e.target.value='';return}
+  const mine=((emojiDocs[myId()]&&emojiDocs[myId()].list)||[]).slice();if(mine.length>=30){st.textContent='30 emojis max per person.';return}
+  st.textContent='Uploading…';
+  try{const ref=await uploadImg(e.target.files[0],64,64,256*1024);mine.push({n,r:ref,ts:Date.now()});await saveMyEmojis(mine);openAddEmoji();$('#emStat').textContent=':'+n+': added!'}
+  catch(err){st.textContent=(err&&err.message)||'Upload failed'}});
+$('#popout').addEventListener('click',e=>{const b=e.target.closest('[data-rmemo]');if(!b)return;const mine=((emojiDocs[myId()]&&emojiDocs[myId()].list)||[]).slice();mine.splice(+b.dataset.rmemo,1);saveMyEmojis(mine).then(openAddEmoji)});
+function renderEmo(){
+  const ok=[...emojiState().ok.values()];
+  $('#emo').innerHTML=`<div class="emoh">Server emojis${assets&&me?'<button type="button" class="emoadd" id="emoAdd">+ Add</button>':''}</div>`+(ok.length?ok.map(e=>{const u=picUrl(e.r);return `<button type="button" data-cemo="${esc(e.n)}" title=":${esc(e.n)}:">${u?`<img src="${u}" alt=":${esc(e.n)}:">`:':'}</button>`}).join(''):'<div class="emonone">No custom emojis yet.</div>')+'<div class="emoh">Emojis</div>'+EMO.map(x=>`<button type="button">${x}</button>`).join('');
+}
+
+/* ---------- GIFs from GIPHY ---------- */
+const gifCfg=()=>{const g=srv.gifs||{};return {on:g.on!==false,key:String(g.key||'').trim()}};
+const GIF_OK=/^https:\/\/(media\d*|i)\.giphy\.com\/[\w\/.\-?=&%]+$/;
+let gifT=0,gifSeq=0;
+function openGifs(){$('#emo').classList.add('hide');const p=$('#gifpop');if(!p.classList.contains('hide')){p.classList.add('hide');return}
+  const c=gifCfg();
+  if(!c.on){p.innerHTML='<div class="gifmsgbox">GIFs are turned off on this server.</div>'}
+  else if(!c.key){p.innerHTML=`<div class="gifmsgbox"><b>GIFs need a free GIPHY key.</b><br>${isOwner?'Make one at developers.giphy.com (Create an App → API), then paste it in ⚙️ Settings → Server settings → GIFs.':'Ask the owner to add one in Server settings.'}</div>`}
+  else{p.innerHTML='<input type="text" id="gifQ" placeholder="Search GIPHY" autocomplete="off"><div id="gifGrid"><div class="gifmsgbox">Loading…</div></div><div class="gifby">Powered by GIPHY · G-rated only</div>';setTimeout(()=>$('#gifQ').focus(),20);loadGifs('')}
+  p.classList.remove('hide');
+}
+async function loadGifs(q){
+  const c=gifCfg(),seq=++gifSeq;const url='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(c.key)+'&limit=24&rating=g'+(q?'&q='+encodeURIComponent(q):'');
+  try{const r=await fetch(url);if(!r.ok)throw new Error(r.status===401||r.status===403?'The GIPHY key doesn’t work. The owner should check it.':'GIPHY error '+r.status);const j=await r.json();if(seq!==gifSeq)return;
+    const items=(j.data||[]).filter(g=>g.rating==='g'||g.rating==='y'||!g.rating).map(g=>{const im=g.images||{};const big=im.fixed_height||im.downsized||{},sm=im.fixed_height_small||big;return {u:String(big.url||'').split('?')[0],p:String(sm.url||'').split('?')[0],w:+big.width||200,h:+big.height||200,t:String(g.title||'GIF').slice(0,80)}}).filter(g=>GIF_OK.test(g.u)&&GIF_OK.test(g.p));
+    $('#gifGrid').innerHTML=items.length?items.map((g,i)=>`<button type="button" data-gif="${i}" title="${esc(g.t)}"><img src="${esc(g.p)}" alt="${esc(g.t)}" loading="lazy"></button>`).join(''):'<div class="gifmsgbox">No GIFs found.</div>';$('#gifGrid')._items=items}
+  catch(err){if(seq===gifSeq)$('#gifGrid').innerHTML=`<div class="gifmsgbox">Couldn’t load GIFs. ${esc(err&&err.message||'')}</div>`}
+}
+$('#gifpop').addEventListener('input',e=>{if(e.target.id!=='gifQ')return;clearTimeout(gifT);const v=e.target.value.trim();gifT=setTimeout(()=>loadGifs(v),350)});
+$('#gifpop').addEventListener('click',e=>{const b=e.target.closest('[data-gif]');if(!b)return;const g=$('#gifGrid')._items[+b.dataset.gif];if(!g)return;$('#gifpop').classList.add('hide');sendGif(g)});
+async function sendGif(g){
+  if(!me||!canSend()||mode==='friends')return;if(mode==='dm'){showBanner('GIFs work in channels.');return}
+  const ch=cur;if(!cache[ch])cache[ch]=[];
+  const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:'',gif:{u:g.u,w:g.w,h:g.h,t:g.t},ts:Date.now()};
+  if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
+  try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('GIF did not send: '+(err&&err.message||''))}
+}
+const gifHtml=m=>m.gif&&gifCfg().on&&GIF_OK.test(m.gif.u||'')?`<div class="gifmsg"><img src="${esc(m.gif.u)}" alt="${esc(m.gif.t||'GIF')}" loading="lazy" style="aspect-ratio:${(+m.gif.w||1)}/${(+m.gif.h||1)}"></div>`:'';
+
 /* ---------- messages ---------- */
 const isMine=m=>m.a===myId()||m.a===cid;
 function mentions(t,a){if(!me)return false;if(/@everyone\b/i.test(t||'')&&(a===undefined||canPingAll(a)))return true;
@@ -775,6 +858,7 @@ function fmt(t){
    .replace(/(^|\W)\*([^*\n]+)\*(?=\W|$)/g,'$1<i>$2</i>')
    .replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
    .replace(/(^|\s)@([\w.\-]{1,32})/g,(all,pre,w)=>{const r=roles().find(x=>roleSlug(x)===w.toLowerCase());return r?`${pre}<span class="mention" style="color:${esc(r.color)};background:${esc(r.color)}26">@${esc(r.name)}</span>`:`${pre}<span class="mention">@${w}</span>`});
+  s=emojify(s);
   return s;
 }
 const tfmt=ts=>new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
@@ -794,7 +878,7 @@ function renderFeed(jump){
     const canDel=mine||isOwner||hasPerm(myId(),'del');
     const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':isOwner?'Delete (owner)':'Delete (mod)'}</button></div>`:'';
     const gt=m.g?'<span class="gametag">BLOXRO</span>':'';
-    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
     if(bv){html+=botMsgHtml(botNote(cur,m,bv));prev=null}else{const br=botReply(m);if(br){html+=botMsgHtml(br);prev=null}}
   }
@@ -854,9 +938,10 @@ ta.addEventListener('keydown',e=>{if($('#mpop').classList.contains('hide')||!mLi
   else if(e.key==='Escape'){e.stopImmediatePropagation();$('#mpop').classList.add('hide')}},true);
 $('#mpop').addEventListener('mousedown',e=>{const b=e.target.closest('[data-mi]');if(b){e.preventDefault();pickMention(+b.dataset.mi)}});
 const EMO=['😀','😂','🤣','😍','😎','🤔','😭','😡','👍','👎','🔥','💀','🎉','❤️','✨','👀','🙏','💯','🤝','😴','🥶','🤯','🫡','🎮','🏆','🧱','🚀','🍕','👑','😈','🤖','⭐'];
-$('#emo').innerHTML=EMO.map(e=>`<button type="button">${e}</button>`).join('');
-$('#emo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+b.textContent+ta.value.slice(p);ta.focus();grow()};
-$('#emoBtn').onclick=()=>$('#emo').classList.toggle('hide');
+renderEmo();
+$('#emo').onclick=e=>{if(e.target.closest('#emoAdd')){openAddEmoji();return}const b=e.target.closest('button');if(!b)return;const ins=b.dataset.cemo?':'+b.dataset.cemo+': ':b.textContent;const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+ins+ta.value.slice(p);ta.focus();grow()};
+$('#emoBtn').onclick=()=>{$('#gifpop').classList.add('hide');renderEmo();$('#emo').classList.toggle('hide')};
+$('#gifBtn').onclick=()=>openGifs();
 
 /* ---------- data ---------- */
 function onData(ch){
@@ -902,6 +987,7 @@ async function initDb(){
     if(fresh){profilesReady=true;clearTimeout(pTimer)}
     renderMe();syncDmSubs();if(mode==='dm')setHeader();renderFeed();renderMembers();renderChans();
   },err=>{clearTimeout(pTimer);profilesReady=true;if(!me)openSettings()});
+  db.collection('emoji').onSnapshot(snap=>{Object.keys(emojiDocs).forEach(k=>delete emojiDocs[k]);snap.docs.forEach(d=>emojiDocs[d.id]=d.data());emoMemo.sig='';onAppr();if(!$('#emo').classList.contains('hide'))renderEmo()},()=>{});
   db.collection('approve').onSnapshot(snap=>{Object.keys(apprDocs).forEach(k=>delete apprDocs[k]);snap.docs.forEach(d=>apprDocs[d.id]=d.data());onAppr()},()=>{});
   db.collection('mod').onSnapshot(snap=>{Object.keys(modDocs).forEach(k=>delete modDocs[k]);snap.docs.forEach(d=>modDocs[d.id]=d.data());onMod()},()=>{});
   syncSubs();initSocial();
@@ -1038,7 +1124,7 @@ function renderDmFeed(jump){
     const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
     const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||normP({name:'Someone'});
     const tools=mine?`<div class="tools"><button data-edit="${esc(m.id)}">Edit</button><button data-del="${esc(m.id)}">Delete</button></div>`:'';
-    html+=`<div class="msg ${first?'first':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    html+=`<div class="msg ${first?'first':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
   }
   f.innerHTML=html;if(atBottom)f.scrollTop=f.scrollHeight;
@@ -1256,7 +1342,7 @@ function makeGame(){
   }
   function board(){const rows=[{n:dn(me),st:won?5:stage,w:wins,you:1},...[...remotes.values()].map(r=>({n:r.name,st:r.st,w:r.w}))].sort((a,b)=>b.st-a.st||b.w-a.w);
     $('#boardRows').innerHTML=rows.slice(0,8).map(r=>`<div class="r ${r.you?'you':''}"><span>${esc(r.n)}</span><span>${r.st>=5?'★':'S'+r.st} · ${r.w}W</span></div>`).join('')}
-  function chatLog(){const l=cache['bloxro-chat'].filter(m=>!hiddenMsg(m)&&!(botCan('del')&&botVio('bloxro-chat',m))).slice(-6);$('#glog').innerHTML=l.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t)}</div>`).join('')}
+  function chatLog(){const l=cache['bloxro-chat'].filter(m=>!hiddenMsg(m)&&!(botCan('del')&&botVio('bloxro-chat',m))).slice(-6);$('#glog').innerHTML=l.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t||(m.gif?'[GIF]':''))}</div>`).join('')}
 
   /* ---- loop ---- */
   let running=false,raf=0,last=0,lastSent='';

@@ -106,7 +106,7 @@
   // who may write a document at this path
   function allowed(path, author, body, m){
     const seg = path.split('/');
-    if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod' || seg[0] === 'approve') return author === seg[1];
+    if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod' || seg[0] === 'approve' || seg[0] === 'emoji') return author === seg[1];
     if (seg[0] === 'server') return author === ownerPk;
     if (seg[0].startsWith('c-')) {
       if (body.del && (author === ownerPk || canDelete(author))) return true;
