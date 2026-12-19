@@ -406,7 +406,7 @@ const app=$('#app');
 
 /* ---------- avatars ---------- */
 function avSvg(a){return `<rect x="30" y="8" width="30" height="28" rx="4" fill="${esc(a.k)}"/><circle cx="39" cy="20" r="2.4" fill="#222"/><circle cx="51" cy="20" r="2.4" fill="#222"/><path d="M38 27q7 5 14 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="24" y="38" width="42" height="38" rx="3" fill="${esc(a.s)}"/><rect x="8" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="67" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="24" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/><rect x="46" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/>`}
-const picUrl=id=>/^[\w-]+$/.test(id||'')?'/_blob/'+id:'';
+const picUrl=id=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(id||'')?id:/^[\w-]+$/.test(id||'')?'/_blob/'+id:'';
 function avFor(p,cls='',st=''){const name=p&&(p.display||p.username)||'?';const u=p&&picUrl(p.pic);return `<div class="av ${cls}" style="background:${esc(p&&p.color||'#7a7f8c')}">${u?`<img src="${u}" alt="">`:esc(name[0])}${st?`<span class="st ${esc(st)}"></span>`:''}</div>`}
 function statusOf(id){if(id===myId())return me&&me.status==='invisible'?'invisible':(me?me.status:'online');const p=livePeers().find(x=>x.s.id===id);return p?(p.s.status==='invisible'?'offline':p.s.status||'online'):'offline'}
 const dn=p=>p&&(p.display||p.username)||'Someone';
@@ -416,7 +416,7 @@ let draft=null,sdraft=null,tab='account',firstRun=false;
 function openSettings(t){
   draft=JSON.parse(JSON.stringify(me||normP({color:pick(COLS),av:{s:pick(SHIRTS),p:pick(PANTS),k:pick(SKINS)}})));
   if(!me){draft.banner=draft.color}
-  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels()}));
+  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels(),icon:srv.icon||''}));
   firstRun=!me;tab=t||'account';
   $('#setH').textContent=firstRun?'Create your profile':'Settings';
   $('#setSave').textContent=firstRun?'Join '+srv.name:'Save changes';
@@ -445,7 +445,8 @@ function renderSettings(){
   }else if(tab==='blox'){
     h=`<div class="avrow"><svg viewBox="0 0 90 120">${avSvg(d.av)}</svg><div style="flex:1"><label>Shirt</label>${sw(SHIRTS,d.av.s,'av.s',1)}<label>Pants</label>${sw(PANTS,d.av.p,'av.p',1)}<label>Skin</label>${sw(SKINS,d.av.k,'av.k',1)}</div></div>`;
   }else if(tab==='server'){
-    h=`<label for="fSrv">Server name</label><input type="text" id="fSrv" maxlength="32" value="${esc(sdraft.name)}">
+    h=`<label>Server icon</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="srv concord" style="overflow:hidden">${srvIcon(sdraft.icon)}</div>${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload icon<input type="file" id="fIcon" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:''}${sdraft.icon?'<button type="button" class="sbtn red" id="fIconRm">Remove</button>':''}<span class="hint" id="iconStat" style="margin:0"></span></div>
+    <label for="fSrv">Server name</label><input type="text" id="fSrv" maxlength="32" value="${esc(sdraft.name)}">
     <label>Channels</label>${sdraft.channels.map((c,i)=>`<div class="chrow"><b>#${esc(c.id)}</b><input type="text" data-topic="${i}" maxlength="90" value="${esc(c.topic)}" placeholder="Topic" aria-label="Topic for ${esc(c.id)}"><button type="button" class="sbtn red" data-rmch="${i}" ${sdraft.channels.length<2?'disabled':''} aria-label="Delete #${esc(c.id)}">Delete</button></div>`).join('')}
     <div class="chrow"><span class="hint" style="margin:0">New</span><input type="text" id="fNewCh" maxlength="24" placeholder="channel-name"><button type="button" class="sbtn" id="addCh">Add</button></div>
     <div class="hint">Only you can change these. Deleting a channel hides it and its messages.</div>`;
@@ -483,9 +484,14 @@ $('#tabBody').addEventListener('click',e=>{
   const s=e.target.closest('.sw button');if(s){const k=s.parentElement.dataset.key;if(k.startsWith('av.'))draft.av[k.slice(3)]=s.dataset.c;else draft[k]=s.dataset.c;renderSettings();return}
   const st=e.target.closest('[data-st]');if(st){draft.status=st.dataset.st;renderSettings();return}
   if(e.target.id==='fPicRm'){draft.pic='';renderSettings();return}
+  if(e.target.id==='fIconRm'){sdraft.icon='';renderSettings();return}
   const rm=e.target.closest('[data-rmch]');if(rm){sdraft.channels.splice(+rm.dataset.rmch,1);renderSettings();return}
   if(e.target.id==='addCh'){const v=$('#fNewCh').value.toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'').slice(0,24);if(!v||sdraft.channels.some(c=>c.id===v)){$('#setErr').textContent=v?'That channel already exists.':'Type a channel name first.';return}if(sdraft.channels.length>=20){$('#setErr').textContent='20 channels max.';return}sdraft.channels.push({id:v,topic:''});$('#setErr').textContent='';renderSettings()}
 });
+$('#tabBody').addEventListener('change',async e=>{if(e.target.id!=='fIcon'||!e.target.files[0])return;$('#iconStat').textContent='Uploading…';
+  try{const f=e.target.files[0];const bmp=await createImageBitmap(f);const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(bmp.width,bmp.height);g.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,256,256);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86));const res=await assets.upload(blob);sdraft.icon=res.id;renderSettings();$('#iconStat').textContent='Uploaded — hit Save'}
+  catch(err){$('#iconStat').textContent=(err&&err.message)||'Upload failed'}});
 $('#tabBody').addEventListener('change',async e=>{if(e.target.id!=='fPic'||!e.target.files[0])return;const f=e.target.files[0];$('#picStat').textContent='Uploading…';
   try{const bmp=await createImageBitmap(f);const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(bmp.width,bmp.height);g.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,256,256);
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86));const res=await assets.upload(blob);draft.pic=res.id;renderSettings();$('#picStat').textContent='Uploaded — hit Save'}
@@ -504,9 +510,9 @@ $('#setSave').onclick=async()=>{
   renderMe();renderMembers();renderFeed();pushPresence();if(G)G.reskin();
 };
 async function saveServer(){
-  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));
-  if(!db){srv={...srv,name,channels:chs};LS.set('srv',{name,channels:chs});applySrv();return}
-  try{await db.doc('server/main').set({name,channels:chs,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));const icon=sdraft.icon||'';
+  if(!db){srv={...srv,name,channels:chs,icon};LS.set('srv',{name,channels:chs,icon});applySrv();return}
+  try{await db.doc('server/main').set({name,channels:chs,icon,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
   LS.set('me',me);
@@ -532,7 +538,9 @@ function renderServerNav(){
 $('#chans').addEventListener('click',e=>{if(e.target.closest('[data-play]')){launch();return}const b=e.target.closest('[data-ch]');if(b)switchCh(b.dataset.ch)});
 function switchCh(id){if(!channels().find(c=>c.id===id))id=channels()[0].id;cur=id;LS.set('ch',cur);cancelEdit();if(!cache[cur])cache[cur]=[];markSeen();app.classList.remove('shownav');mode='server';setHeader();renderChans();renderFeed(true);pushPresence()}
 function markSeen(){const l=cache[cur]||[];seen[cur]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
-function applySrv(){document.title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
+const CONCORD_LOGO=$('#homeBtn').innerHTML;
+function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`:CONCORD_LOGO}
+function applySrv(){document.title=srv.name;$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
 /* ---------- messages ---------- */
 const isMine=m=>m.a===myId()||m.a===cid;

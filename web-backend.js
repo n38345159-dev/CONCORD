@@ -238,10 +238,21 @@
 
   const user = { id: async () => PK, isOwner: whenOwnerKnown };
 
+  /* ---------- pictures: shrunk and stored inside the profile / server doc ---------- */
+  const assets = { async upload(blob){
+    const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'); const s = Math.min(bmp.width, bmp.height);
+    g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 128, 128);
+    let q = 0.8, url = c.toDataURL('image/jpeg', q);
+    while (url.length > 24000 && q > 0.3) { q -= 0.15; url = c.toDataURL('image/jpeg', q); }
+    return { id: url };
+  } };
+
   window.claude = { web: true, use: async name => {
     if (name === 'db') return db;
     if (name === 'room') return room;
     if (name === 'user') return user;
+    if (name === 'assets') return assets;
     throw new Error(name + ' is not available on the website');
   } };
 
