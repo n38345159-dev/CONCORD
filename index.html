@@ -501,7 +501,7 @@ $('#setSave').onclick=async()=>{
 };
 async function saveServer(){
   const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));
-  if(!db){srv={...srv,name,channels:chs};applySrv();return}
+  if(!db){srv={...srv,name,channels:chs};LS.set('srv',{name,channels:chs});applySrv();return}
   try{await db.doc('server/main').set({name,channels:chs,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
@@ -617,7 +617,7 @@ function subscribe(id){
   try{return db.collection('c-'+id).orderBy('ts','desc').limit(100).onSnapshot(snap=>{clearTimeout(t);if($('#banner').textContent.startsWith('Still'))$('#banner').classList.add('hide');cache[id]=snap.docs.map(d=>({...d.data(),id:d.id}));onData(id)},err=>{clearTimeout(t);showBanner('Chat could not load: '+(err&&err.message||'unknown error'))})||true}
   catch(err){clearTimeout(t);showBanner('Chat could not load.');return true}
 }
-function startLocal(why){localMode=true;const saved=LS.get('local',null);if(saved)Object.keys(saved).forEach(k=>{if(Array.isArray(saved[k]))cache[k]=saved[k]});showBanner(why);channels().forEach(c=>onData(c.id));if(!me)openSettings()}
+function startLocal(why){localMode=true;if(typeof claude==='undefined'){isOwner=true;const ls=LS.get('srv',null);srv={...srv,...(ls||{}),ownerId:myId()};applySrv()}const saved=LS.get('local',null);if(saved)Object.keys(saved).forEach(k=>{if(Array.isArray(saved[k]))cache[k]=saved[k]});showBanner(why);channels().forEach(c=>onData(c.id));if(!me)openSettings()}
 async function initDb(){
   const timer=setTimeout(()=>{if(!db)startLocal('Offline mode: chat is only saved on this device right now.')},10000);
   try{db=await claude.use('db')}catch(e){db=null}
