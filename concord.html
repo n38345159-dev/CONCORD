@@ -324,7 +324,7 @@ html{overflow:hidden}
 #popout .pcard{width:min(340px,100%);box-shadow:0 20px 60px #0008;max-height:calc(100dvh - 32px);overflow-y:auto}
 .devchip{font:500 13px Inter;margin:2px 0 8px;color:var(--ink)}.getapp{flex-wrap:wrap}.alldl{display:flex;flex-direction:column;gap:6px;margin-top:8px;background:var(--hov);border-radius:10px;padding:10px 12px;font:13px Inter;color:var(--mute)}.alldl b{color:var(--ink)}.alldl a{color:#2f7bff;font-weight:600}.attimg{margin-top:6px;border-radius:10px;overflow:hidden;background:var(--hov);display:grid;place-items:center}.attimg img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}.attimg.pend{opacity:.55;outline:2px dashed #f0b232}.attload{font:12px Inter;color:var(--mute)}.attnote{margin-top:4px;font:italic 500 13px Inter;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attnote .sbtn{font-style:normal;padding:4px 10px;min-height:0}.zoomimg{max-width:92vw;max-height:90vh}.zoomimg img{max-width:92vw;max-height:90vh;border-radius:10px;display:block;box-shadow:0 20px 60px #000a}
 .tslow{display:flex;gap:6px;min-width:0}.tslow input{flex:1;min-width:0}.tslow select{flex:none;width:96px;background:var(--hov);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 4px;font:13px Inter}
-#gifGrid button{position:relative}.gifrt{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:700 10px Inter;font-style:normal;padding:1px 5px;border-radius:4px;pointer-events:none}.gifr{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.gifr button{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font:700 13px Inter;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.2}.gifr button small{font:500 10px Inter;color:var(--mute)}.gifr button.on{border-color:#2f7bff;background:#2f7bff22}
+#gifGrid button{position:relative}.gifrt{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:700 10px Inter;font-style:normal;padding:1px 5px;border-radius:4px;pointer-events:none}.medwarn{margin-top:10px;background:#f2a1001f;border:1px solid #f2a10066;color:var(--ink);border-radius:8px;padding:10px 12px;font:13px/1.5 Inter}.gifr{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.gifr button{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font:700 13px Inter;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.2}.gifr button small{font:500 10px Inter;color:var(--mute)}.gifr button.on{border-color:#2f7bff;background:#2f7bff22}
 .surethumb{width:56px;height:56px;border-radius:10px;background:var(--hov);display:grid;place-items:center;font-size:28px;overflow:hidden}.surethumb img{width:100%;height:100%;object-fit:cover}
 .sureov{position:fixed;inset:0;background:#000b;z-index:90;display:grid;place-items:center;padding:16px;animation:surein .2s}@keyframes surein{from{opacity:0}}
 .surecard{background:var(--side);color:var(--ink);border-radius:18px;padding:22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 70px #000c;animation:surepop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes surepop{from{transform:scale(.6)}}
@@ -8556,7 +8556,7 @@ var NostrTools = (() => {
   function imgUrl(ref){
     const r = parseRef(ref); if (!r) return ''; const key = r.pk + '_' + r.id;
     if (imgUrls.has(key)) return imgUrls.get(key);
-    if (!imgLoading.has(key) && r.n > 0 && r.n <= 200) { imgLoading.add(key);
+    if (!imgLoading.has(key) && r.n > 0 && r.n <= 300) { imgLoading.add(key);
       const ds = []; for (let k = 0; k < r.n; k++) ds.push(NS + ':img/' + r.pk + '/' + r.id + '_' + k);
       subscribe([{ kinds: [KIND], authors: [r.pk], '#d': ds }], ev => ingest(ev, false)); }
     return '';
@@ -8573,7 +8573,7 @@ var NostrTools = (() => {
     opts = opts || {};
     let mime, data;
     if (blob.type === 'image/gif') {
-      const max = Math.min(4 * 1048576, opts.maxGif || 1048576);
+      const max = Math.min(10 * 1048576, opts.maxGif || 1048576);
       if (blob.size > max) throw new Error('That GIF is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
       mime = 'image/gif'; data = await b64(blob);
     } else {
@@ -8624,7 +8624,7 @@ var NostrTools = (() => {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='2.8.0';
+const VERSION='2.8.1';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -8909,7 +8909,7 @@ function renderSettings(){
     <label>Roles</label><div class="hint" style="margin-top:0">Top role = highest rank. Use ▲▼ to change ranks. A person’s name uses the colour of their highest role.</div>${sdraft.roles.map((r,i)=>`<div class="rolebox"><div class="chrow rrow"><span class="rnk">#${i+1}</span><button type="button" class="sbtn rarr" data-rup="${i}" ${i?'':'disabled'} aria-label="Move role up">▲</button><button type="button" class="sbtn rarr" data-rdn="${i}" ${i<sdraft.roles.length-1?'':'disabled'} aria-label="Move role down">▼</button><button type="button" class="rcol" data-rcol="${i}" style="background:${esc(r.color)}" aria-label="Change role colour"></button><input type="text" data-rname="${i}" maxlength="24" value="${esc(r.name)}" placeholder="Role name" aria-label="Role name"><button type="button" class="sbtn red" data-rmrole="${i}">Delete</button></div><div class="perms">${PERMS.map(([k,l])=>`<label class="perm"><input type="checkbox" data-rperm="${i}:${k}" ${r.perms&&r.perms[k]?'checked':''}> ${l}</label>`).join('')}<label class="perm"><input type="checkbox" data-rpingable="${i}" ${r.pingable?'checked':''}> Anyone can @ this role</label><label class="perm"><input type="checkbox" data-rhoist="${i}" ${r.hoist?'checked':''}> Show separately in member list</label></div></div>`).join('')}
     <button type="button" class="sbtn" id="addRole">+ Create role</button>
     <label>🎞 GIFs</label><div class="rolebox"><label class="perm"><input type="checkbox" data-gifon="1" ${sdraft.gifs.on?'checked':''}> Let people post GIFs from GIPHY</label><div class="gifr"><span class="hint" style="margin:0">Rating</span>${GIF_RATES.map(([v,l,d])=>`<button type="button" data-gifr="${v}" class="${(sdraft.gifs.rating||'g')===v?'on':''}">${l}<small>${d}</small></button>`).join('')}</div><div class="chrow" style="margin-top:8px"><span class="hint" style="margin:0;flex:none">GIPHY key</span><input type="text" id="fGifKey" maxlength="64" value="${esc(sdraft.gifs.key)}" placeholder="Paste your GIPHY API key" autocomplete="off" spellcheck="false"></div><div class="hint">Get a free key: go to developers.giphy.com → sign up → <b>Create an App</b> → pick <b>API</b> → copy the key. This key is made to go inside websites, so it’s fine that it’s public.</div></div>
-    <label>📏 Picture &amp; GIF size</label><div class="rolebox"><div class="gifr"><span class="hint" style="margin:0;width:84px">Max upload</span>${MED_MAX.map(([v,l])=>`<button type="button" data-medmax="${v}" class="${sdraft.media.max===v?'on':''}">${l}</button>`).join('')}</div><div class="gifr"><span class="hint" style="margin:0;width:84px">Size in chat</span>${MED_SHOW.map(([v,l,w])=>`<button type="button" data-medshow="${v}" class="${sdraft.media.show===v?'on':''}">${l}<small>${w}px wide</small></button>`).join('')}</div><div class="hint">Max upload = the biggest picture or GIF people can attach in chat. <b>Off</b> = nobody can attach pictures (you still can). Pictures get shrunk automatically, so this mostly matters for GIFs. People with the “big GIFs” role can always go up to 4 MB.</div></div>
+    <label>📏 Picture &amp; GIF size</label><div class="rolebox"><div class="gifr"><span class="hint" style="margin:0;width:84px">Max upload</span>${MED_MAX.map(([v,l])=>`<button type="button" data-medmax="${v}" class="${sdraft.media.max===v?'on':''}">${l}</button>`).join('')}</div><div class="gifr"><span class="hint" style="margin:0;width:84px">Size in chat</span>${MED_SHOW.map(([v,l,w])=>`<button type="button" data-medshow="${v}" class="${sdraft.media.show===v?'on':''}">${l}<small>${w}px wide</small></button>`).join('')}</div><div class="hint">Max upload = the biggest picture or GIF people can attach in chat. <b>Off</b> = nobody can attach pictures (you still can). Pictures get shrunk automatically, so this mostly matters for GIFs. People with the “big GIFs” role can always go up to 4 MB.</div>${sdraft.media.max==='10m'?`<div class="medwarn">⚠️ <b>10 MB is risky!</b><br>• Big GIFs can take up to a minute to upload and load slowly for everyone, especially on school Wi-Fi or phones.<br>• Concord saves pictures on free public servers. Sending lots of huge files fast might make them ignore you for a while, so pictures and messages could fail.<br>• If things get laggy, switch back to 4 MB.</div>`:''}</div>
     <label>📎 Pictures in DMs</label><label class="swrow" style="margin-top:0!important"><span class="switch"><input type="checkbox" data-dmpics="1" ${sdraft.dmPics?'checked':''}><i></i></span><span><b>Allow pictures in DMs & group chats</b><small>Friends only. Pictures show blurry until tapped, and anyone can 🚩 report a bad one to you. You can’t approve these first because DMs are private.</small></span></label>
     <label>😳 “R U SURE?” picture</label><div class="chrow" style="grid-template-columns:64px 1fr auto"><div class="surethumb">${sdraft.sureImg&&picUrl(sdraft.sureImg)?`<img src="${picUrl(sdraft.sureImg)}" alt="">`:'😳'}</div><label class="sbtn" style="cursor:pointer;justify-self:start">Upload meme<input type="file" id="fSure" accept="image/png,image/jpeg,image/gif,image/webp" hidden></label>${sdraft.sureImg?'<button type="button" class="sbtn red" id="fSureRm">Remove</button>':'<span></span>'}</div><div class="hint" id="sureStat">Shows on the “R U SURE?” card when someone deletes a channel or leaves a group.</div>
     <label for="fRules">Rules</label><textarea id="fRules" maxlength="1500" placeholder="One rule per line, like:&#10;Be nice to everyone&#10;No real names&#10;No swearing" style="min-height:110px">${esc(sdraft.rules.join('\n'))}</textarea><div class="hint">One rule per line. Everyone sees them in 📜 rules, new members see them when they join, and Helper Bot 3000 shows them with !rules.</div>
@@ -9277,7 +9277,7 @@ function renderEmo(){
 }
 
 /* ---------- GIFs from GIPHY ---------- */
-const MED_MAX=[['off','Off',0],['512k','512 KB',524288],['1m','1 MB',1048576],['2m','2 MB',2097152],['4m','4 MB',4194304]];
+const MED_MAX=[['off','Off',0],['512k','512 KB',524288],['1m','1 MB',1048576],['2m','2 MB',2097152],['4m','4 MB',4194304],['10m','10 MB ⚠️',10485760]];
 const MED_SHOW=[['s','Small',240],['m','Medium',400],['l','Large',640]];
 const mediaCfg=()=>{const m=srv.media||{};return {max:MED_MAX.some(x=>x[0]===m.max)?m.max:'1m',show:MED_SHOW.some(x=>x[0]===m.show)?m.show:'m'}};
 const medBytes=()=>MED_MAX.find(x=>x[0]===mediaCfg().max)[2];
@@ -9334,12 +9334,12 @@ function imgHtml(m){const a=m.img;if(!a||typeof a.u!=='string')return '';const r
   return '<div class="attnote">🕓 Image waiting for approval</div>'}
 async function sendAttachment(file){
   if(!me||!canSend())return;const why=attWhy();if(why){showBanner(why);return}if(mode==='server'&&!slowOk(cur))return;
-  const lim=hasPerm(myId(),'biggif')?4194304:isOwner?Math.max(medBytes(),1048576):medBytes();if(!lim){showBanner('📎 The owner turned off picture uploads.');return}
+  const lim=!medBytes()?(isOwner?1048576:0):Math.max(medBytes(),hasPerm(myId(),'biggif')?4194304:0,isOwner?1048576:0);if(!lim){showBanner('📎 The owner turned off picture uploads.');return}
   if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)){showBanner('📎 Pick a picture or GIF (PNG, JPG, GIF or WebP).');return}
   const ch=cur,text=ta.value,md=mode,to=dmWith,gk=grpWith;let w=800,h=600;
   try{const bmp=await createImageBitmap(file);w=bmp.width;h=bmp.height;if(file.type!=='image/gif'){const k=Math.min(1,960/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))}}catch(e){if(file.type!=='image/gif'){showBanner('📎 That picture couldn’t be opened.');return}}
-  showBanner('📎 Uploading…');
-  try{const ref=await uploadImg(file,w,h,lim,pc=>showBanner('📎 Uploading… '+pc+'%'));ta.value='';grow();const ex={img:{u:ref,w,h}};if(md==='dm')await sendDm(to,text,ex);else if(md==='group')await sendGroup(gk,text,ex);else await sendMsg(ch,text,false,ex);$('#banner').classList.add('hide')}
+  showBanner(file.size>4194304?'⚠️ Big file! Uploading can take up to a minute. Don’t close Concord until it’s done.':'📎 Uploading…');
+  try{const ref=await uploadImg(file,w,h,lim,pc=>showBanner((file.size>4194304?'⚠️ Big file, keep Concord open… ':'📎 Uploading… ')+pc+'%'));ta.value='';grow();const ex={img:{u:ref,w,h}};if(md==='dm')await sendDm(to,text,ex);else if(md==='group')await sendGroup(gk,text,ex);else await sendMsg(ch,text,false,ex);$('#banner').classList.add('hide')}
   catch(err){showBanner('📎 '+((err&&err.message)||'Upload failed.'))}}
 function attWhy(){if(mode==='server')return '';if(!srv.dmPics)return '📎 The owner turned off pictures in DMs.';if(mode==='dm'&&relation(dmWith)!=='friend')return '📎 You can only send pictures to friends.';if(mode==='group'&&!groups()[grpWith])return '📎 Can’t send here.';if(mode==='friends')return '📎 Open a chat first.';return ''}
 $('#attBtn').onclick=()=>{const why=attWhy();if(why){showBanner(why);return}if(!assets){showBanner('📎 Uploads aren’t available here.');return}$('#attIn').click()};

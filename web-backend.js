@@ -289,7 +289,7 @@
   function imgUrl(ref){
     const r = parseRef(ref); if (!r) return ''; const key = r.pk + '_' + r.id;
     if (imgUrls.has(key)) return imgUrls.get(key);
-    if (!imgLoading.has(key) && r.n > 0 && r.n <= 200) { imgLoading.add(key);
+    if (!imgLoading.has(key) && r.n > 0 && r.n <= 300) { imgLoading.add(key);
       const ds = []; for (let k = 0; k < r.n; k++) ds.push(NS + ':img/' + r.pk + '/' + r.id + '_' + k);
       subscribe([{ kinds: [KIND], authors: [r.pk], '#d': ds }], ev => ingest(ev, false)); }
     return '';
@@ -306,7 +306,7 @@
     opts = opts || {};
     let mime, data;
     if (blob.type === 'image/gif') {
-      const max = Math.min(4 * 1048576, opts.maxGif || 1048576);
+      const max = Math.min(10 * 1048576, opts.maxGif || 1048576);
       if (blob.size > max) throw new Error('That GIF is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
       mime = 'image/gif'; data = await b64(blob);
     } else {
