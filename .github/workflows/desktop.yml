@@ -3,7 +3,7 @@ name: Build desktop apps
 on:
   push:
     branches: [claude/eager-cannon-or329r, main]
-    paths: ['desktop/**', 'concord.html', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:
