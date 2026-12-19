@@ -199,13 +199,16 @@
         const l = { match: p => p === '*' || (p.startsWith(prefix) && !p.slice(prefix.length).includes('/')), fire }; listeners.add(l);
         const filter = { kinds: [KIND], '#t': [NS + ':' + coll], limit: Math.min(500, (opts.limit || 200) * 2) };
         const seg = coll.split('/'); if (seg[0] === 'dms') filter.authors = [seg[1]];
-        const unsub = subscribe([filter], ev => ingest(ev, false), () => { fresh = connected(); fire(); });
+        // DMs sent TO me all arrive on one shared inbox subscription (so anyone can reach me without one sub per person)
+        const inbox = seg[0] === 'dms' && seg[1] !== PK && (opts.where || []).some(w => w[0] === 'to');
+        const unsub = inbox ? (inboxReady.then(() => { fresh = connected(); fire(); }), () => {}) : subscribe([filter], ev => ingest(ev, false), () => { fresh = connected(); fire(); });
         setTimeout(fire, 0);
         return () => { listeners.delete(l); unsub(); };
       } };
     return q;
   }
   cacheEvs.forEach(ev => ingest(ev, true));
+  const inboxReady = new Promise(res => subscribe([{ kinds: [KIND], '#p': [PK], limit: 500 }], ev => ingest(ev, false), res));
   const db = { doc: docRef, collection: c => query(c, {}) };
 
   /* ---------- ownership: first claim on this server wins ---------- */
@@ -247,7 +250,7 @@
   /* ---------- pictures ----------
      Small pictures are stored inline (data: URL). Bigger ones (banners, GIFs)
      are split into chunks, each its own event at img/<pubkey>/<id>_<i>.     */
-  const CHUNK = 30000, imgParts = new Map(), imgUrls = new Map(), imgLoading = new Set();
+  const CHUNK = 48000, imgParts = new Map(), imgUrls = new Map(), imgLoading = new Set();
   const b64 = async blob => { const buf = new Uint8Array(await blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < buf.length; i += 0x8000) s2 += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s2); };
   function parseRef(ref){ const m = /^nimg_([0-9a-f]{64})_([a-z0-9]+)_(\d+)$/.exec(ref || ''); return m && { pk: m[1], id: m[2], n: +m[3] }; }
   function ingestImg(ev, path){
@@ -269,7 +272,7 @@
   function imgUrl(ref){
     const r = parseRef(ref); if (!r) return ''; const key = r.pk + '_' + r.id;
     if (imgUrls.has(key)) return imgUrls.get(key);
-    if (!imgLoading.has(key) && r.n > 0 && r.n <= 60) { imgLoading.add(key);
+    if (!imgLoading.has(key) && r.n > 0 && r.n <= 200) { imgLoading.add(key);
       const ds = []; for (let k = 0; k < r.n; k++) ds.push(NS + ':img/' + r.pk + '/' + r.id + '_' + k);
       subscribe([{ kinds: [KIND], authors: [r.pk], '#d': ds }], ev => ingest(ev, false)); }
     return '';
@@ -286,7 +289,8 @@
     opts = opts || {};
     let mime, data;
     if (blob.type === 'image/gif') {
-      if (blob.size > 1024 * 1024) throw new Error('That GIF is too big. Pick one under 1 MB.');
+      const max = Math.min(4 * 1048576, opts.maxGif || 1048576);
+      if (blob.size > max) throw new Error('That GIF is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
       mime = 'image/gif'; data = await b64(blob);
     } else {
       const url = await shrink(blob, opts.w || 128, opts.h || 128, opts.w > 200 ? 90000 : 24000);
@@ -299,7 +303,7 @@
       addPart(PK, id, i, v);
       const d = NS + ':img/' + PK + '/' + id + '_' + i;
       send(['EVENT', sign({ kind: KIND, created_at: now(), tags: [['d', d], ['t', NS + ':img']], content: JSON.stringify({ v }) })]);
-      if (n > 1) await new Promise(r => setTimeout(r, 150));
+      if (n > 1) { try { opts.onProgress && opts.onProgress(Math.round((i + 1) / n * 100)); } catch (e) {} await new Promise(r => setTimeout(r, 150)); }
     }
     return { id: 'nimg_' + PK + '_' + id + '_' + n };
   } };
