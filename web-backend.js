@@ -100,20 +100,25 @@
     m.set(ev.pubkey, { ev, body });
     if (ev.pubkey === PK) { const d = tagVal(ev, 'd'); lastCreated[d] = Math.max(lastCreated[d] || 0, ev.created_at); }
     if (!fromCache) persist(ev);
-    notify(path);
+    if (path === 'server/main') notifyAll(); else notify(path);
   }
   // who may write a document at this path
   function allowed(path, author, body, m){
     const seg = path.split('/');
-    if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms') return author === seg[1];
+    if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod') return author === seg[1];
     if (seg[0] === 'server') return author === ownerPk;
     if (seg[0].startsWith('c-')) {
-      if (author === ownerPk && body.del) return true;
+      if (body.del && (author === ownerPk || canDelete(author))) return true;
       if (!body.v || body.v.a !== author) return false;
       let first = null; for (const [a, x] of m) if (x.body.v && x.body.v.a === a && (!first || x.ev.created_at < first.ev.created_at)) first = x;
       return !first || first.ev.pubkey === author;
     }
     return false;
+  }
+  function canDelete(pk){
+    const srv = resolve('server/main'); if (!srv) return false;
+    const ids = (srv.members && srv.members[pk]) || [];
+    return (srv.roles || []).some(r => ids.includes(r.id) && r.perms && r.perms.del);
   }
   function resolve(path){
     const m = raw.get(path); if (!m) return null;

@@ -285,6 +285,12 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 .pbadges span{background:var(--bg);border-radius:6px;padding:3px 7px;font:700 11px Inter}
 #popout .pcard{width:min(340px,100%);box-shadow:0 20px 60px #0008;max-height:calc(100dvh - 32px);overflow-y:auto}
 .pacts{display:flex;gap:8px;margin-top:12px}
+.norealname{color:#e5443a;font:700 13px Inter;margin-top:4px}.norealname.flash{animation:nrn .5s}@keyframes nrn{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#banned{position:fixed;inset:0;z-index:999;background:#1a0b0b;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}#banned h1{font-size:30px;margin:8px 0}#banned p{color:#f3c9c6;max-width:440px;margin:8px auto}#banned .small{font-size:13px;opacity:.7}#banned .hammer{font-size:72px}
+#composer.muted textarea{cursor:not-allowed}#composer.muted{opacity:.85}
+.rtog{display:flex;flex-wrap:wrap;gap:6px}.rtog button{display:inline-flex;align-items:center;gap:5px;background:var(--hov);border-radius:6px;padding:4px 9px;font:600 12px Inter;border:1px solid transparent}.rtog button.on{border-color:var(--ink)}.rtog i,.role i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.modrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.modrow select{background:var(--in);color:var(--ink);border:0;border-radius:8px;padding:8px;font:500 13px Inter}.pun{color:#e5443a;font-weight:700;margin:0 0 6px}
+.rolebox{background:var(--hov);border-radius:10px;padding:8px 10px;margin-bottom:8px}.rcol{width:28px;height:28px;border-radius:50%;flex:none}.perms{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.perm{display:inline-flex!important;align-items:center;gap:5px;font:500 13px Inter!important;margin:0!important;color:var(--ink)!important;text-transform:none!important}
 .pacts button{flex:1}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .mem.off{opacity:.45}
@@ -302,6 +308,7 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
     <div class="sfoot"><span id="setErr"></span><button class="primary" id="setSave">Save changes</button></div>
   </div>
 </div>
+<div id="banned" class="hide" role="alertdialog" aria-labelledby="banH"><div><div class="hammer">🔨</div><h1 id="banH">You’ve been permanently banned</h1><p>You can’t chat, send DMs, play Bloxro or change your profile in <b id="banSrv">Concord</b> anymore.</p><p class="small">Only a moderator can unban you.</p></div></div>
 <div class="modal hide" id="popout" role="dialog" aria-modal="true" aria-label="Profile"></div>
 
 <style>
@@ -364,13 +371,13 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 </div>
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
-<script src="web-backend.js?v=1.4.0"></script>
+<script src="web-backend.js?v=1.5.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 const rid=()=>Math.random().toString(36).slice(2,10);
 const cid=LS.get('cid',null)||rid();LS.set('cid',cid);
 
@@ -419,7 +426,7 @@ let draft=null,sdraft=null,tab='account',firstRun=false;
 function openSettings(t){
   draft=JSON.parse(JSON.stringify(me||normP({color:pick(COLS),av:{s:pick(SHIRTS),p:pick(PANTS),k:pick(SKINS)}})));
   if(!me){draft.banner=draft.color}
-  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels(),icon:srv.icon||''}));
+  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels(),icon:srv.icon||'',roles:roles()}));
   firstRun=!me;tab=t||'account';
   $('#setH').textContent=firstRun?'Create your profile':'Settings';
   $('#setSave').textContent=firstRun?'Join '+srv.name:'Save changes';
@@ -432,8 +439,8 @@ function sw(list,val,key,sq){return `<div class="sw ${sq?'sq':''}" data-key="${k
 function renderSettings(){
   renderTabs();const d=draft;let h='';
   if(tab==='account'){
-    h=`<label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div>
-    <label for="fDisp">Display name</label><input type="text" id="fDisp" maxlength="32" value="${esc(d.display)}" placeholder="What people see in chat">
+    h=`<label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div><div class="norealname" id="nrn1">🚫 No real names allowed! Use a nickname.</div>
+    <label for="fDisp">Display name</label><input type="text" id="fDisp" maxlength="32" value="${esc(d.display)}" placeholder="What people see in chat"><div class="norealname" id="nrn2">🚫 No real names allowed! Use a nickname.</div>
     <label>Your Concord ID</label><div class="idbox"><code>${fnv(myId())}</code><button type="button" class="sbtn" data-copy="${fnv(myId())}">Copy ID</button></div>
     <label>Role</label><div>${isOwner?`<span class="role">${CROWN} Server owner</span>`:'<span class="role"><i style="background:#8a8d96"></i>Member</span>'}</div>
     <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>${window.concordWeb?webAccount():uid?'<b>Your account is locked to your claude.ai sign-in.</b> Nobody else can post as you or change your profile, so there’s no separate password to make or forget.':'<b>Guest mode.</b> You’re not signed in, so this profile only lives on this device. Open Concord on claude.ai while signed in to get a real account.'}</div></div>`;
@@ -452,7 +459,10 @@ function renderSettings(){
     <label for="fSrv">Server name</label><input type="text" id="fSrv" maxlength="32" value="${esc(sdraft.name)}">
     <label>Channels</label>${sdraft.channels.map((c,i)=>`<div class="chrow"><b>#${esc(c.id)}</b><input type="text" data-topic="${i}" maxlength="90" value="${esc(c.topic)}" placeholder="Topic" aria-label="Topic for ${esc(c.id)}"><button type="button" class="sbtn red" data-rmch="${i}" ${sdraft.channels.length<2?'disabled':''} aria-label="Delete #${esc(c.id)}">Delete</button></div>`).join('')}
     <div class="chrow"><span class="hint" style="margin:0">New</span><input type="text" id="fNewCh" maxlength="24" placeholder="channel-name"><button type="button" class="sbtn" id="addCh">Add</button></div>
-    <div class="hint">Only you can change these. Deleting a channel hides it and its messages.</div>`;
+    <div class="hint">Only you can change these. Deleting a channel hides it and its messages.</div>
+    <label>Roles</label>${sdraft.roles.map((r,i)=>`<div class="rolebox"><div class="chrow"><button type="button" class="rcol" data-rcol="${i}" style="background:${esc(r.color)}" aria-label="Change role colour"></button><input type="text" data-rname="${i}" maxlength="24" value="${esc(r.name)}" placeholder="Role name" aria-label="Role name"><button type="button" class="sbtn red" data-rmrole="${i}">Delete</button></div><div class="perms">${PERMS.map(([k,l])=>`<label class="perm"><input type="checkbox" data-rperm="${i}:${k}" ${r.perms&&r.perms[k]?'checked':''}> ${l}</label>`).join('')}</div></div>`).join('')}
+    <button type="button" class="sbtn" id="addRole">+ Create role</button>
+    <div class="hint">Give roles to people from their profile (tap their name). Role colours show on names.</div>`;
   }
   $('#tabBody').innerHTML=h;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),d,true);
@@ -467,27 +477,31 @@ function profileCard(id,p,preview){
   <div class="pbody"><h2>${esc(dn(p))}${owner?CROWN:''}</h2><div class="un">@${esc(p.username||'username')}${p.pronouns?' · '+esc(p.pronouns):''}</div>${p.cstat?`<div class="cs">${esc(p.cstat)}</div>`:''}
   ${playing?'<div class="sec"><h3>Playing</h3><p><b>Bloxro</b> — running the obby</p></div>':''}
   ${p.bio?`<div class="sec"><h3>About me</h3><p>${esc(p.bio)}</p></div>`:''}
-  <div class="sec"><h3>Roles</h3>${owner?`<span class="role">${CROWN} Owner</span>`:''}<span class="role"><i style="background:${esc(p.color)}"></i>Member</span></div>
+  <div class="sec"><h3>Roles</h3>${owner?`<span class="role">${CROWN} Owner</span>`:''}${preview?'':rolesOf(id).map(r=>`<span class="role"><i style="background:${esc(r.color)}"></i>${esc(r.name)}</span>`).join('')}<span class="role"><i style="background:#9b9da7"></i>Member</span>${!preview&&punOf(id)?`<span class="role" style="color:#e5443a">${punOf(id).k==='ban'?'🔨 Banned':'⏱ Timed out'}</span>`:''}</div>
   <div class="sec"><h3>Member since</h3><p>${new Date(p.since||Date.now()).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'})}</p></div>
   ${preview?'':`<div class="sec"><h3>Concord ID</h3><div class="idbox" style="background:none;padding:0"><code style="font-size:13px">${fnv(id)}</code><button type="button" class="sbtn" data-copy="${fnv(id)}">Copy</button></div></div>`}
-  ${pActs(id,preview)}</div></div>`;
+  ${pActs(id,preview)}${preview?'':modActs(id)}</div></div>`;
 }
 function pActs(id,preview){if(preview)return '';if(id===myId())return '<div class="pacts"><button type="button" class="primary" data-editme="1">Edit profile</button></div>';if(!dmReady())return '';const r=relation(id);let b='';if(canDm(id))b+='<button type="button" class="primary" data-pact="msg">Message</button>';if(r==='none'||r==='ignored')b+='<button type="button" class="sbtn go" data-pact="add">Add friend</button>';if(r==='in')b+='<button type="button" class="sbtn go" data-pact="add">Accept request</button>';if(r==='out')b+='<button type="button" class="sbtn" disabled>Request sent</button>';if(r==='friend')b+='<button type="button" class="sbtn red" data-pact="rm">Remove friend</button>';return b?`<div class="pacts" data-pid="${esc(id)}">${b}</div>`:''}
-function openProfile(id){if(!id)return;const p=prof(id)||(()=>{const lp=livePeers().find(x=>x.s.id===id);return lp?normP({name:lp.s.name,color:lp.s.color}):null})();if(!p)return;$('#popout').innerHTML=profileCard(id,p,false);$('#popout').classList.remove('hide')}
+function openProfile(id){if(!id)return;const p=prof(id)||(()=>{const lp=livePeers().find(x=>x.s.id===id);return lp?normP({name:lp.s.name,color:lp.s.color}):null})();if(!p)return;$('#popout').dataset.pid=id;$('#popout').innerHTML=profileCard(id,p,false);$('#popout').classList.remove('hide')}
 $('#popout').addEventListener('click',e=>{const pa=e.target.closest('[data-pact]');if(pa){const id=pa.parentElement.dataset.pid,k=pa.dataset.pact;if(k==='msg')openDm(id);else{if(k==='add')addFriend(id);else unfriend(id);openProfile(id)}return}if(e.target.closest('[data-editme]')){$('#popout').classList.add('hide');openSettings('profile');return}if(e.target.id==='popout')$('#popout').classList.add('hide')});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const v=c.dataset.copy;try{navigator.clipboard.writeText(v).then(()=>{c.textContent='Copied!';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Select & copy'})}catch(_){c.textContent='Select & copy'}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderSettings()}});
 $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fUser'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');draft.username=t.value}
+  if(t.id==='fUser'||t.id==='fDisp'){const n=$(t.id==='fUser'?'#nrn1':'#nrn2');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
   if(t.id==='fDisp')draft.display=t.value;if(t.id==='fPro')draft.pronouns=t.value;if(t.id==='fCs')draft.cstat=t.value;
   if(t.id==='fBio'){draft.bio=t.value;$('#bioN').textContent=t.value.length}
-  if(t.id==='fSrv')sdraft.name=t.value;if(t.dataset.topic)sdraft.channels[+t.dataset.topic].topic=t.value;
+  if(t.id==='fSrv')sdraft.name=t.value;if(t.dataset.rname)sdraft.roles[+t.dataset.rname].name=t.value;if(t.dataset.rperm){const [i,k]=t.dataset.rperm.split(':');const r=sdraft.roles[+i];r.perms={...(r.perms||{}),[k]:t.checked}}if(t.dataset.topic)sdraft.channels[+t.dataset.topic].topic=t.value;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),draft,true)});
 $('#tabBody').addEventListener('click',e=>{
   const s=e.target.closest('.sw button');if(s){const k=s.parentElement.dataset.key;if(k.startsWith('av.'))draft.av[k.slice(3)]=s.dataset.c;else draft[k]=s.dataset.c;renderSettings();return}
   const st=e.target.closest('[data-st]');if(st){draft.status=st.dataset.st;renderSettings();return}
   if(e.target.id==='fPicRm'){draft.pic='';renderSettings();return}
   if(e.target.id==='fIconRm'){sdraft.icon='';renderSettings();return}
+  if(e.target.id==='addRole'){if(sdraft.roles.length>=20){$('#setErr').textContent='20 roles max.';return}sdraft.roles.push({id:rid(),name:'new role',color:ROLE_COLS[sdraft.roles.length%ROLE_COLS.length],perms:{}});renderSettings();return}
+  const rr=e.target.closest('[data-rmrole]');if(rr){sdraft.roles.splice(+rr.dataset.rmrole,1);renderSettings();return}
+  const rc=e.target.closest('[data-rcol]');if(rc){const r=sdraft.roles[+rc.dataset.rcol];r.color=ROLE_COLS[(ROLE_COLS.indexOf(r.color)+1)%ROLE_COLS.length];renderSettings();return}
   const rm=e.target.closest('[data-rmch]');if(rm){sdraft.channels.splice(+rm.dataset.rmch,1);renderSettings();return}
   if(e.target.id==='addCh'){const v=$('#fNewCh').value.toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'').slice(0,24);if(!v||sdraft.channels.some(c=>c.id===v)){$('#setErr').textContent=v?'That channel already exists.':'Type a channel name first.';return}if(sdraft.channels.length>=20){$('#setErr').textContent='20 channels max.';return}sdraft.channels.push({id:v,topic:''});$('#setErr').textContent='';renderSettings()}
 });
@@ -513,11 +527,12 @@ $('#setSave').onclick=async()=>{
   renderMe();renderMembers();renderFeed();pushPresence();if(G)G.reskin();
 };
 async function saveServer(){
-  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));const icon=sdraft.icon||'';
-  if(!db){srv={...srv,name,channels:chs,icon};LS.set('srv',{name,channels:chs,icon});applySrv();return}
-  try{await db.doc('server/main').set({name,channels:chs,icon,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));const icon=sdraft.icon||'';const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{}}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
+  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members};LS.set('srv',{name,channels:chs,icon,roles:rls,members});applySrv();return}
+  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
+  if(isBanned(myId()))return;
   LS.set('me',me);
   if(db&&uid){try{await db.doc('profiles/'+uid).set(me)}catch(e){showBanner('Your profile could not be saved online. Ask the owner to share Concord with you as a contributor.')}}
 }
@@ -545,6 +560,74 @@ const CONCORD_LOGO=$('#homeBtn').innerHTML;
 function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`:CONCORD_LOGO}
 function applySrv(){document.title=srv.name;$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
+/* ---------- roles & moderation ---------- */
+const PERMS=[['timeout','Timeout members'],['ban','Ban members'],['del','Delete messages']];
+const ROLE_COLS=['#ff5a4e','#ff9f1c','#e8c600','#3ccf6e','#22a898','#2f7bff','#8a5cff','#ff4fa3','#9b9da7'];
+const TIMEOUTS=[[60e3,'60 seconds'],[5*60e3,'5 minutes'],[10*60e3,'10 minutes'],[60*60e3,'1 hour'],[24*60*60e3,'1 day'],[7*24*60*60e3,'1 week']];
+const roles=()=>Array.isArray(srv.roles)?srv.roles:[];
+const rolesOf=id=>{const ids=(srv.members&&srv.members[id])||[];return roles().filter(r=>ids.includes(r.id))};
+const hasPerm=(id,p)=>isOwnerId(id)||rolesOf(id).some(r=>r.perms&&r.perms[p]);
+const isMod=id=>hasPerm(id,'timeout')||hasPerm(id,'ban');
+const nameColor=(id,fallback)=>{const r=rolesOf(id).find(r=>r.color);return r?r.color:fallback};
+const modDocs={};
+function punOf(id){
+  if(!id||isOwnerId(id))return null;let best=null;
+  for(const [actor,d] of Object.entries(modDocs)){const a=d&&d.acts&&d.acts[id];if(!a||typeof a.ts!=='number')continue;
+    if(isMod(id)&&!isOwnerId(actor))continue;
+    const ok=a.k==='ban'?hasPerm(actor,'ban'):a.k==='to'?hasPerm(actor,'timeout'):isMod(actor);if(!ok)continue;
+    if(!best||a.ts>best.ts)best={...a,by:actor}}
+  if(!best||best.k==='clear')return null;
+  if(best.k==='to'&&!(best.until>Date.now()))return null;
+  return best;
+}
+const isBanned=id=>{const p=punOf(id);return !!p&&p.k==='ban'};
+const hiddenMsg=m=>{const p=punOf(m.a);return !!p&&m.ts>=p.ts&&(p.k==='ban'||m.ts<=p.until)};
+async function modAct(target,act){
+  const mine=modDocs[myId()]||{acts:{}};const acts={...(mine.acts||{})};acts[target]={...act,ts:Date.now()};
+  modDocs[myId()]={acts};onMod();
+  if(db&&!localMode){try{await db.doc('mod/'+myId()).set({acts})}catch(e){showBanner('Could not save that: '+(e&&e.message||''))}}
+}
+async function saveSrvPatch(patch){
+  srv={...srv,...patch};applySrv();
+  if(db&&!localMode){try{await db.doc('server/main').update(patch)}catch(e){showBanner('Could not update the server: '+(e&&e.message||''))}}
+  else LS.set('srv',{name:srv.name,channels:srv.channels,icon:srv.icon,roles:srv.roles,members:srv.members});
+}
+function toggleRole(uid2,rid2){const mem={...(srv.members||{})};const cur2=mem[uid2]||[];mem[uid2]=cur2.includes(rid2)?cur2.filter(x=>x!==rid2):[...cur2,rid2];saveSrvPatch({members:mem})}
+const dur=ms=>{const s=Math.max(0,Math.ceil(ms/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:m?`${m}m ${x}s`:`${x}s`};
+function myPunish(){return punOf(myId())}
+function canSend(){const p=myPunish();if(!p)return true;showBanner(p.k==='ban'?'You are banned from this server.':'You’re timed out for '+dur(p.until-Date.now())+'. You can read, but not send messages.');return false}
+function applyPunish(){
+  const p=myPunish();const ta2=$('#msg');
+  $('#banned').classList.toggle('hide',!(p&&p.k==='ban'));
+  if(p&&p.k==='ban'){$('#banSrv').textContent=srv.name;try{if(G&&where==='bloxro')leaveGame()}catch(_){}}
+  if(p&&p.k==='to'){ta2.disabled=true;ta2.value='';ta2.placeholder='⏱ You’re timed out for '+dur(p.until-Date.now())+' — you can read but not send messages';$('#composer').classList.add('muted')}
+  else if(ta2.disabled){ta2.disabled=false;$('#composer').classList.remove('muted');setHeader()}
+}
+function onMod(){applyPunish();renderFeed();renderMembers();renderChans();try{if(G)G.syncPeers(livePeers())}catch(_){}if(!$('#popout').classList.contains('hide')){const pid=$('#popout').dataset.pid;if(pid)openProfile(pid)}}
+setInterval(()=>{const p=myPunish();if(p&&p.k==='to'||$('#msg').disabled)applyPunish()},1000);
+function modActs(id){
+  if(id===myId()||isOwnerId(id))return '';const p=punOf(id);let h='';
+  if(isOwner&&roles().length){const mine2=(srv.members&&srv.members[id])||[];h+=`<div class="sec"><h3>Give roles</h3><div class="rtog">${roles().map(r=>`<button type="button" data-trole="${esc(r.id)}" class="${mine2.includes(r.id)?'on':''}"><i style="background:${esc(r.color)}"></i>${esc(r.name)}${mine2.includes(r.id)?' ✓':''}</button>`).join('')}</div></div>`}
+  const canTo=hasPerm(myId(),'timeout')&&(isOwner||!isMod(id)),canBan=hasPerm(myId(),'ban')&&(isOwner||!isMod(id));
+  if(canTo||canBan){h+='<div class="sec"><h3>Moderation</h3>';
+    if(p)h+=`<p class="pun">${p.k==='ban'?'🔨 Permanently banned':'⏱ Timed out — '+dur(p.until-Date.now())+' left'}</p>`;
+    h+='<div class="modrow">';
+    if(canTo&&(!p||p.k==='to'))h+=`<select id="toSel" aria-label="Timeout length">${TIMEOUTS.map(([ms,l])=>`<option value="${ms}">${l}</option>`).join('')}</select><button type="button" class="sbtn" data-mod="to">⏱ Timeout</button>`;
+    if(canTo&&p&&p.k==='to')h+='<button type="button" class="sbtn go" data-mod="clear">Remove timeout</button>';
+    if(canBan&&(!p||p.k!=='ban'))h+='<button type="button" class="sbtn red" data-mod="ban">🔨 Ban</button>';
+    if(canBan&&p&&p.k==='ban')h+='<button type="button" class="sbtn go" data-mod="clear">Unban</button>';
+    h+='</div></div>'}
+  return h;
+}
+$('#popout').addEventListener('click',e=>{
+  const pid=$('#popout').dataset.pid;if(!pid)return;
+  const tr=e.target.closest('[data-trole]');if(tr){toggleRole(pid,tr.dataset.trole);return}
+  const m=e.target.closest('[data-mod]');if(!m)return;const k=m.dataset.mod,name=dn(prof(pid));
+  if(k==='to'){const ms=+$('#toSel').value;modAct(pid,{k:'to',until:Date.now()+ms})}
+  if(k==='ban'){if(!confirm('Permanently ban '+name+'? They won’t be able to chat, DM, play Bloxro or change their profile.'))return;modAct(pid,{k:'ban'})}
+  if(k==='clear')modAct(pid,{k:'clear'});
+});
+
 /* ---------- messages ---------- */
 const isMine=m=>m.a===myId()||m.a===cid;
 function mentions(t){if(!me)return false;const q=[me.username,me.display].filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');return !!q&&new RegExp('@('+q+')\\b','i').test(t||'')}
@@ -567,13 +650,14 @@ function renderFeed(jump){
   let html=`<div class="intro"><div class="big">#</div><h1>Welcome to #${esc(cur)}!</h1><p>This is the start of the #${esc(cur)} channel.${ch.topic?' '+esc(ch.topic)+'.':''}</p></div>`;
   let prev=null,lastDay='';
   for(const m of list){
+    if(hiddenMsg(m))continue;
     const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
     const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3;
     const mine=isMine(m),p=prof(m.a)||normP({name:m.n,color:m.c});
-    const canDel=mine||isOwner;
-    const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':'Delete (owner)'}</button></div>`:'';
+    const canDel=mine||isOwner||hasPerm(myId(),'del');
+    const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':isOwner?'Delete (owner)':'Delete (mod)'}</button></div>`:'';
     const gt=m.g?'<span class="gametag">BLOXRO</span>':'';
-    html+=`<div class="msg ${first?'first':''} ${mentions(m.t)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(p.color)}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    html+=`<div class="msg ${first?'first':''} ${mentions(m.t)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
   }
   f.innerHTML=html;
@@ -590,12 +674,12 @@ function cancelEdit(){editing=null;$('#edbar').classList.add('hide')}
 $('#edCancel').onclick=()=>{cancelEdit();$('#msg').value='';grow()};
 
 async function sendMsg(ch,text,fromGame){
-  text=text.trim().slice(0,1000);if(!text||!me)return;if(!cache[ch])cache[ch]=[];
+  text=text.trim().slice(0,1000);if(!text||!me||!canSend())return;if(!cache[ch])cache[ch]=[];
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:text,ts:Date.now()};if(fromGame)m.g=1;
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
   try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
 }
-async function editMsg(ch,m,text){text=text.trim().slice(0,1000);if(!text)return;
+async function editMsg(ch,m,text){text=text.trim().slice(0,1000);if(!text||!canSend())return;
   if(localMode||!db){m.t=text;m.e=Date.now();saveLocal();onData(ch);return}
   try{await db.doc('c-'+ch+'/'+m.id).update({t:text,e:Date.now()})}catch(err){showBanner('Could not edit that message.')}}
 async function delMsg(ch,id){
@@ -656,6 +740,7 @@ async function initDb(){
     if(fresh){profilesReady=true;clearTimeout(pTimer)}
     renderMe();syncDmSubs();if(mode==='dm')setHeader();renderFeed();renderMembers();renderChans();
   },err=>{clearTimeout(pTimer);profilesReady=true;if(!me)openSettings()});
+  db.collection('mod').onSnapshot(snap=>{Object.keys(modDocs).forEach(k=>delete modDocs[k]);snap.docs.forEach(d=>modDocs[d.id]=d.data());onMod()},()=>{});
   syncSubs();initSocial();
 }
 
@@ -663,7 +748,7 @@ async function initDb(){
 let where='concord',typing=null,gstate=null,say=null,lastPush=0,pushTimer=0;
 function presenceObj(){return {id:myId(),cid,name:me?dn(me):'',color:me?me.color:'#7a7f8c',av:me?me.av:null,status:me?me.status:'online',where,ch:mode==='server'?cur:'',typing,g:where==='bloxro'?gstate:null,say}}
 function pushPresence(){
-  if(!room||!me)return;
+  if(!room||!me||isBanned(myId()))return;
   const now=Date.now();
   if(now-lastPush<90){clearTimeout(pushTimer);pushTimer=setTimeout(pushPresence,95);return}
   lastPush=now;try{room.presence(presenceObj())}catch(e){}
@@ -673,7 +758,7 @@ function typingPing(){const n=Date.now();if(n-lastTypingPing<2500)return;lastTyp
 function norm(p){const s=p.state||p.presence||p.data||p.value||{};if(s&&!s.id)s.id=s.cid;return {s,you:!!(p.you||p.self||p.isSelf||p.isYou)||s.cid===cid}}
 function livePeers(){
   const out=[],ids=new Set();
-  for(const p of peers){const n=norm(p);if(!n.s||!n.s.name||n.you||ids.has(n.s.id))continue;ids.add(n.s.id);out.push(n)}
+  for(const p of peers){const n=norm(p);if(!n.s||!n.s.name||n.you||ids.has(n.s.id)||isBanned(n.s.id))continue;ids.add(n.s.id);out.push(n)}
   return out;
 }
 function renderMembers(){
@@ -682,12 +767,12 @@ function renderMembers(){
   if(me)rows.push({id:myId(),s:presenceObj(),you:true});
   lp.forEach(p=>rows.push({id:p.s.id,s:p.s}));
   const online=new Set(rows.map(r=>r.id));
-  const off=Object.entries(profiles).filter(([id])=>!online.has(id)).map(([id])=>({id,off:true}));
+  const off=Object.entries(profiles).filter(([id])=>!online.has(id)&&!isBanned(id)).map(([id])=>({id,off:true}));
   const byOwner=(a,b)=>(isOwnerId(b.id)-isOwnerId(a.id));
   const game=rows.filter(r=>r.s.where==='bloxro').sort(byOwner),chat=rows.filter(r=>r.s.where!=='bloxro').sort(byOwner);
   const row=r=>{const p=prof(r.id)||normP({name:r.s&&r.s.name,color:r.s&&r.s.color});const st=r.off?'offline':r.s.where==='bloxro'?'game':(r.you&&me.status==='invisible'?'invisible':r.s.status||'online');
     const sub=r.off?'':r.s.where==='bloxro'?'<small class="g">Playing Bloxro</small>':`<small>${esc(p.cstat||(r.s.ch?'in #'+r.s.ch:'Online'))}</small>`;
-    return `<button class="mem ${r.off?'off':''}" data-prof="${esc(r.id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b>${esc(dn(p))}${isOwnerId(r.id)?' '+CROWN:''}${r.you?'<span class="you">you</span>':''}</b>${sub}</div></button>`};
+    return `<button class="mem ${r.off?'off':''}" data-prof="${esc(r.id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b style="color:${esc(nameColor(r.id,'inherit'))}">${esc(dn(p))}${isOwnerId(r.id)?' '+CROWN:''}${punOf(r.id)?' ⏱':''}${r.you?'<span class="you">you</span>':''}</b>${sub}</div></button>`};
   $('#members').innerHTML=(game.length?`<div class="cat">In Bloxro — ${game.length}</div>`+game.map(row).join(''):'')+`<div class="cat">Online — ${chat.length}</div>`+chat.map(row).join('')+(off.length?`<div class="cat">Offline — ${off.length}</div>`+off.sort(byOwner).map(row).join(''):'')+(room?'':'<div class="cat" style="font-weight:400">Live presence connects when the page is opened on claude.ai.</div>');
 }
 $('#members').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
@@ -732,14 +817,14 @@ function syncDmSubs(){
   want.forEach(id=>{if(dmSubs[id])return;try{dmSubs[id]=db.collection('dms/'+id+'/m').where('to','==',uid).orderBy('ts','desc').limit(100).onSnapshot(s=>{dmIn[id]=s.docs.map(d=>({...d.data(),id:d.id,a:id}));onDm(id)},()=>{})||true}catch(e){dmSubs[id]=true}});
   for(const id in dmSubs)if(!want.has(id)){try{typeof dmSubs[id]==='function'&&dmSubs[id]()}catch(e){}delete dmSubs[id];delete dmIn[id]}
 }
-const convo=id=>[...dmOut.filter(m=>m.to===id),...(dmIn[id]||[])].sort((a,b)=>a.ts-b.ts);
+const convo=id=>[...dmOut.filter(m=>m.to===id),...(dmIn[id]||[]).filter(m=>!hiddenMsg(m))].sort((a,b)=>a.ts-b.ts);
 const unreadDm=id=>(dmIn[id]||[]).filter(m=>m.ts>(dmSeen[id]||0)).length;
 function markDmSeen(){if(mode!=='dm'||!dmWith)return;const l=dmIn[dmWith]||[];const last=l.length?Math.max(...l.map(m=>m.ts)):0;if(last>(dmSeen[dmWith]||0)){dmSeen[dmWith]=last;LS.set('dmSeen',dmSeen)}}
 function onDm(id){if(mode==='dm'&&dmWith===id){renderFeed();if(document.visibilityState==='visible')markDmSeen()}renderChans()}
-async function sendDm(to,text){text=text.trim().slice(0,1000);if(!text||!me)return;if(!dmReady()){showBanner('Sign in on claude.ai to send DMs.');return}
+async function sendDm(to,text){text=text.trim().slice(0,1000);if(!text||!me||!canSend())return;if(!dmReady()){showBanner('Sign in on claude.ai to send DMs.');return}
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:uid,to,t:text,ts:Date.now()};
   try{await db.doc('dms/'+uid+'/m/'+m.id).set(m)}catch(e){showBanner('DM did not send: ask the owner to share Concord with you as a contributor.')}}
-async function editDm(m,text){text=text.trim().slice(0,1000);if(!text)return;try{await db.doc('dms/'+uid+'/m/'+m.id).update({t:text,e:Date.now()})}catch(e){showBanner('Could not edit that DM.')}}
+async function editDm(m,text){text=text.trim().slice(0,1000);if(!text||!canSend())return;try{await db.doc('dms/'+uid+'/m/'+m.id).update({t:text,e:Date.now()})}catch(e){showBanner('Could not edit that DM.')}}
 async function delDm(id){try{await db.doc('dms/'+uid+'/m/'+id).delete()}catch(e){showBanner('Could not delete that DM.')}}
 function openDm(id){if(!canDm(id)){openProfile(id);return}mode='dm';dmWith=id;LS.set('mode',mode);LS.set('dmWith',id);cancelEdit();app.classList.remove('shownav');$('#popout').classList.add('hide');markDmSeen();refreshAll(true)}
 function openFriends(){mode='friends';LS.set('mode',mode);cancelEdit();app.classList.remove('shownav');refreshAll(true)}
@@ -750,6 +835,7 @@ function setHeader(){
   if(serverMode){const c=channels().find(x=>x.id===cur)||{topic:''};h.innerHTML=`<span>#</span><b>${esc(cur)}</b>`;$('#topic').textContent=c.topic||'';ta.placeholder='Message #'+cur}
   else if(mode==='friends'){h.innerHTML='<b>Friends</b>'}
   else{const p=prof(dmWith)||normP({name:'Someone'});h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
+  try{applyPunish()}catch(_){}
 }
 $('#hTitle').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
 function dmRow(id,extra){const p=prof(id)||normP({name:'Someone'});const un=unreadDm(id);const st=statusOf(id);
@@ -827,6 +913,7 @@ let G=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function launch(){
   if(!me){openSettings();return}
+  if(isBanned(myId()))return;
   app.classList.remove('shownav','showmem');
   $('#game').classList.remove('hide');
   try{
