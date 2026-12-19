@@ -361,6 +361,8 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
   <div id="gload">Loading Bloxro…<small id="gloadSub">Building the world</small></div>
 </div>
 
+<script src="vendor/nostr.bundle.js"></script>
+<script src="web-backend.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -431,7 +433,7 @@ function renderSettings(){
     <label for="fDisp">Display name</label><input type="text" id="fDisp" maxlength="32" value="${esc(d.display)}" placeholder="What people see in chat">
     <label>Your Concord ID</label><div class="idbox"><code>${fnv(myId())}</code><button type="button" class="sbtn" data-copy="${fnv(myId())}">Copy ID</button></div>
     <label>Role</label><div>${isOwner?`<span class="role">${CROWN} Server owner</span>`:'<span class="role"><i style="background:#8a8d96"></i>Member</span>'}</div>
-    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>${uid?'<b>Your account is locked to your claude.ai sign-in.</b> Nobody else can post as you or change your profile, so there’s no separate password to make or forget.':'<b>Guest mode.</b> You’re not signed in, so this profile only lives on this device. Open Concord on claude.ai while signed in to get a real account.'}</div></div>`;
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>${window.concordWeb?webAccount():uid?'<b>Your account is locked to your claude.ai sign-in.</b> Nobody else can post as you or change your profile, so there’s no separate password to make or forget.':'<b>Guest mode.</b> You’re not signed in, so this profile only lives on this device. Open Concord on claude.ai while signed in to get a real account.'}</div></div>`;
   }else if(tab==='profile'){
     h=`<label>Profile picture</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload picture<input type="file" id="fPic" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:'<span class="hint" style="margin:0">Picture uploads need contributor access from the server owner.</span>'}${d.pic?'<button type="button" class="sbtn red" id="fPicRm">Remove</button>':''}<span class="hint" id="picStat" style="margin:0"></span></div>
     <label>Avatar colour</label>${sw(COLS,d.color,'color')}
@@ -451,6 +453,8 @@ function renderSettings(){
   $('#tabBody').innerHTML=h;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),d,true);
 }
+function webAccount(){const k=window.concordWeb.key();return `<b>Your account is a secret login key saved in this browser.</b> Nobody else can post as you. Copy it somewhere safe: you need it to log in on another device or if you clear your browser.<div class="idbox" style="margin-top:8px"><code style="filter:blur(4px)" onmouseenter="this.style.filter=''" onmouseleave="this.style.filter='blur(4px)'">${esc(k.slice(0,14))}…</code><button type="button" class="sbtn" data-copy="${esc(k)}">Copy login key</button></div><div class="idbox" style="margin-top:8px"><input type="password" id="fKey" placeholder="Paste a login key (nsec…)" autocomplete="off" style="flex:1"><button type="button" class="sbtn" id="keyLogin">Log in</button></div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('#keyLogin'))return;const v=$('#fKey').value;if(!window.concordWeb.login(v))$('#setErr').textContent='That login key doesn’t look right. It starts with nsec.'});
 function profileCard(id,p,preview){
   const st=preview?(p.status==='invisible'?'invisible':p.status):statusOf(id);
   const owner=isOwnerId(id)||(preview&&isOwner);
@@ -622,7 +626,7 @@ async function initDb(){
   const timer=setTimeout(()=>{if(!db)startLocal('Offline mode: chat is only saved on this device right now.')},10000);
   try{db=await claude.use('db')}catch(e){db=null}
   clearTimeout(timer);
-  if(!db){if(!localMode)startLocal('Guest mode: sign in to claude.ai to chat with friends. Messages stay on this device.');return}
+  if(!db){if(!localMode)startLocal('Offline mode: Concord couldn’t load its online features, so messages only stay on this device.');return}
   if(localMode){localMode=false;$('#banner').classList.add('hide')}
   let ownerFixed=false;
   db.doc('server/main').onSnapshot(snap=>{
@@ -764,7 +768,7 @@ function renderFriends(){
 function renderDmFeed(jump){
   const f=$('#feed'),atBottom=jump||f.scrollHeight-f.scrollTop-f.clientHeight<120;
   const p=prof(dmWith)||normP({name:'Someone'}),own=isOwnerId(dmWith);
-  let html=`<div class="intro">${avFor(p,'big2')}<h1>${esc(dn(p))}${own?' '+CROWN.replace('class="crown"','class="crown" style="width:28px;height:28px"'):''}</h1><p><b>@${esc(p.username)}</b>${own?' · <span class="ownchip">Server owner</span>':''}</p><p>This is the beginning of your direct message history with ${esc(dn(p))}.</p><div class="dmnote">DMs aren’t encrypted. The server owner can read them, and so could anyone in Concord with tech know-how. Don’t share passwords or private info.</div></div>`;
+  let html=`<div class="intro">${avFor(p,'big2')}<h1>${esc(dn(p))}${own?' '+CROWN.replace('class="crown"','class="crown" style="width:28px;height:28px"'):''}</h1><p><b>@${esc(p.username)}</b>${own?' · <span class="ownchip">Server owner</span>':''}</p><p>This is the beginning of your direct message history with ${esc(dn(p))}.</p><div class="dmnote">${window.concordWeb?'DMs are end-to-end encrypted: only you and '+esc(dn(p))+' can read them. Still, don’t share passwords or private info.':'DMs aren’t encrypted. The server owner can read them, and so could anyone in Concord with tech know-how. Don’t share passwords or private info.'}</div></div>`;
   let prev=null,lastDay='';
   for(const m of convo(dmWith)){
     const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}

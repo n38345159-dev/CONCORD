@@ -4,7 +4,12 @@ A dark chat app with servers, text channels, profiles (banners, bios, pronouns, 
 
 - `index.html` — the whole app in one file.
 - Opened on claude.ai as an artifact, it uses the artifact runtime for shared chat, presence, sign-in and uploads.
-- Opened anywhere else, it runs in **guest mode**: messages stay on that device, saved in localStorage.
+- Opened as a website (GitHub Pages), `web-backend.js` stands in for the claude.ai runtime and saves everything to **Nostr**, a free public network of relays. There's no account or server to set up:
+  - Messages, profiles, server settings and friends are saved on the relays and cached in your browser.
+  - The **first person to open the site becomes the 👑 owner**.
+  - Your account is a secret login key kept in your browser. Back it up in **Settings → My account → Copy login key**, and use it to log in on another device.
+  - DMs are end-to-end encrypted. Everything else is public on the relays.
+  - Live presence and Bloxro multiplayer use short-lived Nostr events that relays don't store.
 
 ## Play it as a website (GitHub Pages)
 
@@ -12,4 +17,4 @@ A dark chat app with servers, text channels, profiles (banners, bios, pronouns, 
 2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**. Pick the branch with `index.html` and the `/ (root)` folder, then **Save**.
 3. After about a minute, the site is live at `https://n38345159-dev.github.io/CONCORD/`.
 
-The 3D engine is included in `vendor/three.min.js`, so the site has no outside dependencies besides Google Fonts.
+Libraries are bundled in `vendor/` (three.js r128 and nostr-tools 2.26.1).
