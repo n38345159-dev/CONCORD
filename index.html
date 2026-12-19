@@ -32,6 +32,7 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 .srv.concord{background:var(--acc)}
 .srv.blox{background:var(--blox)}
 .srv svg{width:28px;height:28px}
+.ver{margin-top:auto;padding-top:8px;font:600 10px/1.3 Inter;color:var(--mute);text-align:center;opacity:.8;user-select:all}.ver small{display:block;font-weight:500;opacity:.85}
 .rsep{width:32px;height:2px;background:var(--line);border-radius:2px}
 .rlab{font:600 10px Inter;color:var(--mute);text-align:center;margin-top:-6px}
 .srv.dmb{color:var(--ink)}.srv.dmb.on,.srv.dmb:hover{background:var(--acc);color:#fff}.srv.dmb svg{width:26px;height:26px}
@@ -87,6 +88,7 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
       <span class="pcount hide" id="railCount">0</span>
     </button>
     <div class="rlab">Bloxro</div>
+    <div id="ver" class="ver" title="Concord version"></div>
   </nav>
 
   <aside id="nav">
@@ -362,12 +364,13 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 </div>
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
-<script src="web-backend.js?v=3"></script>
+<script src="web-backend.js?v=1.4.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
+const VERSION='1.4.0';
 const rid=()=>Math.random().toString(36).slice(2,10);
 const cid=LS.get('cid',null)||rid();LS.set('cid',cid);
 
@@ -699,10 +702,13 @@ async function initRoom(){
   room.onPeers(ps=>{peers=Array.isArray(ps)?ps:Object.values(ps||{});renderMembers();renderChans();renderTyping();if(G)G.syncPeers(livePeers())});
   pushPresence();
 }
+function renderVer(){const w=window.concordWeb;let st;if(w)st=w.relays()+'/'+w.total+' online';else if(typeof claude!=='undefined')st='claude.ai';else st='offline';$('#ver').innerHTML='v'+VERSION+'<small>'+esc(st)+'</small>'}
+renderVer();setInterval(renderVer,3000);
 async function initUser(){
+  try{assets=await claude.use('assets')}catch(e){assets=null}
   try{userApi=await claude.use('user')}catch(e){userApi=null}
   if(userApi){try{uid=await userApi.id()}catch(e){uid=null}try{isOwner=(await userApi.isOwner())??false}catch(e){isOwner=false}}
-  try{assets=await claude.use('assets')}catch(e){assets=null}
+  if(!$('#settings').classList.contains('hide')&&tab!=='account')renderSettings();
 }
 
 /* ---------- friends & DMs ---------- */

@@ -258,6 +258,8 @@
 
   /* account helpers for Settings → My account */
   window.concordWeb = {
+    total: RELAYS.length,
+    relays: () => conns.filter(c => c.open).length,
     key: () => N.nip19.nsecEncode(SK),
     login(k){
       k = String(k || '').trim();
