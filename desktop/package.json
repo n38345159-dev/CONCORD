@@ -1,0 +1,58 @@
+{
+  "name": "concord-desktop",
+  "productName": "Concord",
+  "version": "2.4.0",
+  "description": "Concord chat with the Bloxro obby game",
+  "author": "Concord",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.concord.desktop",
+    "productName": "Concord",
+    "files": [
+      "main.js",
+      "concord.html",
+      "icon.png"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Concord-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Concord"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "artifactName": "Concord.dmg",
+      "category": "public.app-category.social-networking"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "artifactName": "Concord.AppImage",
+      "category": "Network"
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/n38345159-dev/CONCORD.git"
+  }
+}

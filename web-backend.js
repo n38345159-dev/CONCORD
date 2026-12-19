@@ -225,6 +225,23 @@
     return ownerReady;
   }
 
+  /* ---------- voice call signals: tiny encrypted messages that only the receiver can read ---------- */
+  const SIG = 21079, sigCbs = new Set();
+  subscribe([{ kinds: [SIG], '#p': [PK], since: now() - 20 }], ev => {
+    if (ev.pubkey === PK) return;
+    let m; try { m = JSON.parse(N.nip44.decrypt(ev.content, N.nip44.getConversationKey(SK, ev.pubkey))); } catch (e) { return; }
+    if (!m || m.ns !== NS) return;
+    sigCbs.forEach(cb => { try { cb(ev.pubkey, m); } catch (e) { console.error(e); } });
+  });
+  const signal = {
+    send(to, data){
+      if (!/^[0-9a-f]{64}$/.test(to || '')) return;
+      const content = N.nip44.encrypt(JSON.stringify({ ...data, ns: NS }), N.nip44.getConversationKey(SK, to));
+      send(['EVENT', sign({ kind: SIG, created_at: now(), tags: [['p', to], ['t', NS + ':sig']], content })]);
+    },
+    on(cb){ sigCbs.add(cb); return () => sigCbs.delete(cb); }
+  };
+
   /* ---------- room (live presence) ---------- */
   const peers = new Map(); let peerCb = null, mine = null, lastSent = 0, sendT = 0;
   const emitPeers = () => { if (!peerCb) return; const list = [...peers.values()].map(p => ({ state: p.state, you: false })); if (mine) list.push({ state: mine, you: true }); try { peerCb(list); } catch (e) { console.error(e); } };
@@ -322,6 +339,7 @@
     relays: () => conns.filter(c => c.open).length,
     imgUrl,
     owner: () => ownerPk,
+    signal,
     key: () => N.nip19.nsecEncode(SK),
     login(k){
       k = String(k || '').trim();
