@@ -361,8 +361,8 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
   <div id="gload">Loading Bloxro…<small id="gloadSub">Building the world</small></div>
 </div>
 
-<script src="vendor/nostr.bundle.js"></script>
-<script src="web-backend.js"></script>
+<script src="vendor/nostr.bundle.js?v=2.26.1"></script>
+<script src="web-backend.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -435,7 +435,7 @@ function renderSettings(){
     <label>Role</label><div>${isOwner?`<span class="role">${CROWN} Server owner</span>`:'<span class="role"><i style="background:#8a8d96"></i>Member</span>'}</div>
     <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>${window.concordWeb?webAccount():uid?'<b>Your account is locked to your claude.ai sign-in.</b> Nobody else can post as you or change your profile, so there’s no separate password to make or forget.':'<b>Guest mode.</b> You’re not signed in, so this profile only lives on this device. Open Concord on claude.ai while signed in to get a real account.'}</div></div>`;
   }else if(tab==='profile'){
-    h=`<label>Profile picture</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload picture<input type="file" id="fPic" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:'<span class="hint" style="margin:0">Picture uploads need contributor access from the server owner.</span>'}${d.pic?'<button type="button" class="sbtn red" id="fPicRm">Remove</button>':''}<span class="hint" id="picStat" style="margin:0"></span></div>
+    h=`<label>Profile picture</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload picture<input type="file" id="fPic" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:(window.claude&&window.claude.web?'<span class="hint" style="margin:0">Picture uploads are still loading. Refresh the page (Ctrl+Shift+R) and try again.</span>':'<span class="hint" style="margin:0">Picture uploads need contributor access from the server owner.</span>')}${d.pic?'<button type="button" class="sbtn red" id="fPicRm">Remove</button>':''}<span class="hint" id="picStat" style="margin:0"></span></div>
     <label>Avatar colour</label>${sw(COLS,d.color,'color')}
     <label>Banner colour</label>${sw(BANNERS,d.banner,'banner',1)}
     <label for="fPro">Pronouns</label><input type="text" id="fPro" maxlength="40" value="${esc(d.pronouns)}" placeholder="Add your pronouns">
