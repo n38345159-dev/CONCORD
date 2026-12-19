@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Concord</title>
+<meta name="claude:search" content="Concord is a dark chat app with servers, text channels, user profiles with banners, bios, pronouns, statuses and IDs, an owner role with server settings, a live member list and a typing indicator, plus friend requests and direct messages, in the style of Discord. It has a built-in game button that launches Bloxro, a blocky 3D multiplayer obby game in the style of Roblox where everyone online runs the same obstacle course together, with chat bubbles and a leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1e1f24);--side:light-dark(#f1f1f4,#17181c);--rail:light-dark(#e2e3e8,#0f1013);--ink:light-dark(#1b1c20,#ececf1);--mute:light-dark(#5c5e66,#9b9da7);--hov:light-dark(#e6e6ec,#25262c);--line:light-dark(#dcdde3,#2a2b31);--in:light-dark(#ebebf0,#2a2b31);--acc:#ff5a4e;--teal:#22a898;--blox:#2f7bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{display:grid;grid-template-columns:72px 248px minmax(0,1fr) 248px;height:100dvh}
+#app.nomem{grid-template-columns:72px 248px minmax(0,1fr) 0}
+#rail{background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;overflow-y:auto}
+.srv{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;position:relative;transition:border-radius .15s,background .15s;background:var(--hov);flex:none}
+.srv:hover,.srv.on{border-radius:16px}
+.srv.on::before{content:"";position:absolute;left:-12px;width:4px;height:36px;border-radius:0 4px 4px 0;background:var(--ink)}
+.srv.concord{background:var(--acc)}
+.srv.blox{background:var(--blox)}
+.srv svg{width:28px;height:28px}
+.rsep{width:32px;height:2px;background:var(--line);border-radius:2px}
+.rlab{font:600 10px Inter;color:var(--mute);text-align:center;margin-top:-6px}
+.srv.dmb{color:var(--ink)}.srv.dmb.on,.srv.dmb:hover{background:var(--acc);color:#fff}.srv.dmb svg{width:26px;height:26px}
+.pcount.red{background:#e5443a}
+.dmrow{gap:10px;padding:6px 8px}.dmrow .dmn{display:flex;flex-direction:column;line-height:1.2;overflow:hidden}.dmrow .dmn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmrow .dmn small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.ownchip{background:#f5b40026;color:light-dark(#8a6400,#ffd25c);font:700 11px Inter;border-radius:6px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+.pcount{position:absolute;bottom:-4px;right:-4px;background:var(--teal);color:#fff;font:700 11px Inter;border-radius:10px;padding:1px 6px;border:3px solid var(--rail)}
+#nav{background:var(--side);display:flex;flex-direction:column}
+#nav header{height:52px;padding:0 16px;display:flex;align-items:center;border-bottom:1px solid var(--line);font:800 17px Outfit}
+#chans{flex:1;overflow-y:auto;padding:12px 8px}
+.cat{font:600 12px Inter;color:var(--mute);padding:14px 8px 6px}
+.ch{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:6px;color:var(--mute);font-weight:500;text-align:left;min-height:38px}
+.ch:hover{background:var(--hov);color:var(--ink)}
+.ch.on{background:var(--hov);color:var(--ink)}
+.ch.unread{color:var(--ink);font-weight:600}
+.ch .hash{font:500 20px Outfit;opacity:.7;width:16px;text-align:center}
+.ch .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.ch .badge{margin-left:auto;background:var(--acc);color:#fff;font:700 11px Inter;border-radius:9px;padding:1px 6px}
+.gamecard{margin:6px 4px 4px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#2f7bff,#1b4fd6);color:#fff;position:relative}
+.gamecard .art{height:92px;display:block;width:100%}
+.gamecard .gc{padding:10px 12px 12px}
+.gamecard b{font:700 18px Fredoka;display:block}
+.gamecard small{opacity:.85;font-size:12px}
+.playbtn{margin-top:8px;width:100%;background:#fff;color:#1b4fd6;font:700 15px Fredoka;border-radius:8px;padding:9px;min-height:40px}
+.playbtn:hover{background:#ffe14a;color:#1b1c20}
+.gplayers{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+#me{height:58px;background:light-dark(#e8e8ed,#121317);display:flex;align-items:center;gap:10px;padding:0 10px}
+#me .who{flex:1;line-height:1.15}
+#me .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#me .who small{color:var(--mute);font-size:12px}
+.ib{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;color:var(--mute);flex:none}
+.ib:hover{background:var(--hov);color:var(--ink)}
+.ib svg{width:22px;height:22px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 16px Outfit;flex:none;position:relative;text-transform:uppercase}
+.av.s{width:32px;height:32px;font-size:13px}
+.av.xs{width:22px;height:22px;font-size:10px}
+.av .st{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#3ccf6e;border:3px solid var(--side)}
+.av .st.game{background:var(--blox)}
+</style>
+
+<div id="app">
+  <nav id="rail" aria-label="Servers">
+    <button class="srv dmb" id="dmBtn" title="Friends and DMs" aria-label="Friends and direct messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/></svg><span class="pcount red hide" id="dmCount">0</span></button>
+    <div class="rlab">DMs</div>
+    <div class="rsep"></div>
+    <button class="srv concord on" id="homeBtn" title="Concord" aria-label="Concord main">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M22.5 8.2A10 10 0 1 0 22.5 23.8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="3.2" fill="#fff"/></svg>
+    </button>
+    <div class="rlab">Main</div>
+    <div class="rsep"></div>
+    <button class="srv blox" id="railPlay" title="Play Bloxro" aria-label="Play Bloxro">
+      <svg viewBox="0 0 32 32"><rect x="5" y="15" width="10" height="10" rx="1.5" fill="#ffe14a"/><rect x="17" y="15" width="10" height="10" rx="1.5" fill="#ff5a4e"/><rect x="11" y="5" width="10" height="10" rx="1.5" fill="#fff" transform="rotate(12 16 10)"/></svg>
+      <span class="pcount hide" id="railCount">0</span>
+    </button>
+    <div class="rlab">Bloxro</div>
+  </nav>
+
+  <aside id="nav">
+    <header id="srvName">Concord</header>
+    <div id="chans"></div>
+    <div id="me">
+      <button id="meAvBtn" aria-label="View your profile" style="padding:0;border-radius:50%;flex:none"></button>
+      <div class="who"><b id="meName">You</b><small id="meStat">Online</small></div>
+      <button class="ib" id="setBtn" aria-label="Profile and avatar settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </aside>
+
+<style>
+#main{display:flex;flex-direction:column;background:var(--bg);height:100dvh}
+#top{height:52px;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);flex:none}
+#top h2{font:700 17px Outfit;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#top h2 span{opacity:.55;font-weight:500;font-size:22px}
+#topic{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;border-left:1px solid var(--line);padding-left:10px;margin-left:4px}
+.hdrplay{margin-left:auto;background:var(--blox);color:#fff;font:700 14px Fredoka;padding:8px 14px;border-radius:8px;display:flex;gap:6px;align-items:center;min-height:38px;white-space:nowrap}
+.hdrplay:hover{filter:brightness(1.1)}
+#menuBtn{display:none}
+#banner{background:#ffb02e;color:#1b1c20;font-size:13px;padding:6px 14px;font-weight:500}
+#feed{flex:1;overflow-y:auto;padding:8px 0 12px;overscroll-behavior:contain}
+.intro{padding:28px 18px 18px}
+.intro .big{width:68px;height:68px;border-radius:50%;background:var(--hov);display:grid;place-items:center;font:500 40px Outfit;margin-bottom:10px}
+.intro h1{font-size:32px;line-height:1.05}
+.intro p{color:var(--mute);margin:6px 0 0}
+.daysep{display:flex;align-items:center;gap:10px;color:var(--mute);font:600 12px Inter;margin:14px 18px 4px}
+.daysep::before,.daysep::after{content:"";height:1px;background:var(--line);flex:1}
+.msg{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:3px 18px;position:relative}
+.msg.first{margin-top:14px}
+.msg:hover{background:light-dark(#f6f6f8,#222328)}
+.msg.ment{background:light-dark(#fff3dc,#33301f);box-shadow:inset 3px 0 #ffb02e}
+.msg .gut{font-size:11px;color:var(--mute);opacity:0;padding-top:3px;text-align:right}
+.msg:hover .gut{opacity:1}
+.msg .nm{font-weight:600;margin-right:6px}
+.msg .tm{color:var(--mute);font-size:12px}
+.msg .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .tx code{background:var(--in);padding:1px 5px;border-radius:4px;font:13px ui-monospace,monospace}
+.msg .tx .mention{background:color-mix(in srgb,var(--blox) 22%,transparent);color:light-dark(#1f5ad8,#9cbcff);border-radius:4px;padding:0 3px;font-weight:600}
+.msg .tx a{color:light-dark(#0b66d6,#69a9ff)}
+.msg .ed{color:var(--mute);font-size:11px}
+.msg .big1{font-size:40px;line-height:1.2}
+.msg .tools{position:absolute;right:16px;top:-14px;display:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px #0002}
+.msg:hover .tools,.msg.sel .tools{display:flex}
+.msg .tools button{padding:6px 10px;font-size:12px;color:var(--mute);min-height:32px}
+.msg .tools button:hover{color:var(--ink);background:var(--hov)}
+.msg .gametag{background:var(--blox);color:#fff;font:700 10px Fredoka;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.av.big2{width:80px;height:80px;font-size:34px;margin-bottom:10px}
+.dmnote{margin-top:12px;background:color-mix(in srgb,#ffb02e 16%,transparent);border-radius:10px;padding:10px 12px;font-size:13px;max-width:620px}
+.frtabs{display:flex;gap:6px;padding:4px 16px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.frtabs button{padding:8px 12px;border-radius:8px;font-weight:600;color:var(--mute);white-space:nowrap;min-height:40px}
+.frtabs button.on{background:var(--hov);color:var(--ink)}
+.frtabs .addt{background:var(--teal);color:#fff}.frtabs .addt.on{background:transparent;color:var(--teal)}
+.frbody{padding:4px 16px 20px}
+.frow{display:flex;align-items:center;gap:12px;padding:10px 6px;border-top:1px solid var(--line)}
+.frow .fi{flex:1;cursor:pointer;line-height:1.25}.frow .fi b{display:block;font-weight:600}.frow .fi small{color:var(--mute);font-size:13px}
+.frow .fa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sbtn.go{background:var(--teal);color:#fff}
+.frh{font:800 22px Outfit;margin-top:14px}
+.frhint{color:var(--mute);font-size:14px}
+.addfr{display:flex;align-items:center;gap:6px;background:var(--in);border-radius:10px;padding:6px 6px 6px 14px;max-width:560px}
+.addfr span{color:var(--mute);font-weight:600}
+.addfr input{flex:1;border:0;background:none;color:var(--ink);font:16px Inter;padding:8px 0;outline:none}
+.addfr .primary{padding:10px 16px;min-height:42px;font-size:14px}
+#typing{height:22px;padding:0 18px;font-size:12px;color:var(--mute);flex:none}
+#typing b{color:var(--ink)}
+#composer{padding:0 14px 14px;flex:none;position:relative}
+.cbox{display:flex;align-items:flex-end;gap:4px;background:var(--in);border-radius:10px;padding:4px 6px}
+#msg{flex:1;background:none;border:0;color:var(--ink);font:16px/1.4 Inter;resize:none;max-height:160px;padding:9px 6px;outline:none}
+#msg::placeholder{color:var(--mute)}
+#emo{position:absolute;bottom:64px;right:14px;background:var(--side);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(8,40px);gap:2px;box-shadow:0 8px 24px #0004;z-index:5}
+#emo button{font-size:22px;height:40px;border-radius:8px}
+#emo button:hover{background:var(--hov)}
+#edbar{font-size:12px;color:var(--mute);padding:0 4px 4px}
+#edbar button{color:var(--acc);font-weight:600}
+</style>
+
+  <main id="main">
+    <div id="top">
+      <button class="ib" id="menuBtn" aria-label="Open channels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h2 id="hTitle"><span>#</span><b>general</b></h2>
+      <div id="topic"></div>
+      <button class="hdrplay" id="hdrPlay"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#fff"/></svg>Bloxro</button>
+      <claude-share></claude-share>
+      <button class="ib" id="memBtn" aria-label="Show members" title="Members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.3 0 4 1.4 4.6 4"/></svg></button>
+    </div>
+    <div id="banner" class="hide"></div>
+    <div id="feed" aria-live="polite"></div>
+    <div id="typing"></div>
+    <form id="composer" autocomplete="off">
+      <div id="edbar" class="hide">Editing message · <button type="button" id="edCancel">cancel</button></div>
+      <div class="cbox">
+        <textarea id="msg" rows="1" maxlength="1000" placeholder="Message #general"></textarea>
+        <button type="button" class="ib" id="emoBtn" aria-label="Emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></svg></button>
+        <button type="submit" class="ib" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
+      </div>
+      <div id="emo" class="hide"></div>
+    </form>
+  </main>
+
+<style>
+#members{background:var(--side);overflow-y:auto;padding:12px 8px}
+#app.nomem #members{display:none}
+.mem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px}
+.mem:hover{background:var(--hov)}
+.mem b{font-weight:600;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem small{color:var(--mute);font-size:12px;display:block}
+.mem small.g{color:var(--blox);font-weight:600}
+.mem .you{font:600 10px Inter;color:var(--mute);margin-left:4px}
+#scrim{display:none}
+@media (max-width:1100px){#app{grid-template-columns:72px 248px minmax(0,1fr) 0}#members{position:fixed;right:0;top:0;bottom:0;width:260px;z-index:30;box-shadow:-8px 0 30px #0005;transform:translateX(100%);visibility:hidden;transition:transform .2s,visibility .2s}#app.showmem #members{transform:none;visibility:visible}#app.showmem #scrim{display:block}}
+@media (max-width:760px){
+  #app,#app.nomem{grid-template-columns:minmax(0,1fr)}
+  #rail{position:fixed;left:0;top:0;bottom:0;width:72px;z-index:31;transform:translateX(-330px);transition:transform .2s}
+  #nav{position:fixed;left:72px;top:0;bottom:0;width:min(258px,calc(100vw - 110px));z-index:31;transform:translateX(-330px);transition:transform .2s}
+  #app.shownav #rail,#app.shownav #nav{transform:none}
+  #app.shownav #scrim{display:block}
+  #menuBtn{display:grid}
+  #topic{display:none}
+  #top h2{flex:1}
+  .hdrplay{padding:8px 10px}
+  .msg{padding:3px 12px;column-gap:10px}
+  .msg .gut{visibility:hidden}
+  #emo{grid-template-columns:repeat(6,40px)}
+}
+#scrim{position:fixed;inset:0;background:#0007;z-index:29}
+</style>
+  <aside id="members" aria-label="Members"></aside>
+  <div id="scrim"></div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:60;padding:16px}
+.card{background:var(--bg);border-radius:16px;width:min(760px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px #0007;overflow:hidden}
+.shead{display:flex;align-items:center;gap:10px;padding:18px 20px 0}
+.shead h1{font-size:28px;line-height:1.05;flex:1}
+.tabs{display:flex;gap:4px;padding:12px 16px 0;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
+.tabs button{padding:10px 12px;border-radius:8px 8px 0 0;color:var(--mute);font-weight:600;white-space:nowrap;min-height:44px;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;padding:18px 20px;overflow-y:auto;flex:1}
+@media (max-width:700px){.sgrid{grid-template-columns:minmax(0,1fr)}#preview{order:-1}}
+.f label{display:block;font:600 12px Inter;color:var(--mute);margin:14px 0 6px}
+.f label:first-child{margin-top:0}
+.f input[type=text],.f textarea{width:100%;font:16px Inter;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--in);color:var(--ink)}
+.f textarea{resize:vertical;min-height:84px}
+.f .hint{font-size:12px;color:var(--mute);margin-top:4px}
+.f .err{color:#e5443a}
+.handle{display:flex;align-items:center;background:var(--in);border:1px solid var(--line);border-radius:8px;padding-left:12px}
+.handle span{color:var(--mute);font-weight:600}
+.handle input{border:0!important;background:none!important;padding-left:4px!important}
+.idbox{display:flex;align-items:center;gap:8px;background:var(--in);border-radius:8px;padding:6px 6px 6px 12px;font:600 15px ui-monospace,monospace}
+.idbox code{flex:1;overflow-wrap:anywhere}
+.sbtn{background:var(--hov);border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;min-height:40px}
+.sbtn:hover{filter:brightness(.95)}
+.sbtn.red{color:#e5443a}
+.lock{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:10px;padding:12px;margin-top:16px;font-size:14px}
+.lock svg{flex:none;width:22px;height:22px;color:var(--teal)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw button.on{border-color:var(--ink)}
+.sw.sq button{border-radius:8px}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stat button{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;background:var(--in);font-weight:500;font-size:14px;min-height:42px;border:2px solid transparent;text-align:left}
+.stat button.on{border-color:var(--acc)}
+.sd{width:12px;height:12px;border-radius:50%;flex:none}
+.sd.online{background:#3ccf6e}.sd.idle{background:#f5b400}.sd.dnd{background:#e5443a}.sd.invisible,.sd.offline{background:#8a8d96}
+.chrow{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.chrow b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.chrow input{padding:9px 10px!important}
+.sfoot{display:flex;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid var(--line);flex:none}
+.sfoot #setErr{flex:1;color:#e5443a;font-size:14px}
+.primary{background:var(--acc);color:#fff;font:700 16px Outfit;padding:12px 22px;border-radius:10px;min-height:46px}
+.primary:hover{filter:brightness(1.08)}
+.avrow{display:flex;gap:16px;align-items:center}
+.avrow svg{width:90px;height:120px;flex:none;background:linear-gradient(#9fdcff,#d9f2ff);border-radius:12px}
+/* profile card */
+.pcard{background:var(--side);border-radius:14px;overflow:hidden;position:relative}
+.pcard .ban{height:96px}
+.pcard .pav{position:absolute;left:16px;top:48px;border:6px solid var(--side);border-radius:50%}
+.pcard .pav .av{width:84px;height:84px;font-size:34px}
+.pcard .pav .av .st{width:22px;height:22px;border-width:4px;right:0;bottom:0}
+.pcard .pbody{padding:48px 16px 16px}
+.pcard h2{font:800 22px Outfit;display:flex;align-items:center;gap:6px;line-height:1.1}
+.pcard .un{color:var(--mute);font-size:14px;margin-top:2px}
+.pcard .cs{margin-top:8px;font-size:14px}
+.pcard .sec{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:12px}
+.pcard .sec h3{font:700 11px Inter;color:var(--mute);margin-bottom:4px;text-transform:none}
+.pcard .sec p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.role{display:inline-flex;align-items:center;gap:5px;background:var(--hov);border-radius:6px;padding:3px 8px;font:600 12px Inter;margin:2px 4px 0 0}
+.role i{width:10px;height:10px;border-radius:50%}
+.crown{width:16px;height:16px;flex:none;vertical-align:-2px}
+.pbadges{position:absolute;right:12px;top:104px;display:flex;gap:4px}
+.pbadges span{background:var(--bg);border-radius:6px;padding:3px 7px;font:700 11px Inter}
+#popout .pcard{width:min(340px,100%);box-shadow:0 20px 60px #0008;max-height:calc(100dvh - 32px);overflow-y:auto}
+.pacts{display:flex;gap:8px;margin-top:12px}
+.pacts button{flex:1}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.mem.off{opacity:.45}
+.av .st.idle{background:#f5b400}.av .st.dnd{background:#e5443a}.av .st.invisible,.av .st.offline{background:#8a8d96}
+.msg .nm,.msg .av{cursor:pointer}
+.msg .nm:hover{text-decoration:underline}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px Outfit}
+.logo i{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
+</style>
+<div class="modal hide" id="settings" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="card">
+    <div class="shead"><h1 id="setH">Settings</h1><button class="ib" id="setX" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="sgrid"><div class="f" id="tabBody"></div><div id="preview"></div></div>
+    <div class="sfoot"><span id="setErr"></span><button class="primary" id="setSave">Save changes</button></div>
+  </div>
+</div>
+<div class="modal hide" id="popout" role="dialog" aria-modal="true" aria-label="Profile"></div>
+
+<style>
+#game{position:fixed;inset:0;z-index:50;background:#8fd3ff;font-family:Fredoka,Outfit,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#gview{position:absolute;inset:0;touch-action:none}
+#gview canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;pointer-events:none}
+.hud>*{pointer-events:auto}
+.gbtn{background:#0008;color:#fff;font:700 15px Fredoka;border-radius:10px;padding:9px 14px;min-height:44px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+.gbtn:hover{background:#000a}
+#gtop{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:#0008;border-radius:10px;padding:8px 12px;font:700 14px Fredoka;min-height:44px;display:flex;align-items:center;gap:6px}
+.pill.stage{background:#2f7bffcc}
+#board{top:66px;right:10px;width:190px;background:#0007;border-radius:12px;padding:8px 10px;font:500 14px Fredoka;backdrop-filter:blur(4px)}
+#board h3{font:700 13px Fredoka;opacity:.75;margin-bottom:4px}
+#board .r{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+#board .r span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#board .r.you{color:#ffe14a}
+#gchat{left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:min(360px,calc(100% - 140px))}
+#glog{background:#0006;border-radius:10px;padding:6px 10px;font:500 14px Inter;max-height:150px;overflow:hidden;margin-bottom:6px;text-shadow:0 1px 2px #000}
+#glog div{overflow-wrap:anywhere}
+#glog b{color:#ffe14a}
+#glog:empty{display:none}
+#gin{width:100%;font:16px Inter;padding:10px 12px;border-radius:10px;border:0;background:#000a;color:#fff}
+#gin::placeholder{color:#fffa}
+#jump{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:5;right:22px;bottom:max(26px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;background:#ffffff40;border:3px solid #fffc;font:700 16px Fredoka;color:#fff;display:none}
+#jump:active{background:#fff8}
+.touch #jump{display:block}
+.touch #help{display:none}
+#joy{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff9;background:#fff2;transform:translate(-50%,-50%);pointer-events:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#fffc;transform:translate(-50%,-50%)}
+#toast{left:50%;top:30%;transform:translateX(-50%);text-align:center;font:700 clamp(28px,6vw,52px)/1.05 Fredoka;text-shadow:0 3px 0 #0006,0 0 20px #0005;opacity:0;transition:opacity .3s;pointer-events:none;width:90%}
+#toast.on{opacity:1}
+#toast small{display:block;font-size:18px;margin-top:6px}
+#help{right:10px;bottom:10px;background:#0006;border-radius:10px;padding:6px 10px;font:500 13px Inter}
+#gload{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#2f7bff,#1b4fd6);font:700 28px Fredoka;text-align:center}
+#gload small{display:block;font:500 15px Inter;opacity:.85;margin-top:6px}
+#winbtns{left:50%;top:48%;transform:translateX(-50%);display:flex;gap:8px}
+@media (max-width:600px){#board{top:auto;bottom:130px;right:10px;width:150px;font-size:12px}#gchat{width:calc(100% - 130px)}#glog{max-height:96px;font-size:13px}.gbtn,.pill{font-size:13px;padding:6px 10px}}
+</style>
+<div id="game" class="hide">
+  <div id="gview"></div>
+  <div id="joy"><i></i></div>
+  <div class="hud" id="gtop">
+    <button class="gbtn" id="gBack">← Concord</button>
+    <div class="pill" id="gTitle">Bloxro Obby</div>
+    <div class="pill stage" id="gStage">Stage 0 / 5</div>
+    <div class="pill" id="gWins">Wins 0</div>
+    <div class="pill" id="gOnline">1 playing</div>
+    <button class="gbtn" id="gMute" aria-label="Toggle sound">Sound on</button>
+    <button class="gbtn" id="gReset">Restart</button>
+  </div>
+  <div class="hud" id="board"><h3>Leaderboard</h3><div id="boardRows"></div></div>
+  <div class="hud" id="gchat"><div id="glog"></div><input id="gin" maxlength="160" placeholder="Chat with everyone (press /)" enterkeyhint="send"></div>
+  <button class="hud" id="jump" aria-label="Jump">JUMP</button>
+  <div class="hud" id="help">WASD move · Space jump · drag to look · scroll zoom · / chat</div>
+  <div class="hud" id="toast"></div>
+  <div class="hud hide" id="winbtns"><button class="gbtn" id="wAgain">Run it again</button></div>
+  <div id="gload">Loading Bloxro…<small id="gloadSub">Building the world</small></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
+const rid=()=>Math.random().toString(36).slice(2,10);
+const cid=LS.get('cid',null)||rid();LS.set('cid',cid);
+
+const COLS=['#ff5a4e','#ff9f1c','#e8c600','#3ccf6e','#22a898','#2f7bff','#8a5cff','#ff4fa3','#7a7f8c'];
+const BANNERS=['#ff5a4e','#ff9f1c','#ffd23f','#3ccf6e','#22a898','#2f7bff','#8a5cff','#ff4fa3','#1b1c20','#e9e1d0'];
+const SHIRTS=['#2f7bff','#ff3b3b','#3ccf6e','#ffb21d','#8a5cff','#111318','#ffffff','#ff4fa3'];
+const PANTS=['#1f3b7a','#2b2d33','#3a6b2a','#6b4423','#a8b0bd','#c23030'];
+const SKINS=['#ffd7b0','#e9b48a','#c68a5e','#8d5a3b','#5a3a24','#f5d04a'];
+const STATUSES=[['online','Online'],['idle','Idle'],['dnd','Do not disturb'],['invisible','Invisible']];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DEFAULT_CH=[
+ {id:'general',topic:'Hang out and say hi'},
+ {id:'memes',topic:'Post the funny stuff'},
+ {id:'gaming',topic:'Talk games, find people to play with'},
+ {id:'bloxro-chat',topic:'Live chat from inside Bloxro — messages here show up in the game'},
+ {id:'art',topic:'Share drawings and builds'}];
+const CROWN='<svg class="crown" viewBox="0 0 16 16" aria-label="Server owner"><path d="M1.5 5.2 5 8.3l3-5.3 3 5.3 3.5-3.1-1.6 7.8H3.1z" fill="#f5b400"/><rect x="3" y="13.2" width="10" height="1.6" rx=".8" fill="#f5b400"/></svg>';
+
+/* ---------- identity ---------- */
+let uid=null,isOwner=false,userApi=null,assets=null;
+const myId=()=>uid||cid;
+function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now()}}
+let me=LS.get('me',null);if(me)me=normP(me);
+const profiles={};let profilesReady=false;
+const prof=id=>profiles[id]||(id===myId()||id===cid?me:null);
+function fnv(s){let h=0xcbf29ce484222325n;for(const ch of String(s)){h^=BigInt(ch.codePointAt(0));h=(h*0x100000001b3n)&0xffffffffffffffffn}return (h%900000000000000000n+100000000000000000n).toString()}
+const isOwnerId=id=>(!!srv.ownerId&&id===srv.ownerId)||(isOwner&&id===myId());
+
+/* ---------- server ---------- */
+let srv={name:'Concord',channels:DEFAULT_CH,ownerId:null};
+const channels=()=>Array.isArray(srv.channels)&&srv.channels.length?srv.channels:DEFAULT_CH;
+let cur=LS.get('ch','general');
+const cache={};const seen=LS.get('seen',{});
+let db=null,room=null,localMode=false,peers=[],editing=null;let mode='server',dmWith=LS.get('dmWith',null);
+const app=$('#app');
+
+/* ---------- avatars ---------- */
+function avSvg(a){return `<rect x="30" y="8" width="30" height="28" rx="4" fill="${esc(a.k)}"/><circle cx="39" cy="20" r="2.4" fill="#222"/><circle cx="51" cy="20" r="2.4" fill="#222"/><path d="M38 27q7 5 14 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="24" y="38" width="42" height="38" rx="3" fill="${esc(a.s)}"/><rect x="8" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="67" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="24" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/><rect x="46" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/>`}
+const picUrl=id=>/^[\w-]+$/.test(id||'')?'/_blob/'+id:'';
+function avFor(p,cls='',st=''){const name=p&&(p.display||p.username)||'?';const u=p&&picUrl(p.pic);return `<div class="av ${cls}" style="background:${esc(p&&p.color||'#7a7f8c')}">${u?`<img src="${u}" alt="">`:esc(name[0])}${st?`<span class="st ${esc(st)}"></span>`:''}</div>`}
+function statusOf(id){if(id===myId())return me&&me.status==='invisible'?'invisible':(me?me.status:'online');const p=livePeers().find(x=>x.s.id===id);return p?(p.s.status==='invisible'?'offline':p.s.status||'online'):'offline'}
+const dn=p=>p&&(p.display||p.username)||'Someone';
+
+/* ---------- settings ---------- */
+let draft=null,sdraft=null,tab='account',firstRun=false;
+function openSettings(t){
+  draft=JSON.parse(JSON.stringify(me||normP({color:pick(COLS),av:{s:pick(SHIRTS),p:pick(PANTS),k:pick(SKINS)}})));
+  if(!me){draft.banner=draft.color}
+  sdraft=JSON.parse(JSON.stringify({name:srv.name,channels:channels()}));
+  firstRun=!me;tab=t||'account';
+  $('#setH').textContent=firstRun?'Create your profile':'Settings';
+  $('#setSave').textContent=firstRun?'Join '+srv.name:'Save changes';
+  $('#setX').classList.toggle('hide',firstRun);
+  $('#setErr').textContent='';
+  renderSettings();$('#settings').classList.remove('hide');
+}
+function renderTabs(){const t=[['account','My account'],['profile','Profile'],['blox','Bloxro avatar']];if(isOwner&&!firstRun)t.push(['server','Server settings']);$('#tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" role="tab">${l}</button>`).join('')}
+function sw(list,val,key,sq){return `<div class="sw ${sq?'sq':''}" data-key="${key}">${list.map(c=>`<button type="button" style="background:${c}" data-c="${c}" class="${val===c?'on':''}" aria-label="${key} ${c}"></button>`).join('')}</div>`}
+function renderSettings(){
+  renderTabs();const d=draft;let h='';
+  if(tab==='account'){
+    h=`<label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div>
+    <label for="fDisp">Display name</label><input type="text" id="fDisp" maxlength="32" value="${esc(d.display)}" placeholder="What people see in chat">
+    <label>Your Concord ID</label><div class="idbox"><code>${fnv(myId())}</code><button type="button" class="sbtn" data-copy="${fnv(myId())}">Copy ID</button></div>
+    <label>Role</label><div>${isOwner?`<span class="role">${CROWN} Server owner</span>`:'<span class="role"><i style="background:#8a8d96"></i>Member</span>'}</div>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div>${uid?'<b>Your account is locked to your claude.ai sign-in.</b> Nobody else can post as you or change your profile, so there’s no separate password to make or forget.':'<b>Guest mode.</b> You’re not signed in, so this profile only lives on this device. Open Concord on claude.ai while signed in to get a real account.'}</div></div>`;
+  }else if(tab==='profile'){
+    h=`<label>Profile picture</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload picture<input type="file" id="fPic" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:'<span class="hint" style="margin:0">Picture uploads need contributor access from the server owner.</span>'}${d.pic?'<button type="button" class="sbtn red" id="fPicRm">Remove</button>':''}<span class="hint" id="picStat" style="margin:0"></span></div>
+    <label>Avatar colour</label>${sw(COLS,d.color,'color')}
+    <label>Banner colour</label>${sw(BANNERS,d.banner,'banner',1)}
+    <label for="fPro">Pronouns</label><input type="text" id="fPro" maxlength="40" value="${esc(d.pronouns)}" placeholder="Add your pronouns">
+    <label for="fBio">About me</label><textarea id="fBio" maxlength="190" placeholder="Tell people about yourself">${esc(d.bio)}</textarea><div class="hint"><span id="bioN">${d.bio.length}</span>/190</div>
+    <label>Status</label><div class="stat">${STATUSES.map(([k,l])=>`<button type="button" data-st="${k}" class="${d.status===k?'on':''}"><span class="sd ${k}"></span>${l}</button>`).join('')}</div>
+    <label for="fCs">Custom status</label><input type="text" id="fCs" maxlength="60" value="${esc(d.cstat)}" placeholder="What’s happening?">`;
+  }else if(tab==='blox'){
+    h=`<div class="avrow"><svg viewBox="0 0 90 120">${avSvg(d.av)}</svg><div style="flex:1"><label>Shirt</label>${sw(SHIRTS,d.av.s,'av.s',1)}<label>Pants</label>${sw(PANTS,d.av.p,'av.p',1)}<label>Skin</label>${sw(SKINS,d.av.k,'av.k',1)}</div></div>`;
+  }else if(tab==='server'){
+    h=`<label for="fSrv">Server name</label><input type="text" id="fSrv" maxlength="32" value="${esc(sdraft.name)}">
+    <label>Channels</label>${sdraft.channels.map((c,i)=>`<div class="chrow"><b>#${esc(c.id)}</b><input type="text" data-topic="${i}" maxlength="90" value="${esc(c.topic)}" placeholder="Topic" aria-label="Topic for ${esc(c.id)}"><button type="button" class="sbtn red" data-rmch="${i}" ${sdraft.channels.length<2?'disabled':''} aria-label="Delete #${esc(c.id)}">Delete</button></div>`).join('')}
+    <div class="chrow"><span class="hint" style="margin:0">New</span><input type="text" id="fNewCh" maxlength="24" placeholder="channel-name"><button type="button" class="sbtn" id="addCh">Add</button></div>
+    <div class="hint">Only you can change these. Deleting a channel hides it and its messages.</div>`;
+  }
+  $('#tabBody').innerHTML=h;
+  $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),d,true);
+}
+function profileCard(id,p,preview){
+  const st=preview?(p.status==='invisible'?'invisible':p.status):statusOf(id);
+  const owner=isOwnerId(id)||(preview&&isOwner);
+  const lp=livePeers().find(x=>x.s.id===id);const playing=id===myId()?where==='bloxro':lp&&lp.s.where==='bloxro';
+  return `<div class="pcard"><div class="ban" style="background:${esc(p.banner)}"></div><div class="pav">${avFor(p,'',st)}</div>${owner?`<div class="pbadges"><span>${CROWN}</span></div>`:''}
+  <div class="pbody"><h2>${esc(dn(p))}${owner?CROWN:''}</h2><div class="un">@${esc(p.username||'username')}${p.pronouns?' · '+esc(p.pronouns):''}</div>${p.cstat?`<div class="cs">${esc(p.cstat)}</div>`:''}
+  ${playing?'<div class="sec"><h3>Playing</h3><p><b>Bloxro</b> — running the obby</p></div>':''}
+  ${p.bio?`<div class="sec"><h3>About me</h3><p>${esc(p.bio)}</p></div>`:''}
+  <div class="sec"><h3>Roles</h3>${owner?`<span class="role">${CROWN} Owner</span>`:''}<span class="role"><i style="background:${esc(p.color)}"></i>Member</span></div>
+  <div class="sec"><h3>Member since</h3><p>${new Date(p.since||Date.now()).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'})}</p></div>
+  ${preview?'':`<div class="sec"><h3>Concord ID</h3><div class="idbox" style="background:none;padding:0"><code style="font-size:13px">${fnv(id)}</code><button type="button" class="sbtn" data-copy="${fnv(id)}">Copy</button></div></div>`}
+  ${pActs(id,preview)}</div></div>`;
+}
+function pActs(id,preview){if(preview)return '';if(id===myId())return '<div class="pacts"><button type="button" class="primary" data-editme="1">Edit profile</button></div>';if(!dmReady())return '';const r=relation(id);let b='';if(canDm(id))b+='<button type="button" class="primary" data-pact="msg">Message</button>';if(r==='none'||r==='ignored')b+='<button type="button" class="sbtn go" data-pact="add">Add friend</button>';if(r==='in')b+='<button type="button" class="sbtn go" data-pact="add">Accept request</button>';if(r==='out')b+='<button type="button" class="sbtn" disabled>Request sent</button>';if(r==='friend')b+='<button type="button" class="sbtn red" data-pact="rm">Remove friend</button>';return b?`<div class="pacts" data-pid="${esc(id)}">${b}</div>`:''}
+function openProfile(id){if(!id)return;const p=prof(id)||(()=>{const lp=livePeers().find(x=>x.s.id===id);return lp?normP({name:lp.s.name,color:lp.s.color}):null})();if(!p)return;$('#popout').innerHTML=profileCard(id,p,false);$('#popout').classList.remove('hide')}
+$('#popout').addEventListener('click',e=>{const pa=e.target.closest('[data-pact]');if(pa){const id=pa.parentElement.dataset.pid,k=pa.dataset.pact;if(k==='msg')openDm(id);else{if(k==='add')addFriend(id);else unfriend(id);openProfile(id)}return}if(e.target.closest('[data-editme]')){$('#popout').classList.add('hide');openSettings('profile');return}if(e.target.id==='popout')$('#popout').classList.add('hide')});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const v=c.dataset.copy;try{navigator.clipboard.writeText(v).then(()=>{c.textContent='Copied!';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Select & copy'})}catch(_){c.textContent='Select & copy'}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderSettings()}});
+$('#tabBody').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='fUser'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');draft.username=t.value}
+  if(t.id==='fDisp')draft.display=t.value;if(t.id==='fPro')draft.pronouns=t.value;if(t.id==='fCs')draft.cstat=t.value;
+  if(t.id==='fBio'){draft.bio=t.value;$('#bioN').textContent=t.value.length}
+  if(t.id==='fSrv')sdraft.name=t.value;if(t.dataset.topic)sdraft.channels[+t.dataset.topic].topic=t.value;
+  $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),draft,true)});
+$('#tabBody').addEventListener('click',e=>{
+  const s=e.target.closest('.sw button');if(s){const k=s.parentElement.dataset.key;if(k.startsWith('av.'))draft.av[k.slice(3)]=s.dataset.c;else draft[k]=s.dataset.c;renderSettings();return}
+  const st=e.target.closest('[data-st]');if(st){draft.status=st.dataset.st;renderSettings();return}
+  if(e.target.id==='fPicRm'){draft.pic='';renderSettings();return}
+  const rm=e.target.closest('[data-rmch]');if(rm){sdraft.channels.splice(+rm.dataset.rmch,1);renderSettings();return}
+  if(e.target.id==='addCh'){const v=$('#fNewCh').value.toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'').slice(0,24);if(!v||sdraft.channels.some(c=>c.id===v)){$('#setErr').textContent=v?'That channel already exists.':'Type a channel name first.';return}if(sdraft.channels.length>=20){$('#setErr').textContent='20 channels max.';return}sdraft.channels.push({id:v,topic:''});$('#setErr').textContent='';renderSettings()}
+});
+$('#tabBody').addEventListener('change',async e=>{if(e.target.id!=='fPic'||!e.target.files[0])return;const f=e.target.files[0];$('#picStat').textContent='Uploading…';
+  try{const bmp=await createImageBitmap(f);const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(bmp.width,bmp.height);g.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,256,256);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86));const res=await assets.upload(blob);draft.pic=res.id;renderSettings();$('#picStat').textContent='Uploaded — hit Save'}
+  catch(err){$('#picStat').textContent=(err&&err.message)||'Upload failed'}});
+$('#setX').onclick=()=>{if(!firstRun)$('#settings').classList.add('hide')};
+$('#settings').addEventListener('click',e=>{if(e.target.id==='settings'&&!firstRun)$('#settings').classList.add('hide')});
+$('#setSave').onclick=async()=>{
+  const d=draft;d.username=(d.username||'').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20);d.display=(d.display||'').trim().replace(/\s+/g,' ').slice(0,32);
+  const err=m=>{$('#setErr').textContent=m};
+  if(d.username.length<2){tab='account';renderSettings();return err('Pick a username (at least 2 characters).')}
+  if(Object.entries(profiles).some(([id,p])=>id!==myId()&&(p.username||'').toLowerCase()===d.username))return err('@'+d.username+' is taken — try another.');
+  if(tab==='server'&&isOwner){await saveServer();}
+  const wasFirst=firstRun;me=normP({...d,display:d.display||d.username});if(wasFirst)me.since=Date.now();
+  await saveProfile();
+  $('#settings').classList.add('hide');firstRun=false;
+  renderMe();renderMembers();renderFeed();pushPresence();if(G)G.reskin();
+};
+async function saveServer(){
+  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));
+  if(!db){srv={...srv,name,channels:chs};applySrv();return}
+  try{await db.doc('server/main').set({name,channels:chs,ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+}
+async function saveProfile(){
+  LS.set('me',me);
+  if(db&&uid){try{await db.doc('profiles/'+uid).set(me)}catch(e){showBanner('Your profile could not be saved online. Ask the owner to share Concord with you as a contributor.')}}
+}
+$('#setBtn').onclick=()=>openSettings();
+$('#meAvBtn').onclick=()=>openProfile(myId());
+
+function renderMe(){if(!me)return;$('#meAvBtn').innerHTML=avFor(me,'s',where==='bloxro'?'game':(me.status||'online'));$('#meName').textContent=dn(me);$('#meStat').textContent=where==='bloxro'?'Playing Bloxro':(me.cstat||STATUSES.find(s=>s[0]===me.status)?.[1]||'Online')}
+
+/* ---------- channels ---------- */
+function bloxPlayers(){return livePeers().filter(p=>p.s.where==='bloxro')}
+function renderChans(){(mode==='server'?renderServerNav:renderDmNav)();railState()}
+function renderServerNav(){
+  const bp=bloxPlayers();$('#srvName').textContent=srv.name;
+  $('#chans').innerHTML=`<div class="cat">Text channels</div>`+channels().map(c=>{
+    const list=cache[c.id]||[],last=list[list.length-1],un=c.id!==cur&&last&&last.ts>(seen[c.id]||0)&&!isMine(last);
+    const ments=c.id!==cur&&me?list.filter(m=>m.ts>(seen[c.id]||0)&&!isMine(m)&&mentions(m.t)).length:0;
+    return `<button class="ch ${c.id===cur?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')
+  +`<div class="cat">Games</div><div class="gamecard"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#7fd0ff"/><rect y="66" width="240" height="26" fill="#4caf50"/><rect x="18" y="52" width="26" height="14" fill="#ff5a4e"/><rect x="60" y="40" width="26" height="12" fill="#ffb21d"/><rect x="102" y="28" width="26" height="12" fill="#3ccf6e"/><rect x="146" y="40" width="40" height="8" fill="#ff2a2a"/><rect x="200" y="14" width="22" height="52" fill="#ffd23f"/><rect x="63" y="22" width="9" height="9" fill="#ffd7b0"/><rect x="62" y="31" width="11" height="9" fill="#2f7bff"/></svg><div class="gc"><b>Bloxro</b><small>${bp.length?bp.length+' playing now':'Multiplayer obby · nobody in yet'}</small><div class="gplayers">${bp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-play="1">Play Bloxro</button></div></div>`;
+  const rc=$('#railCount');rc.textContent=bp.length;rc.classList.toggle('hide',!bp.length);
+}
+$('#chans').addEventListener('click',e=>{if(e.target.closest('[data-play]')){launch();return}const b=e.target.closest('[data-ch]');if(b)switchCh(b.dataset.ch)});
+function switchCh(id){if(!channels().find(c=>c.id===id))id=channels()[0].id;cur=id;LS.set('ch',cur);cancelEdit();if(!cache[cur])cache[cur]=[];markSeen();app.classList.remove('shownav');mode='server';setHeader();renderChans();renderFeed(true);pushPresence()}
+function markSeen(){const l=cache[cur]||[];seen[cur]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
+function applySrv(){document.title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
+
+/* ---------- messages ---------- */
+const isMine=m=>m.a===myId()||m.a===cid;
+function mentions(t){if(!me)return false;const q=[me.username,me.display].filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');return !!q&&new RegExp('@('+q+')\\b','i').test(t||'')}
+function fmt(t){
+  let s=esc(t);
+  if(/^(\p{Extended_Pictographic}|\s|\u200d|\ufe0f){1,6}$/u.test(t)&&/\p{Extended_Pictographic}/u.test(t))return `<span class="big1">${s}</span>`;
+  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>')
+   .replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')
+   .replace(/(^|\W)\*([^*\n]+)\*(?=\W|$)/g,'$1<i>$2</i>')
+   .replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+   .replace(/(^|\s)@([\w.\-]{1,20})/g,'$1<span class="mention">@$2</span>');
+  return s;
+}
+const tfmt=ts=>new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function dfmt(ts){const d=new Date(ts),t=new Date();const y=new Date();y.setDate(t.getDate()-1);if(d.toDateString()===t.toDateString())return 'Today';if(d.toDateString()===y.toDateString())return 'Yesterday';return d.toLocaleDateString([], {month:'long',day:'numeric',year:'numeric'})}
+function renderFeed(jump){
+  if(mode==='friends')return renderFriends();if(mode==='dm')return renderDmFeed(jump);
+  const f=$('#feed'),atBottom=jump||f.scrollHeight-f.scrollTop-f.clientHeight<120;
+  const ch=channels().find(c=>c.id===cur)||{topic:''};const list=cache[cur]||[];
+  let html=`<div class="intro"><div class="big">#</div><h1>Welcome to #${esc(cur)}!</h1><p>This is the start of the #${esc(cur)} channel.${ch.topic?' '+esc(ch.topic)+'.':''}</p></div>`;
+  let prev=null,lastDay='';
+  for(const m of list){
+    const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
+    const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3;
+    const mine=isMine(m),p=prof(m.a)||normP({name:m.n,color:m.c});
+    const canDel=mine||isOwner;
+    const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':'Delete (owner)'}</button></div>`:'';
+    const gt=m.g?'<span class="gametag">BLOXRO</span>':'';
+    html+=`<div class="msg ${first?'first':''} ${mentions(m.t)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(p.color)}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    prev=m;
+  }
+  f.innerHTML=html;
+  if(atBottom)f.scrollTop=f.scrollHeight;
+}
+$('#feed').addEventListener('click',e=>{
+  const pr=e.target.closest('[data-prof]');if(pr){openProfile(pr.dataset.prof);return}
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed){const m=currentList().find(x=>x.id===ed.dataset.edit);if(m){editing=m;$('#msg').value=m.t;$('#edbar').classList.remove('hide');$('#msg').focus();grow()}return}
+  if(dl){mode==='dm'?delDm(dl.dataset.del):delMsg(cur,dl.dataset.del);return}
+  const row=e.target.closest('.msg');document.querySelectorAll('.msg.sel').forEach(x=>x!==row&&x.classList.remove('sel'));if(row)row.classList.toggle('sel');
+});
+function cancelEdit(){editing=null;$('#edbar').classList.add('hide')}
+$('#edCancel').onclick=()=>{cancelEdit();$('#msg').value='';grow()};
+
+async function sendMsg(ch,text,fromGame){
+  text=text.trim().slice(0,1000);if(!text||!me)return;if(!cache[ch])cache[ch]=[];
+  const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:text,ts:Date.now()};if(fromGame)m.g=1;
+  if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
+  try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
+}
+async function editMsg(ch,m,text){text=text.trim().slice(0,1000);if(!text)return;
+  if(localMode||!db){m.t=text;m.e=Date.now();saveLocal();onData(ch);return}
+  try{await db.doc('c-'+ch+'/'+m.id).update({t:text,e:Date.now()})}catch(err){showBanner('Could not edit that message.')}}
+async function delMsg(ch,id){
+  if(localMode||!db){cache[ch]=cache[ch].filter(m=>m.id!==id);saveLocal();onData(ch);return}
+  try{await db.doc('c-'+ch+'/'+id).delete()}catch(err){showBanner('Could not delete that message.')}}
+function saveLocal(){LS.set('local',cache)}
+
+const ta=$('#msg');
+function grow(){ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'}
+ta.addEventListener('input',()=>{grow();typingPing()});
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#composer').requestSubmit()}if(e.key==='Escape'&&editing){cancelEdit();ta.value='';grow()}if(e.key==='ArrowUp'&&!ta.value){const mine=currentList().filter(isMine).pop();if(mine){e.preventDefault();editing=mine;ta.value=mine.t;$('#edbar').classList.remove('hide');grow()}}});
+$('#composer').addEventListener('submit',e=>{e.preventDefault();if(!me){openSettings();return}const v=ta.value;if(!v.trim())return;if(mode==='dm'){if(editing)editDm(editing,v);else sendDm(dmWith,v)}else if(editing)editMsg(cur,editing,v);else sendMsg(cur,v);cancelEdit();ta.value='';grow();typing=null;pushPresence();$('#emo').classList.add('hide')});
+const EMO=['😀','😂','🤣','😍','😎','🤔','😭','😡','👍','👎','🔥','💀','🎉','❤️','✨','👀','🙏','💯','🤝','😴','🥶','🤯','🫡','🎮','🏆','🧱','🚀','🍕','👑','😈','🤖','⭐'];
+$('#emo').innerHTML=EMO.map(e=>`<button type="button">${e}</button>`).join('');
+$('#emo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+b.textContent+ta.value.slice(p);ta.focus();grow()};
+$('#emoBtn').onclick=()=>$('#emo').classList.toggle('hide');
+
+/* ---------- data ---------- */
+function onData(ch){
+  (cache[ch]||[]).sort((a,b)=>a.ts-b.ts);
+  if(ch===cur&&mode==='server'){renderFeed();if(document.visibilityState==='visible')markSeen()}
+  renderChans();
+  if(ch==='bloxro-chat'&&G)G.chatLog();
+}
+function showBanner(t){const b=$('#banner');b.textContent=t;b.classList.remove('hide')}
+const subs={};
+function syncSubs(){
+  const ids=new Set(channels().map(c=>c.id));
+  ids.forEach(id=>{if(!cache[id])cache[id]=[];if(db&&!localMode&&!subs[id])subs[id]=subscribe(id)});
+  for(const id in subs)if(!ids.has(id)){try{typeof subs[id]==='function'&&subs[id]()}catch(e){}delete subs[id]}
+}
+function subscribe(id){
+  const t=setTimeout(()=>showBanner('Still connecting to chat…'),10000);
+  try{return db.collection('c-'+id).orderBy('ts','desc').limit(100).onSnapshot(snap=>{clearTimeout(t);if($('#banner').textContent.startsWith('Still'))$('#banner').classList.add('hide');cache[id]=snap.docs.map(d=>({...d.data(),id:d.id}));onData(id)},err=>{clearTimeout(t);showBanner('Chat could not load: '+(err&&err.message||'unknown error'))})||true}
+  catch(err){clearTimeout(t);showBanner('Chat could not load.');return true}
+}
+function startLocal(why){localMode=true;const saved=LS.get('local',null);if(saved)Object.keys(saved).forEach(k=>{if(Array.isArray(saved[k]))cache[k]=saved[k]});showBanner(why);channels().forEach(c=>onData(c.id));if(!me)openSettings()}
+async function initDb(){
+  const timer=setTimeout(()=>{if(!db)startLocal('Offline mode: chat is only saved on this device right now.')},10000);
+  try{db=await claude.use('db')}catch(e){db=null}
+  clearTimeout(timer);
+  if(!db){if(!localMode)startLocal('Guest mode: sign in to claude.ai to chat with friends. Messages stay on this device.');return}
+  if(localMode){localMode=false;$('#banner').classList.add('hide')}
+  let ownerFixed=false;
+  db.doc('server/main').onSnapshot(snap=>{
+    if(snap.exists){srv={name:'Concord',channels:DEFAULT_CH,ownerId:null,...snap.data()}}
+    else if(!(snap.metadata&&snap.metadata.fromCache)&&isOwner&&uid){db.doc('server/main').set({name:'Concord',channels:DEFAULT_CH,ownerId:uid}).catch(()=>{})}
+    if(snap.exists&&isOwner&&uid&&srv.ownerId!==uid&&!ownerFixed){ownerFixed=true;db.doc('server/main').update({ownerId:uid}).catch(()=>{})}
+    applySrv();
+  },()=>applySrv());
+  let pTimer=setTimeout(()=>{if(!profilesReady){profilesReady=true;if(!me)openSettings()}},10000);
+  db.collection('profiles').onSnapshot(snap=>{
+    Object.keys(profiles).forEach(k=>delete profiles[k]);
+    snap.docs.forEach(d=>profiles[d.id]=normP(d.data()));
+    const fresh=!(snap.metadata&&snap.metadata.fromCache);
+    if(uid&&profiles[uid]){me=profiles[uid];LS.set('me',me);if($('#settings').classList.contains('hide')||!firstRun){renderMe()}if(firstRun){$('#settings').classList.add('hide');firstRun=false}}
+    else if(fresh&&!profilesReady){if(me&&uid)saveProfile();else if(!me)openSettings()}
+    if(fresh){profilesReady=true;clearTimeout(pTimer)}
+    renderMe();syncDmSubs();if(mode==='dm')setHeader();renderFeed();renderMembers();renderChans();
+  },err=>{clearTimeout(pTimer);profilesReady=true;if(!me)openSettings()});
+  syncSubs();initSocial();
+}
+
+/* ---------- presence ---------- */
+let where='concord',typing=null,gstate=null,say=null,lastPush=0,pushTimer=0;
+function presenceObj(){return {id:myId(),cid,name:me?dn(me):'',color:me?me.color:'#7a7f8c',av:me?me.av:null,status:me?me.status:'online',where,ch:mode==='server'?cur:'',typing,g:where==='bloxro'?gstate:null,say}}
+function pushPresence(){
+  if(!room||!me)return;
+  const now=Date.now();
+  if(now-lastPush<90){clearTimeout(pushTimer);pushTimer=setTimeout(pushPresence,95);return}
+  lastPush=now;try{room.presence(presenceObj())}catch(e){}
+}
+let lastTypingPing=0;
+function typingPing(){const n=Date.now();if(n-lastTypingPing<2500)return;lastTypingPing=n;typing={ch:mode==='dm'?'dm:'+dmWith:cur,ts:n};pushPresence()}
+function norm(p){const s=p.state||p.presence||p.data||p.value||{};if(s&&!s.id)s.id=s.cid;return {s,you:!!(p.you||p.self||p.isSelf||p.isYou)||s.cid===cid}}
+function livePeers(){
+  const out=[],ids=new Set();
+  for(const p of peers){const n=norm(p);if(!n.s||!n.s.name||n.you||ids.has(n.s.id))continue;ids.add(n.s.id);out.push(n)}
+  return out;
+}
+function renderMembers(){
+  const lp=livePeers().filter(p=>p.s.status!=='invisible'||p.s.where==='bloxro');
+  const rows=[];
+  if(me)rows.push({id:myId(),s:presenceObj(),you:true});
+  lp.forEach(p=>rows.push({id:p.s.id,s:p.s}));
+  const online=new Set(rows.map(r=>r.id));
+  const off=Object.entries(profiles).filter(([id])=>!online.has(id)).map(([id])=>({id,off:true}));
+  const byOwner=(a,b)=>(isOwnerId(b.id)-isOwnerId(a.id));
+  const game=rows.filter(r=>r.s.where==='bloxro').sort(byOwner),chat=rows.filter(r=>r.s.where!=='bloxro').sort(byOwner);
+  const row=r=>{const p=prof(r.id)||normP({name:r.s&&r.s.name,color:r.s&&r.s.color});const st=r.off?'offline':r.s.where==='bloxro'?'game':(r.you&&me.status==='invisible'?'invisible':r.s.status||'online');
+    const sub=r.off?'':r.s.where==='bloxro'?'<small class="g">Playing Bloxro</small>':`<small>${esc(p.cstat||(r.s.ch?'in #'+r.s.ch:'Online'))}</small>`;
+    return `<button class="mem ${r.off?'off':''}" data-prof="${esc(r.id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b>${esc(dn(p))}${isOwnerId(r.id)?' '+CROWN:''}${r.you?'<span class="you">you</span>':''}</b>${sub}</div></button>`};
+  $('#members').innerHTML=(game.length?`<div class="cat">In Bloxro — ${game.length}</div>`+game.map(row).join(''):'')+`<div class="cat">Online — ${chat.length}</div>`+chat.map(row).join('')+(off.length?`<div class="cat">Offline — ${off.length}</div>`+off.sort(byOwner).map(row).join(''):'')+(room?'':'<div class="cat" style="font-weight:400">Live presence connects when the page is opened on claude.ai.</div>');
+}
+$('#members').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
+function renderTyping(){
+  const n=Date.now();const ty=livePeers().filter(p=>p.s.typing&&(mode==='dm'?p.s.id===dmWith&&p.s.typing.ch==='dm:'+myId():mode==='server'&&p.s.typing.ch===cur)&&n-p.s.typing.ts<5000&&p.s.where!=='bloxro').map(p=>dn(prof(p.s.id))||p.s.name);
+  $('#typing').innerHTML=ty.length?`<b>${ty.slice(0,3).map(esc).join(', ')}</b> ${ty.length>1?'are':'is'} typing…`:'';
+}
+setInterval(renderTyping,1000);
+async function initRoom(){
+  try{room=await claude.use('room')}catch(e){room=null}
+  if(!room){renderMembers();return}
+  room.onPeers(ps=>{peers=Array.isArray(ps)?ps:Object.values(ps||{});renderMembers();renderChans();renderTyping();if(G)G.syncPeers(livePeers())});
+  pushPresence();
+}
+async function initUser(){
+  try{userApi=await claude.use('user')}catch(e){userApi=null}
+  if(userApi){try{uid=await userApi.id()}catch(e){uid=null}try{isOwner=(await userApi.isOwner())??false}catch(e){isOwner=false}}
+  try{assets=await claude.use('assets')}catch(e){assets=null}
+}
+
+/* ---------- friends & DMs ---------- */
+const socials={},dmIn={},dmSubs={};let dmOut=[];const dmSeen=LS.get('dmSeen',{});let frTab='online',frMsg='';
+const mySoc=()=>{const s=socials[myId()]||{};return {adds:Array.isArray(s.adds)?s.adds:[],ignored:Array.isArray(s.ignored)?s.ignored:[]}};
+const addsOf=id=>{const a=socials[id]&&socials[id].adds;return Array.isArray(a)?a:[]};
+function relation(id){const s=mySoc(),i=s.adds.includes(id),t=addsOf(id).includes(myId());return i&&t?'friend':i?'out':t?(s.ignored.includes(id)?'ignored':'in'):'none'}
+const canDm=id=>!!id&&id!==myId()&&(relation(id)==='friend'||isOwnerId(id)||isOwner);
+const dmReady=()=>!!(db&&uid&&!localMode);
+const friendIds=()=>Object.keys(profiles).filter(id=>id!==myId()&&relation(id)==='friend');
+const incomingReqs=()=>Object.keys(socials).filter(id=>id!==myId()&&profiles[id]&&relation(id)==='in');
+const outgoingReqs=()=>mySoc().adds.filter(id=>relation(id)==='out');
+async function saveSocial(s){socials[myId()]={...s};renderChans();renderFeed();if(!dmReady())return;try{await db.doc('social/'+uid).set(s)}catch(e){showBanner('Could not update friends: ask the owner to share Concord with you as a contributor.')}}
+function addFriend(id){const s=mySoc();if(!s.adds.includes(id))s.adds=[...s.adds,id];s.ignored=s.ignored.filter(x=>x!==id);saveSocial(s)}
+function unfriend(id){const s=mySoc();s.adds=s.adds.filter(x=>x!==id);saveSocial(s)}
+function ignoreReq(id){const s=mySoc();if(!s.ignored.includes(id))s.ignored=[...s.ignored,id];saveSocial(s)}
+const ownerPartner=()=>srv.ownerId&&srv.ownerId!==myId()?srv.ownerId:null;
+function dmPartners(){const set=new Set();const o=ownerPartner();if(o)set.add(o);friendIds().forEach(i=>set.add(i));dmOut.forEach(m=>set.add(m.to));if(isOwner)Object.keys(profiles).forEach(i=>set.add(i));set.delete(myId());return [...set].slice(0,36)}
+function syncDmSubs(){
+  if(!dmReady())return;const want=new Set(dmPartners());
+  want.forEach(id=>{if(dmSubs[id])return;try{dmSubs[id]=db.collection('dms/'+id+'/m').where('to','==',uid).orderBy('ts','desc').limit(100).onSnapshot(s=>{dmIn[id]=s.docs.map(d=>({...d.data(),id:d.id,a:id}));onDm(id)},()=>{})||true}catch(e){dmSubs[id]=true}});
+  for(const id in dmSubs)if(!want.has(id)){try{typeof dmSubs[id]==='function'&&dmSubs[id]()}catch(e){}delete dmSubs[id];delete dmIn[id]}
+}
+const convo=id=>[...dmOut.filter(m=>m.to===id),...(dmIn[id]||[])].sort((a,b)=>a.ts-b.ts);
+const unreadDm=id=>(dmIn[id]||[]).filter(m=>m.ts>(dmSeen[id]||0)).length;
+function markDmSeen(){if(mode!=='dm'||!dmWith)return;const l=dmIn[dmWith]||[];const last=l.length?Math.max(...l.map(m=>m.ts)):0;if(last>(dmSeen[dmWith]||0)){dmSeen[dmWith]=last;LS.set('dmSeen',dmSeen)}}
+function onDm(id){if(mode==='dm'&&dmWith===id){renderFeed();if(document.visibilityState==='visible')markDmSeen()}renderChans()}
+async function sendDm(to,text){text=text.trim().slice(0,1000);if(!text||!me)return;if(!dmReady()){showBanner('Sign in on claude.ai to send DMs.');return}
+  const m={id:Date.now().toString(36)+rid().slice(0,4),a:uid,to,t:text,ts:Date.now()};
+  try{await db.doc('dms/'+uid+'/m/'+m.id).set(m)}catch(e){showBanner('DM did not send: ask the owner to share Concord with you as a contributor.')}}
+async function editDm(m,text){text=text.trim().slice(0,1000);if(!text)return;try{await db.doc('dms/'+uid+'/m/'+m.id).update({t:text,e:Date.now()})}catch(e){showBanner('Could not edit that DM.')}}
+async function delDm(id){try{await db.doc('dms/'+uid+'/m/'+id).delete()}catch(e){showBanner('Could not delete that DM.')}}
+function openDm(id){if(!canDm(id)){openProfile(id);return}mode='dm';dmWith=id;LS.set('mode',mode);LS.set('dmWith',id);cancelEdit();app.classList.remove('shownav');$('#popout').classList.add('hide');markDmSeen();refreshAll(true)}
+function openFriends(){mode='friends';LS.set('mode',mode);cancelEdit();app.classList.remove('shownav');refreshAll(true)}
+function refreshAll(jump){setHeader();renderChans();renderFeed(jump);renderTyping();pushPresence()}
+function setHeader(){
+  const h=$('#hTitle'),serverMode=mode==='server';
+  $('#topic').classList.toggle('hide',!serverMode);$('#composer').classList.toggle('hide',mode==='friends');$('#typing').classList.toggle('hide',mode==='friends');
+  if(serverMode){const c=channels().find(x=>x.id===cur)||{topic:''};h.innerHTML=`<span>#</span><b>${esc(cur)}</b>`;$('#topic').textContent=c.topic||'';ta.placeholder='Message #'+cur}
+  else if(mode==='friends'){h.innerHTML='<b>Friends</b>'}
+  else{const p=prof(dmWith)||normP({name:'Someone'});h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
+}
+$('#hTitle').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
+function dmRow(id,extra){const p=prof(id)||normP({name:'Someone'});const un=unreadDm(id);const st=statusOf(id);
+  return `<button class="ch dmrow ${mode==='dm'&&dmWith===id?'on':''} ${un?'unread':''}" data-dm="${esc(id)}">${avFor(p,'s',st)}<span class="dmn"><b>${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b>${extra?`<small>${extra}</small>`:''}</span>${un?`<span class="badge">${un}</span>`:''}</button>`}
+function renderDmNav(){
+  $('#srvName').textContent='Direct messages';
+  const inc=incomingReqs().length;
+  let h=`<button class="ch ${mode==='friends'?'on':''}" data-friends="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 7v6M14 10h6"/></svg>Friends${inc?`<span class="badge">${inc}</span>`:''}</button>`;
+  if(!dmReady())return $('#chans').innerHTML=h+'<div class="cat" style="font-weight:400">Friends and DMs work when Concord is opened on claude.ai while signed in.</div>';
+  const o=ownerPartner();
+  if(o)h+=`<div class="cat">Server owner</div>`+dmRow(o,'Owner of '+esc(srv.name));
+  const others=[...new Set([...dmOut.map(m=>m.to),...Object.keys(dmIn).filter(k=>(dmIn[k]||[]).length),...(mode==='dm'&&dmWith?[dmWith]:[])])].filter(id=>id!==o&&id!==myId());
+  others.sort((a,b)=>{const la=convo(a),lb=convo(b);return (lb.length?lb[lb.length-1].ts:0)-(la.length?la[la.length-1].ts:0)});
+  h+=`<div class="cat">Direct messages</div>`+(others.length?others.map(id=>{const c=convo(id),l=c[c.length-1];return dmRow(id,l?esc((l.a===uid?'You: ':'')+l.t.slice(0,40)):'')}).join(''):'<div class="cat" style="font-weight:400">No DMs yet. Add a friend, then hit Message.</div>');
+  $('#chans').innerHTML=h;
+}
+function renderFriends(){
+  const f=$('#feed');const inc=incomingReqs(),out=outgoingReqs(),fr=friendIds();
+  const tabs=[['online','Online'],['all','All'],['pending','Pending'+(inc.length?` (${inc.length})`:'')],['add','Add friend']];
+  const row=(id,acts,sub)=>{const p=prof(id)||normP({name:'Someone'});return `<div class="frow">${`<span data-prof="${esc(id)}" style="cursor:pointer">${avFor(p,'',statusOf(id))}</span>`}<div class="fi" data-prof="${esc(id)}"><b>${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b><small>${sub||'@'+esc(p.username)}</small></div><div class="fa">${acts}</div></div>`};
+  const B=(act,id,label,cls='')=>`<button class="sbtn ${cls}" data-fr="${act}" data-id="${esc(id)}">${label}</button>`;
+  let body='';
+  if(!dmReady())body='<p class="frhint">Friends work when Concord is opened on claude.ai while you’re signed in.</p>';
+  else if(frTab==='add')body=`<h2 class="frh">Add friend</h2><p class="frhint">Type their Concord username to send a friend request.</p><form id="addFr" class="addfr"><span>@</span><input id="addIn" type="text" maxlength="20" placeholder="username" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Send request</button></form><p class="frhint" id="frMsg">${esc(frMsg)}</p>`;
+  else if(frTab==='pending')body=(inc.length?`<div class="cat">Incoming — ${inc.length}</div>`+inc.map(id=>row(id,B('acc',id,'Accept','go')+B('ign',id,'Ignore'),'Wants to be friends')).join(''):'')+(out.length?`<div class="cat">Sent — ${out.length}</div>`+out.map(id=>row(id,B('rm',id,'Cancel'),'Request sent')).join(''):'')+(!inc.length&&!out.length?'<p class="frhint">No pending requests.</p>':'');
+  else{const list=frTab==='online'?fr.filter(id=>statusOf(id)!=='offline'):fr;body=`<div class="cat">${frTab==='online'?'Online':'All friends'} — ${list.length}</div>`+(list.length?list.map(id=>row(id,B('msg',id,'Message','go')+B('rm',id,'Remove','red'),(livePeers().find(x=>x.s.id===id)||{s:{}}).s.where==='bloxro'?'Playing Bloxro':esc((prof(id)||{}).cstat||'@'+((prof(id)||{}).username||'')))).join(''):`<p class="frhint">${fr.length?'None of your friends are online right now.':'No friends yet. Go to Add friend and type someone’s username.'}</p>`);
+    const o=ownerPartner();if(o&&!fr.includes(o))body+=`<div class="cat">Server owner</div>`+row(o,B('msg',o,'Message','go'),'Anyone can message the owner');}
+  f.innerHTML=`<div class="frtabs">${tabs.map(([k,l])=>`<button data-frtab="${k}" class="${frTab===k?'on':''} ${k==='add'?'addt':''}">${l}</button>`).join('')}</div><div class="frbody">${body}</div>`;
+}
+function renderDmFeed(jump){
+  const f=$('#feed'),atBottom=jump||f.scrollHeight-f.scrollTop-f.clientHeight<120;
+  const p=prof(dmWith)||normP({name:'Someone'}),own=isOwnerId(dmWith);
+  let html=`<div class="intro">${avFor(p,'big2')}<h1>${esc(dn(p))}${own?' '+CROWN.replace('class="crown"','class="crown" style="width:28px;height:28px"'):''}</h1><p><b>@${esc(p.username)}</b>${own?' · <span class="ownchip">Server owner</span>':''}</p><p>This is the beginning of your direct message history with ${esc(dn(p))}.</p><div class="dmnote">DMs aren’t encrypted. The server owner can read them, and so could anyone in Concord with tech know-how. Don’t share passwords or private info.</div></div>`;
+  let prev=null,lastDay='';
+  for(const m of convo(dmWith)){
+    const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
+    const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||normP({name:'Someone'});
+    const tools=mine?`<div class="tools"><button data-edit="${esc(m.id)}">Edit</button><button data-del="${esc(m.id)}">Delete</button></div>`:'';
+    html+=`<div class="msg ${first?'first':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    prev=m;
+  }
+  f.innerHTML=html;if(atBottom)f.scrollTop=f.scrollHeight;
+}
+const currentList=()=>mode==='dm'?convo(dmWith):(cache[cur]||[]);
+$('#feed').addEventListener('click',e=>{
+  const t=e.target.closest('[data-frtab]');if(t){frTab=t.dataset.frtab;frMsg='';renderFriends();if(frTab==='add')setTimeout(()=>$('#addIn')&&$('#addIn').focus(),30);return}
+  const a=e.target.closest('[data-fr]');if(a){const id=a.dataset.id,k=a.dataset.fr;if(k==='msg')openDm(id);if(k==='acc')addFriend(id);if(k==='ign')ignoreReq(id);if(k==='rm')unfriend(id);return}
+},true);
+$('#feed').addEventListener('submit',e=>{if(e.target.id!=='addFr')return;e.preventDefault();const u=$('#addIn').value.trim().toLowerCase().replace(/^@/,'');
+  const hit=Object.entries(profiles).find(([,p])=>(p.username||'').toLowerCase()===u);
+  if(!u)frMsg='Type a username first.';else if(!hit)frMsg='No one called @'+u+' — check the spelling.';else if(hit[0]===myId())frMsg='That’s you!';else{const r=relation(hit[0]);if(r==='friend')frMsg='You’re already friends with @'+u+'.';else if(r==='out')frMsg='Request already sent to @'+u+'.';else{addFriend(hit[0]);frMsg=r==='in'||r==='ignored'?'You’re now friends with @'+u+'!':'Friend request sent to @'+u+'!'}}
+  renderFriends()});
+$('#chans').addEventListener('click',e=>{const d=e.target.closest('[data-dm]');if(d){openDm(d.dataset.dm);return}if(e.target.closest('[data-friends]'))openFriends()});
+$('#dmBtn').onclick=()=>{if(mode==='server'){mode=dmWith&&canDm(dmWith)?'dm':'friends';LS.set('mode',mode);refreshAll(true)}else app.classList.add('shownav')};
+function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server');const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n)}
+function initSocial(){
+  if(!dmReady())return;
+  db.collection('social').onSnapshot(s=>{Object.keys(socials).forEach(k=>delete socials[k]);s.docs.forEach(d=>socials[d.id]=d.data());syncDmSubs();renderChans();if(mode==='friends')renderFriends();renderMembers()},()=>{});
+  try{db.collection('dms/'+uid+'/m').orderBy('ts','desc').limit(300).onSnapshot(s=>{dmOut=s.docs.map(d=>({...d.data(),id:d.id,a:uid}));syncDmSubs();if(mode==='dm')renderFeed();renderChans()},()=>{})}catch(e){}
+}
+
+/* ---------- layout buttons ---------- */
+$('#menuBtn').onclick=()=>app.classList.toggle('shownav');
+$('#memBtn').onclick=()=>{if(innerWidth>1100)app.classList.toggle('nomem');else app.classList.toggle('showmem')};
+$('#scrim').onclick=()=>app.classList.remove('shownav','showmem');
+$('#homeBtn').onclick=()=>{if(mode!=='server')switchCh(cur);else app.classList.toggle('shownav',innerWidth<=760&&!app.classList.contains('shownav'))};
+$('#railPlay').onclick=()=>launch();
+$('#hdrPlay').onclick=()=>launch();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#popout').classList.add('hide');if(!firstRun)$('#settings').classList.add('hide')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){markSeen();markDmSeen();renderChans()}});
+addEventListener('claude:export',e=>e.detail.setRows('#feed',(cache[cur]||[]).map(m=>({Author:dn(prof(m.a))||m.n,Time:new Date(m.ts).toLocaleString(),Message:m.t}))));
+
+/* =================== BLOXRO =================== */
+let G=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function launch(){
+  if(!me){openSettings();return}
+  app.classList.remove('shownav','showmem');
+  $('#game').classList.remove('hide');
+  try{
+    if(!window.THREE){$('#gloadSub').textContent='Downloading 3D engine…';await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')}
+    if(!G){$('#gloadSub').textContent='Building the obby…';G=makeGame()}
+    $('#gload').classList.add('hide');
+    where='bloxro';G.start();renderMe();renderMembers();renderChans();pushPresence();
+  }catch(err){$('#gload').innerHTML='Bloxro could not load<small>'+esc(err&&err.message||'Check your connection and try again.')+'</small>';console.error(err)}
+}
+function leaveGame(){if(G)G.stop();$('#game').classList.add('hide');where='concord';gstate=null;renderMe();renderMembers();renderChans();pushPresence()}
+$('#gBack').onclick=leaveGame;
+
+function makeGame(){
+  const T=THREE,V=T.Vector3;
+  const view=$('#gview');
+  const isTouch=matchMedia('(pointer:coarse)').matches;
+  if(isTouch)$('#game').classList.add('touch');
+  const renderer=new T.WebGLRenderer({antialias:!isTouch,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.25:1.75));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  view.appendChild(renderer.domElement);
+  const scene=new T.Scene();scene.background=new T.Color('#8fd3ff');scene.fog=new T.Fog('#8fd3ff',110,300);
+  const camera=new T.PerspectiveCamera(70,1,0.1,700);
+  scene.add(new T.HemisphereLight('#ffffff','#6b8f5a',0.72));
+  const sun=new T.DirectionalLight('#fff3dc',0.8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-0.0006;
+  scene.add(sun);scene.add(sun.target);
+
+  /* textures */
+  const sc=document.createElement('canvas');sc.width=sc.height=64;{const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='rgba(0,0,0,.10)';g.beginPath();g.arc(34,34,17,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(30,30,15,0,7);g.fill();g.fillStyle='rgba(0,0,0,.05)';g.fillRect(0,62,64,2);g.fillRect(62,0,2,64)}
+  const studTex=(rx,ry)=>{const t=new T.CanvasTexture(sc);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t};
+  const solids=[],movers=[],triggers=[];
+  function box(x,y,z,w,h,d,color,o={}){
+    const prm={color};if(!o.plain)prm.map=studTex(Math.max(1,w/2),Math.max(1,d/2));if(o.glow){prm.emissive=new T.Color(color);prm.emissiveIntensity=0.45}
+    const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial(prm));mesh.position.set(x,y,z);mesh.castShadow=!o.noShadow;mesh.receiveShadow=true;scene.add(mesh);
+    const s=Object.assign({mesh,hw:w/2,hh:h/2,hd:d/2,base:new V(x,y,z),min:new V(),max:new V(),dl:new V()},o);upd(s);
+    if(!o.ghost)solids.push(s);if(o.move)movers.push(s);return s;
+  }
+  function upd(s){const p=s.mesh.position;s.min.set(p.x-s.hw,p.y-s.hh,p.z-s.hd);s.max.set(p.x+s.hw,p.y+s.hh,p.z+s.hd)}
+  const plat=(x,top,z,w,d,c,o)=>box(x,top-0.5,z,w,1,d,c,o);
+  function trig(x,top,z,w,d,fn,color){const pad=box(x,top+0.03,z,w,0.06,d,color,{ghost:true,plain:true,glow:true,noShadow:true});triggers.push({min:new V(x-w/2,top-0.2,z-d/2),max:new V(x+w/2,top+3,z+d/2),fn});return pad}
+  function sign(text,x,y,z,w,h,bg,fg,ry=0){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.font=`700 ${Math.round(c.height*0.55)}px Fredoka, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,c.width/2,c.height/2+4);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m}
+
+  /* ---- world ---- */
+  box(0,-1,40,300,2,300,'#4caf50');
+  plat(0,0.4,0,12,12,'#9aa3af');
+  sign('BLOXRO',0,9.6,6,10,2.2,'#2f7bff','#ffffff',Math.PI);
+  box(-5.2,4.5,6,1,9,1,'#ffb21d');box(5.2,4.5,6,1,9,1,'#ffb21d');box(0,8.2,6,11.4,1,1,'#ffb21d');
+  sign('OBBY  ↓',0,1.6,-5.9,4,1,'#ffffff','#1b1c20',0);
+  // lava under the course
+  box(0,0.1,112,44,0.4,150,'#ff3b1f',{kill:true,glow:true,plain:true,noShadow:true});
+  const RB=['#ff3b3b','#ff9f1c','#ffd23f','#3ccf6e','#2f7bff','#8a5cff','#ff4fa3'];
+  // stage 1: jumps
+  plat(0,2,13,4,4,RB[0]);plat(2.5,3.5,19,4,4,RB[1]);plat(-1.5,5,25,4,4,RB[2]);plat(1,6.5,31,4,4,RB[3]);
+  const cps=[{x:0,y:0.4,z:0}];
+  function checkpoint(n,x,top,z){plat(x,top,z,8,8,'#7c8796');cps[n]={x,y:top,z};trig(x,top,z,3.4,3.4,()=>reachCp(n),'#3dff8a');sign(String(n),x+3.99,top+1.6,z,1.6,1.6,'#3dff8a','#103b22',Math.PI/2)}
+  checkpoint(1,0,7,38);
+  // stage 2: kill brick hall
+  plat(0,7,57,6,22,'#d9dde3');
+  [48,53,58,63,68].forEach((z,i)=>box(0,7.5,z,6,1,1,'#ff2a2a',{kill:true,glow:true,plain:true,move:i%2?{ax:'y',amp:0.5,spd:3,ph:i}:null}));
+  checkpoint(2,0,7,76);
+  // stage 3: moving platforms
+  [[86,1.2,0],[95,1.6,2],[104,2,4]].forEach(([z,spd,ph],i)=>plat(0,7,z,4,4,RB[4+i],{move:{ax:'x',amp:5,spd,ph}}));
+  checkpoint(3,0,7,114);
+  // stage 4: spinner + beam
+  plat(0,7,128,14,14,'#c9ced6');
+  const bar=new T.Mesh(new T.BoxGeometry(13,0.7,0.7),new T.MeshLambertMaterial({color:'#ff2a2a',emissive:new T.Color('#ff2a2a'),emissiveIntensity:0.45}));bar.position.set(0,7.6,128);bar.castShadow=true;scene.add(bar);
+  box(0,7.6,128,1,1.2,1,'#555c66',{plain:true});
+  plat(0,7,142,1.4,12,'#ffd23f');
+  plat(0,8.5,150.5,4,3,RB[6]);plat(0,10,154.5,4,3,RB[5]);
+  checkpoint(4,0,11,161);
+  // stage 5: spiral tower
+  for(let i=0;i<10;i++){const a=i*0.85;plat(Math.sin(a)*5,12.5+i*1.6,175-Math.cos(a)*5,2.6,2.6,RB[i%7])}
+  box(0,14,175,2.4,28,2.4,'#9aa3af');
+  plat(0,28.5,175,5,5,'#ffd23f');
+  trig(0,28.5,175,4.6,4.6,()=>win(),'#fff6b0');
+  {const gm=new T.MeshLambertMaterial({color:'#ffd23f',emissive:new T.Color('#b88a00'),emissiveIntensity:0.3});const c1=new T.Mesh(new T.CylinderGeometry(0.9,0.5,1.4,16),gm);c1.position.set(0,30.4,176.6);const c2=new T.Mesh(new T.CylinderGeometry(0.2,0.2,0.6,8),gm);c2.position.set(0,29.4,176.6);const c3=new T.Mesh(new T.BoxGeometry(1.2,0.3,0.8),gm);c3.position.set(0,29,176.6);scene.add(c1,c2,c3)}
+  // hangout: trampoline, trees, houses
+  plat(-16,0.7,0,5,5,'#ff4fa3',{bounce:true});sign('BOUNCE',-16,2.6,-2.6,4,1,'#ff4fa3','#fff',0);
+  const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(42);
+  for(let i=0;i<26;i++){let x=(rnd()-0.5)*200,z=(rnd()-0.5)*120-40;if(Math.abs(x)<28&&z>-14)x+=x<0?-30:30;const h=3+rnd()*3;box(x,h/2,z,1.2,h,1.2,'#7a4b2a',{plain:true});box(x,h+1.6,z,4,3.4,4,rnd()>.5?'#2e8b3d':'#3fa34d')}
+  function house(x,z,c){box(x,2.5,z,8,5,8,c);box(x,5.4,z,9,0.8,9,'#5b3a29',{plain:true});box(x,1.4,z+4.01,1.6,2.8,0.1,'#3a2a1f',{plain:true,ghost:true})}
+  house(-30,-14,'#e9e1d0');house(30,-14,'#cfe3ff');house(-44,10,'#ffd9d9');
+  plat(24,1,8,6,6,'#8a5cff');plat(30,2.2,12,4,4,'#8a5cff');plat(34,3.4,17,4,4,'#8a5cff');
+
+  /* ---- avatars ---- */
+  function faceTex(skin){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=skin;g.fillRect(0,0,64,64);g.fillStyle='#1b1c20';g.beginPath();g.ellipse(23,26,3.4,5,0,0,7);g.ellipse(41,26,3.4,5,0,0,7);g.fill();g.strokeStyle='#1b1c20';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.arc(32,34,11,0.2*Math.PI,0.8*Math.PI);g.stroke();return new T.CanvasTexture(c)}
+  function avatar(av){
+    const g=new T.Group(),M=c=>new T.MeshLambertMaterial({color:c});
+    const sk=M(av.k),sh=M(av.s),pa=M(av.p);
+    const part=(w,h,d,mat,x,y,z,oy)=>{const pv=new T.Group();pv.position.set(x,y,z);const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.y=oy;m.castShadow=true;pv.add(m);g.add(pv);return pv};
+    const P={};
+    P.torso=part(1.0,1.0,0.52,sh,0,0.05,0,0);
+    P.ll=part(0.49,1.0,0.5,pa,-0.255,-0.45,0,-0.5);P.rl=part(0.49,1.0,0.5,pa,0.255,-0.45,0,-0.5);
+    P.la=part(0.46,1.0,0.5,sk,-0.74,0.52,0,-0.45);P.ra=part(0.46,1.0,0.5,sk,0.74,0.52,0,-0.45);
+    const hm=[sk,sk,sk,sk,new T.MeshLambertMaterial({map:faceTex(av.k)}),sk];
+    P.head=part(0.62,0.62,0.62,hm,0,0.58,0,0.31);
+    g.userData.P=P;return g;
+  }
+  function labelSprite(text,bg,fg,w,h,size){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.font=`700 ${size}px Fredoka, sans-serif`;const tw=Math.min(w-8,g.measureText(text).width+36);g.fillStyle=bg;const x=(w-tw)/2;g.beginPath();g.roundRect?g.roundRect(x,4,tw,h-8,(h-8)/2):g.rect(x,4,tw,h-8);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+2,w-30);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));s.renderOrder=10;s.scale.set(w/100,h/100,1);return s}
+  function animate(av,speed,air,phase){const P=av.userData.P,sw=Math.sin(phase)*Math.min(1,speed/8)*0.9;if(air){P.la.rotation.x=P.ra.rotation.x=-2.6;P.ll.rotation.x=0.3;P.rl.rotation.x=-0.3}else{P.la.rotation.x=sw;P.ra.rotation.x=-sw;P.ll.rotation.x=-sw;P.rl.rotation.x=sw}}
+
+  /* ---- local player ---- */
+  const HW=0.55,HH=1.3,SPEED=11,JUMP=17.5,GRAV=52;
+  let meAv=avatar(me.av);scene.add(meAv);
+  let myTag=labelSprite(dn(me),'#0009','#fff',300,64,34);myTag.position.y=1.85;meAv.add(myTag);
+  const pl={pos:new V(0,3,-1),vel:new V(),ground:null,face:0,phase:0,coyote:0};
+  let stage=0,spawn=new V(0,0.4+HH,0),wins=LS.get('wins',0),won=false,dead=0,time=0,camYaw=Math.PI,camPitch=0.38,camDist=13,muted=LS.get('mute',false);
+  let myBubble=null,myBubbleTs=0;
+  function overl(s){return pl.pos.x+HW>s.min.x&&pl.pos.x-HW<s.max.x&&pl.pos.y+HH>s.min.y&&pl.pos.y-HH<s.max.y&&pl.pos.z+HW>s.min.z&&pl.pos.z-HW<s.max.z}
+  function resolve(ax,wasGround){
+    for(const s of solids){if(!overl(s))continue;if(s.kill){die();return}
+      if(ax==='y'){if(pl.vel.y<=0){pl.pos.y=s.max.y+HH;pl.vel.y=0;pl.ground=s;if(s.bounce){pl.vel.y=40;pl.ground=null;sfx('boing')}}else{pl.pos.y=s.min.y-HH;pl.vel.y=0}}
+      else{const feet=pl.pos.y-HH;if(wasGround&&s.max.y-feet>0&&s.max.y-feet<=0.6&&!s.kill){pl.pos.y=s.max.y+HH+0.001;continue}const c=(s.min[ax]+s.max[ax])/2;pl.pos[ax]=pl.pos[ax]<c?s.min[ax]-HW-0.001:s.max[ax]+HW+0.001;pl.vel[ax]=0}}
+  }
+  /* debris on death */
+  const debris=[];
+  function die(){if(dead)return;dead=1.4;sfx('oof');meAv.visible=false;const P=meAv.userData.P;['head','torso','la','ra','ll','rl'].forEach(k=>{const src=P[k].children[0];const m=new T.Mesh(src.geometry,src.material);P[k].children[0].getWorldPosition(m.position);m.castShadow=true;scene.add(m);debris.push({m,v:new V((Math.random()-.5)*10,6+Math.random()*8,(Math.random()-.5)*10),r:new V(Math.random()*8,Math.random()*8,Math.random()*8)})})}
+  function respawn(){debris.splice(0).forEach(d=>scene.remove(d.m));pl.pos.copy(spawn);pl.pos.y+=0.2;pl.vel.set(0,0,0);meAv.visible=true;dead=0}
+  function reachCp(n){if(n>stage){stage=n;const c=cps[n];spawn.set(c.x,c.y+HH,c.z);sfx('cp');toast('Checkpoint '+n+'!','Respawns start here now',1600);hudStage()}}
+  function win(){if(won)return;won=true;stage=5;wins++;LS.set('wins',wins);hudStage();sfx('win');toast('You beat the obby!','Wins: '+wins,4000);confetti();$('#winbtns').classList.remove('hide');sendMsg('bloxro-chat',dn(me)+' just beat the Bloxro obby! (win #'+wins+')',true)}
+  function restart(){stage=0;won=false;spawn.set(0,0.4+HH,0);$('#winbtns').classList.add('hide');hudStage();respawn()}
+  $('#gReset').onclick=restart;$('#wAgain').onclick=restart;
+  function hudStage(){$('#gStage').textContent=won?'Finished!':'Stage '+stage+' / 5';$('#gWins').textContent='Wins '+wins}
+  let toastT=0;function toast(a,b,ms){const t=$('#toast');t.innerHTML=esc(a)+(b?'<small>'+esc(b)+'</small>':'');t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+  const conf=[];function confetti(){for(let i=0;i<120;i++){const m=new T.Mesh(new T.PlaneGeometry(0.25,0.25),new T.MeshBasicMaterial({color:RB[i%7],side:T.DoubleSide}));m.position.copy(pl.pos).add(new V(0,2,0));scene.add(m);conf.push({m,v:new V((Math.random()-.5)*16,8+Math.random()*12,(Math.random()-.5)*16),t:3})}}
+
+  /* ---- sound ---- */
+  let ac=null;
+  function sfx(k){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const now=ac.currentTime;
+    const tone=(f1,f2,dur,type='square',vol=0.08,at=0)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,now+at);o.frequency.exponentialRampToValueAtTime(f2,now+at+dur);g.gain.setValueAtTime(vol,now+at);g.gain.exponentialRampToValueAtTime(0.001,now+at+dur);o.connect(g).connect(ac.destination);o.start(now+at);o.stop(now+at+dur+0.02)};
+    if(k==='jump')tone(320,640,0.12,'square',0.04);
+    if(k==='oof')tone(420,140,0.35,'sawtooth',0.09);
+    if(k==='boing')tone(180,900,0.3,'sine',0.12);
+    if(k==='cp'){tone(660,660,0.1,'triangle',0.1);tone(990,990,0.18,'triangle',0.1,0.1)}
+    if(k==='win')[523,659,784,1046].forEach((f,i)=>tone(f,f,0.22,'triangle',0.1,i*0.12));
+  }catch(e){}}
+  $('#gMute').onclick=()=>{muted=!muted;LS.set('mute',muted);$('#gMute').textContent=muted?'Sound off':'Sound on'};$('#gMute').textContent=muted?'Sound off':'Sound on';
+
+  /* ---- input ---- */
+  const keys=new Set();let jumpBuf=0,jumpHeld=false,joy=null;const camPtr=new Map();let pinch=0;
+  const typingIn=()=>document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  addEventListener('keydown',e=>{if(!running)return;if(e.key==='/'&&!typingIn()){e.preventDefault();$('#gin').focus();return}if(typingIn())return;keys.add(e.code);if(e.code==='Space'){jumpBuf=0.15;jumpHeld=true;e.preventDefault()}});
+  addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')jumpHeld=false});
+  addEventListener('blur',()=>keys.clear());
+  view.addEventListener('pointerdown',e=>{if(document.activeElement)document.activeElement.blur?.();try{view.setPointerCapture(e.pointerId)}catch(_){}const r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    if(e.pointerType!=='mouse'&&x<r.width*0.45&&!joy){joy={id:e.pointerId,ox:x,oy:y,x:0,y:0};const j=$('#joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.style.display='block';j.firstElementChild.style.transform='translate(-50%,-50%)'}
+    else{camPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(camPtr.size===2){const [a,b]=[...camPtr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}}});
+  view.addEventListener('pointermove',e=>{
+    if(joy&&e.pointerId===joy.id){const r=view.getBoundingClientRect();let dx=e.clientX-r.left-joy.ox,dy=e.clientY-r.top-joy.oy;const l=Math.hypot(dx,dy),mx=50;if(l>mx){dx*=mx/l;dy*=mx/l}joy.x=dx/mx;joy.y=dy/mx;$('#joy').firstElementChild.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;return}
+    const p=camPtr.get(e.pointerId);if(!p)return;
+    if(camPtr.size===1){camYaw-=(e.clientX-p.x)*0.007;camPitch=Math.max(-0.2,Math.min(1.35,camPitch+(e.clientY-p.y)*0.005))}
+    p.x=e.clientX;p.y=e.clientY;
+    if(camPtr.size===2){const [a,b]=[...camPtr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);camDist=Math.max(4,Math.min(32,camDist*(pinch/d||1)));pinch=d}});
+  const up=e=>{if(joy&&e.pointerId===joy.id){joy=null;$('#joy').style.display='none'}camPtr.delete(e.pointerId)};
+  view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+  view.addEventListener('wheel',e=>{e.preventDefault();camDist=Math.max(4,Math.min(32,camDist*(1+Math.sign(e.deltaY)*0.1)))},{passive:false});
+  view.addEventListener('contextmenu',e=>e.preventDefault());
+  const jb=$('#jump');jb.addEventListener('pointerdown',e=>{e.preventDefault();jumpBuf=0.15;jumpHeld=true});jb.addEventListener('pointerup',()=>jumpHeld=false);jb.addEventListener('pointercancel',()=>jumpHeld=false);jb.addEventListener('pointerleave',()=>jumpHeld=false);jb.addEventListener('touchstart',e=>{e.preventDefault();jumpBuf=0.15;jumpHeld=true},{passive:false});jb.addEventListener('touchend',e=>{e.preventDefault();jumpHeld=false},{passive:false});jb.addEventListener('contextmenu',e=>e.preventDefault());
+  $('#gin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const v=e.target.value.trim();if(v){say={t:v.slice(0,160),ts:Date.now()};showBubble(null,say);pushPresence();sendMsg('bloxro-chat',v,true)}e.target.value='';e.target.blur()}if(e.key==='Escape')e.target.blur()});
+
+  /* ---- remote players ---- */
+  const remotes=new Map();
+  function showBubble(r,s){const host=r?r.grp:meAv;const old=r?r.bubble:myBubble;if(old)host.remove(old);const b=labelSprite(s.t.length>40?s.t.slice(0,38)+'…':s.t,'#ffffff','#1b1c20',600,90,40);b.position.y=2.55;host.add(b);if(r){r.bubble=b;r.bts=Date.now()}else{myBubble=b;myBubbleTs=Date.now()}}
+  function syncPeers(list){
+    const live=new Set();
+    for(const p of list){if(p.s.where!=='bloxro'||!p.s.g||!p.s.av)continue;const id=p.s.cid;live.add(id);let r=remotes.get(id);const key=p.s.name+JSON.stringify(p.s.av);
+      if(r&&r.key!==key){scene.remove(r.grp);r=null}
+      if(!r){const grp=avatar(p.s.av);const tag=labelSprite(p.s.name,'#0009','#fff',300,64,34);tag.position.y=1.85;grp.add(tag);grp.position.set(p.s.g.x,p.s.g.y,p.s.g.z);scene.add(grp);r={grp,key,tgt:new V(),r:0,phase:0,lastSay:0,bubble:null,bts:0};remotes.set(id,r)}
+      r.tgt.set(p.s.g.x,p.s.g.y,p.s.g.z);r.r=p.s.g.r;r.a=p.s.g.a;r.air=p.s.g.j;r.dead=p.s.g.d;r.name=p.s.name;r.st=p.s.g.st||0;r.w=p.s.g.w||0;
+      if(p.s.say&&p.s.say.ts>r.lastSay&&Date.now()-p.s.say.ts<8000){r.lastSay=p.s.say.ts;showBubble(r,p.s.say)}
+    }
+    for(const [id,r] of remotes)if(!live.has(id)){scene.remove(r.grp);remotes.delete(id)}
+    $('#gOnline').textContent=(remotes.size+1)+' playing';
+    board();
+  }
+  function board(){const rows=[{n:dn(me),st:won?5:stage,w:wins,you:1},...[...remotes.values()].map(r=>({n:r.name,st:r.st,w:r.w}))].sort((a,b)=>b.st-a.st||b.w-a.w);
+    $('#boardRows').innerHTML=rows.slice(0,8).map(r=>`<div class="r ${r.you?'you':''}"><span>${esc(r.n)}</span><span>${r.st>=5?'★':'S'+r.st} · ${r.w}W</span></div>`).join('')}
+  function chatLog(){const l=cache['bloxro-chat'].slice(-6);$('#glog').innerHTML=l.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t)}</div>`).join('')}
+
+  /* ---- loop ---- */
+  let running=false,raf=0,last=0,lastSent='';
+  const fwd=new V(),right=new V(),mv=new V(),tgt=new V();
+  function step(dt){
+    time+=dt;
+    for(const s of movers){const p=s.mesh.position,o=p.clone();p[s.move.ax]=s.base[s.move.ax]+Math.sin(time*s.move.spd+s.move.ph)*s.move.amp;s.dl.subVectors(p,o);upd(s)}
+    bar.rotation.y+=dt*1.7;
+    if(dead){dead-=dt;for(const d of debris){d.v.y-=GRAV*dt;d.m.position.addScaledVector(d.v,dt);d.m.rotation.x+=d.r.x*dt;d.m.rotation.y+=d.r.y*dt;if(d.m.position.y<0.3){d.m.position.y=0.3;d.v.multiplyScalar(0.4);d.v.y=Math.abs(d.v.y)}}if(dead<=0)respawn();return}
+    if(pl.ground&&pl.ground.move)pl.pos.add(pl.ground.dl);
+    let ix=0,iy=0;
+    if(keys.has('KeyW')||keys.has('ArrowUp'))iy+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))iy-=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))ix-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))ix+=1;
+    if(joy){ix+=joy.x;iy-=joy.y}
+    fwd.set(-Math.sin(camYaw),0,-Math.cos(camYaw));right.set(Math.cos(camYaw),0,-Math.sin(camYaw));
+    mv.set(0,0,0).addScaledVector(fwd,iy).addScaledVector(right,ix);if(mv.length()>1)mv.normalize();
+    const k=Math.min(1,dt*(pl.ground?14:6));pl.vel.x+=(mv.x*SPEED-pl.vel.x)*k;pl.vel.z+=(mv.z*SPEED-pl.vel.z)*k;
+    if(mv.lengthSq()>0.01){const want=Math.atan2(mv.x,mv.z);let d=want-pl.face;d=Math.atan2(Math.sin(d),Math.cos(d));pl.face+=d*Math.min(1,dt*14)}
+    pl.coyote=pl.ground?0.1:pl.coyote-dt;jumpBuf-=dt;if(jumpHeld&&pl.ground)jumpBuf=Math.max(jumpBuf,0.02);
+    if(jumpBuf>0&&pl.coyote>0){pl.vel.y=JUMP;jumpBuf=0;pl.coyote=0;pl.ground=null;sfx('jump')}
+    pl.vel.y=Math.max(-60,pl.vel.y-GRAV*dt);
+    const wasG=!!pl.ground;
+    pl.pos.x+=pl.vel.x*dt;resolve('x',wasG);if(dead)return;
+    pl.pos.z+=pl.vel.z*dt;resolve('z',wasG);if(dead)return;
+    pl.ground=null;pl.pos.y+=pl.vel.y*dt;resolve('y',wasG);if(dead)return;
+    for(const t of triggers)if(pl.pos.x>t.min.x&&pl.pos.x<t.max.x&&pl.pos.z>t.min.z&&pl.pos.z<t.max.z&&pl.pos.y-HH>t.min.y&&pl.pos.y-HH<t.max.y)t.fn();
+    {const dx=pl.pos.x-bar.position.x,dz=pl.pos.z-bar.position.z,a=-bar.rotation.y,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a),feet=pl.pos.y-HH;if(Math.abs(lx)<6.5+HW&&Math.abs(lz)<0.35+HW&&feet<7.95&&pl.pos.y+HH>7.25)die()}
+    if(pl.pos.y<-25)die();
+    const sp=Math.hypot(pl.vel.x,pl.vel.z);pl.phase+=dt*sp*1.1;
+    meAv.position.copy(pl.pos);meAv.rotation.y=pl.face;animate(meAv,sp,!pl.ground,pl.phase);
+    if(myBubble&&Date.now()-myBubbleTs>7000){meAv.remove(myBubble);myBubble=null}
+    const st={x:+pl.pos.x.toFixed(2),y:+pl.pos.y.toFixed(2),z:+pl.pos.z.toFixed(2),r:+pl.face.toFixed(2),a:+sp.toFixed(1),j:pl.ground?0:1,st:won?5:stage,w:wins};
+    const ss=JSON.stringify(st);if(ss!==lastSent){lastSent=ss;gstate=st;pushPresence()}
+  }
+  function frame(t){
+    if(!running)return;raf=requestAnimationFrame(frame);
+    const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;
+    const n=dt>0.025?2:1;for(let i=0;i<n;i++)step(dt/n);
+    for(let i=conf.length-1;i>=0;i--){const c=conf[i];c.v.y-=20*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*6;c.m.rotation.z+=dt*4;c.t-=dt;if(c.t<0){scene.remove(c.m);conf.splice(i,1)}}
+    const now=Date.now();
+    for(const r of remotes.values()){const g=r.grp;g.position.lerp(r.tgt,Math.min(1,dt*12));let d=r.r-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*12);r.phase+=dt*(r.a||0)*1.1;animate(g,r.a||0,r.air,r.phase);if(r.bubble&&now-r.bts>7000){g.remove(r.bubble);r.bubble=null}}
+    const tp=(dead?spawn:pl.pos);tgt.set(tp.x,tp.y+1.2,tp.z);
+    camera.position.set(tgt.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,Math.max(0.6,tgt.y+Math.sin(camPitch)*camDist),tgt.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
+    camera.lookAt(tgt);
+    sun.position.set(tgt.x+30,tgt.y+60,tgt.z+20);sun.target.position.copy(tgt);
+    renderer.render(scene,camera);
+  }
+  const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});ro.observe(view);
+  function reskin(){scene.remove(meAv);meAv=avatar(me.av);myTag=labelSprite(dn(me),'#0009','#fff',300,64,34);myTag.position.y=1.85;meAv.add(myTag);scene.add(meAv);board()}
+  hudStage();
+  return{
+    start(){if(running)return;running=true;last=performance.now();respawn();toast('Welcome to Bloxro!','Reach the golden tower at the end',2600);syncPeers(livePeers());chatLog();raf=requestAnimationFrame(frame)},
+    stop(){running=false;cancelAnimationFrame(raf);keys.clear();joy=null;$('#joy').style.display='none'},
+    syncPeers,chatLog,reskin
+  };
+}
+
+/* ---------- boot ---------- */
+for(const c of channels())cache[c.id]=cache[c.id]||[];
+switchCh(cur);renderMe();renderMembers();
+(async()=>{await initUser();renderMembers();initDb();initRoom()})();
+}
+</script>
+</body>
+</html>
