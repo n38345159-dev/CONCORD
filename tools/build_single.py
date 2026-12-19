@@ -13,7 +13,7 @@ for path in ['vendor/nostr.bundle.js', 'web-backend.js']:
     html, n = re.subn(r'<script src="' + re.escape(path) + r'(\?[^"]*)?"></script>', lambda m: inline(path), html)
     assert n == 1, path
 # Bloxro's 3D engine goes inside too, so the game works without downloading anything
-three = inline('vendor/three.min.js')
+three = inline('vendor/three.min.js') + '\n' + inline('vendor/anthropic-sdk.min.js')
 html = html.replace('</body>', three + '\n</body>', 1) if '</body>' in html else html + three
 html = html.replace('<html lang="en">', '<html lang="en" data-single-file="1">', 1)
 (root / 'concord.html').write_text(html)
