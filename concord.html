@@ -217,6 +217,7 @@ html{overflow:hidden}
       <div id="edbar" class="hide">Editing message · <button type="button" id="edCancel">cancel</button></div>
       <div class="cbox">
         <textarea id="msg" rows="1" maxlength="1000" placeholder="Message #general"></textarea>
+        <button type="button" class="ib" id="attBtn" aria-label="Attach an image or GIF" title="Attach an image or GIF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5 12.6 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6L15.2 7"/></svg></button><input type="file" id="attIn" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
         <button type="button" class="ib gifb" id="gifBtn" aria-label="GIFs">GIF</button>
         <button type="button" class="ib" id="emoBtn" aria-label="Emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></svg></button>
         <button type="submit" class="ib" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
@@ -321,7 +322,10 @@ html{overflow:hidden}
 .pbadges{position:absolute;right:12px;top:104px;display:flex;gap:4px}
 .pbadges span{background:var(--bg);border-radius:6px;padding:3px 7px;font:700 11px Inter}
 #popout .pcard{width:min(340px,100%);box-shadow:0 20px 60px #0008;max-height:calc(100dvh - 32px);overflow-y:auto}
-.devchip{font:500 13px Inter;margin:2px 0 8px;color:var(--ink)}.getapp{flex-wrap:wrap}.alldl{display:flex;flex-direction:column;gap:6px;margin-top:8px;background:var(--hov);border-radius:10px;padding:10px 12px;font:13px Inter;color:var(--mute)}.alldl b{color:var(--ink)}.alldl a{color:#2f7bff;font-weight:600}.haveacct{background:#2f7bff22;border:1px solid #2f7bff66;border-radius:10px;padding:10px 12px;margin-bottom:10px;font:13px Inter;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.pacts .blk{margin-left:auto}.dmlock{font:500 13px Inter;color:var(--mut);margin-top:12px}.msg.blkd{display:block;color:var(--mut);font:italic 500 13px Inter;cursor:pointer;padding:6px 16px 6px 72px}.msg.blkd:hover{color:var(--ink)}.chrow.rrow{grid-template-columns:22px 28px 28px 28px minmax(0,1fr) auto}.rarr{width:28px;height:28px;padding:0;flex:none}.rarr:disabled{opacity:.3}.rnk{font:700 12px Inter;color:var(--mut);flex:none;width:22px;text-align:center}.blist{display:flex;flex-direction:column;gap:6px}.blist .frow{padding:6px 8px}
+.devchip{font:500 13px Inter;margin:2px 0 8px;color:var(--ink)}.getapp{flex-wrap:wrap}.alldl{display:flex;flex-direction:column;gap:6px;margin-top:8px;background:var(--hov);border-radius:10px;padding:10px 12px;font:13px Inter;color:var(--mute)}.alldl b{color:var(--ink)}.alldl a{color:#2f7bff;font-weight:600}.attimg{margin-top:6px;border-radius:10px;overflow:hidden;background:var(--hov);display:grid;place-items:center}.attimg img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}.attimg.pend{opacity:.55;outline:2px dashed #f0b232}.attload{font:12px Inter;color:var(--mute)}.attnote{margin-top:4px;font:italic 500 13px Inter;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attnote .sbtn{font-style:normal;padding:4px 10px;min-height:0}.zoomimg{max-width:92vw;max-height:90vh}.zoomimg img{max-width:92vw;max-height:90vh;border-radius:10px;display:block;box-shadow:0 20px 60px #000a}
+.tslow{display:flex;gap:6px;min-width:0}.tslow input{flex:1;min-width:0}.tslow select{flex:none;width:96px;background:var(--hov);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 4px;font:13px Inter}
+.swrow{display:flex!important;align-items:center;gap:12px;margin-top:10px!important;text-transform:none!important;cursor:pointer}.swrow b{display:block;font:600 14px Inter;color:var(--ink)}.swrow small{display:block;font:12px Inter;color:var(--mute);margin-top:2px}.switch{position:relative;width:46px;height:26px;flex:none}.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}.switch i{position:absolute;inset:0;background:#80848e;border-radius:13px;transition:background .15s}.switch i:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.switch input:checked+i{background:#23a55a}.switch input:checked+i:after{left:23px}.switch input:focus-visible+i{outline:2px solid #2f7bff}
+.haveacct{background:#2f7bff22;border:1px solid #2f7bff66;border-radius:10px;padding:10px 12px;margin-bottom:10px;font:13px Inter;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.pacts .blk{margin-left:auto}.dmlock{font:500 13px Inter;color:var(--mut);margin-top:12px}.msg.blkd{display:block;color:var(--mut);font:italic 500 13px Inter;cursor:pointer;padding:6px 16px 6px 72px}.msg.blkd:hover{color:var(--ink)}.chrow.rrow{grid-template-columns:22px 28px 28px 28px minmax(0,1fr) auto}.rarr{width:28px;height:28px;padding:0;flex:none}.rarr:disabled{opacity:.3}.rnk{font:700 12px Inter;color:var(--mut);flex:none;width:22px;text-align:center}.blist{display:flex;flex-direction:column;gap:6px}.blist .frow{padding:6px 8px}
 .norealname{color:#e5443a;font:700 13px Inter;margin-top:4px}.norealname.flash{animation:nrn .5s}@keyframes nrn{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #banned{position:fixed;inset:0;z-index:999;background:#1a0b0b;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}#banned h1{font-size:30px;margin:8px 0}#banned p{color:#f3c9c6;max-width:440px;margin:8px auto}#banned .small{font-size:13px;opacity:.7}#banned .hammer{font-size:72px}
 #composer.muted textarea{cursor:not-allowed}#composer.muted{opacity:.85}
@@ -8614,7 +8618,7 @@ var NostrTools = (() => {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='2.5.1';
+const VERSION='2.6.0';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -8662,9 +8666,9 @@ function getAppHtml(){const sf=!!document.documentElement.dataset.singleFile,k=D
 let grpWith=LS.get("grpWith","");let gVer=0;const gMemo={v:-1,me:"",r:{}};
 const DEFAULT_VC=[{id:'lounge'},{id:'gaming-voice'}];
 const voiceChs=()=>Array.isArray(srv.voice)?srv.voice:DEFAULT_VC;
-const NO_VOICE=DEV.k==='chromeos';
+const noVoice=()=>DEV.k==='chromeos'&&!srv.cbVoice;
 const voiceOk=()=>!!(window.concordWeb&&window.concordWeb.signal&&window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-const voiceWhy=()=>NO_VOICE?'🔇 Voice and calls don’t work on Chromebooks.':!voiceOk()?'🔇 Voice only works on the Concord website or app.':'';
+const voiceWhy=()=>noVoice()?'🔇 Voice and calls don’t work on Chromebooks.':!voiceOk()?'🔇 Voice only works on the Concord website or app.':'';
 const V={vc:'',gc:'',call:null,gring:null,stream:null,muted:false,deaf:false,pcs:{},spk:{},ring:null,vol:LS.get('vol',1),micId:LS.get('micId',''),devs:[],showSet:false};
 let vview='';
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
@@ -8728,12 +8732,12 @@ function blip(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioCo
 async function onSig(from,m){
   if(!m||Math.abs(Date.now()-(m.ts||0))>30000||isBanned(from)||iBlocked(from))return;
   const c=V.call;
-  if(m.t==='ring'){if(NO_VOICE||!voiceOk()){sig(from,{t:'decline',id:m.id,why:'chromebook'});return}
+  if(m.t==='ring'){if(noVoice()||!voiceOk()){sig(from,{t:'decline',id:m.id,why:'chromebook'});return}
     if(!acceptsFrom(from)||blockedMe(from)||myPunish()){sig(from,{t:'decline',id:m.id});return}
     if(c){if(c.peer===from)return;sig(from,{t:'busy',id:m.id});return}
     V.call={peer:from,state:'in',id:m.id,t0:Date.now()};startRing();renderVoice();
     setTimeout(()=>{if(V.call&&V.call.id===m.id&&V.call.state==='in')endCall('Missed call from '+dn(prof(from)||normP({name:'someone'}))+'.',true)},31000);return}
-  if(m.t==='gring'){if(NO_VOICE||!voiceOk()||myPunish()||!grpHas(m.g,from)||V.gc===m.g||c)return;
+  if(m.t==='gring'){if(noVoice()||!voiceOk()||myPunish()||!grpHas(m.g,from)||V.gc===m.g||c)return;
     V.gring={gk:m.g,from,t0:Date.now()};startRing();renderVoice();const t0=V.gring.t0;
     setTimeout(()=>{if(V.gring&&V.gring.t0===t0){V.gring=null;stopRing();renderVoice()}},30000);return}
   if(m.t==='accept'){if(c&&c.peer===from&&c.id===m.id&&c.state==='out'){c.state='on';c.t0=Date.now();renderVoice();sendOffer(from,'dm')}return}
@@ -8852,7 +8856,7 @@ let draft=null,sdraft=null,tab='account',firstRun=false;
 function openSettings(t){
   draft=JSON.parse(JSON.stringify(me||normP({color:pick(COLS),av:{s:pick(SHIRTS),p:pick(PANTS),k:pick(SKINS)}})));
   if(!me){draft.banner=draft.color}
-  sdraft=JSON.parse(JSON.stringify({name:srv.name,voice:voiceChs(),channels:channels(),icon:srv.icon||'',roles:roles(),rules:rulesList(),bot:botCfg(),gifs:gifCfg()}));
+  sdraft=JSON.parse(JSON.stringify({name:srv.name,cbVoice:!!srv.cbVoice,voice:voiceChs(),channels:channels(),icon:srv.icon||'',roles:roles(),rules:rulesList(),bot:botCfg(),gifs:gifCfg()}));
   firstRun=!me;tab=t||'account';
   $('#setH').textContent=firstRun?'Create your profile':'Settings';
   $('#setSave').textContent=firstRun?'Join '+srv.name:'Save changes';
@@ -8889,12 +8893,13 @@ function renderSettings(){
   }else if(tab==='server'){
     h=`<label>Server icon</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="srv concord" style="overflow:hidden">${srvIcon(sdraft.icon)}</div>${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload icon<input type="file" id="fIcon" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:''}${sdraft.icon?'<button type="button" class="sbtn red" id="fIconRm">Remove</button>':''}<span class="hint" id="iconStat" style="margin:0"></span></div>
     <label for="fSrv">Server name</label><input type="text" id="fSrv" maxlength="32" value="${esc(sdraft.name)}">
-    <label>Channels</label>${sdraft.channels.map((c,i)=>`<div class="chrow"><b>#${esc(c.id)}</b><input type="text" data-topic="${i}" maxlength="90" value="${esc(c.topic)}" placeholder="Topic" aria-label="Topic for ${esc(c.id)}"><button type="button" class="sbtn red" data-rmch="${i}" ${sdraft.channels.length<2?'disabled':''} aria-label="Delete #${esc(c.id)}">Delete</button></div>`).join('')}
+    <label>Channels</label>${sdraft.channels.map((c,i)=>`<div class="chrow"><b>#${esc(c.id)}</b><span class="tslow"><input type="text" data-topic="${i}" maxlength="90" value="${esc(c.topic)}" placeholder="Topic" aria-label="Topic for ${esc(c.id)}"><select data-slow="${i}" aria-label="Slowmode for ${esc(c.id)}" title="Slowmode">${SLOWS.map(([v,l])=>`<option value="${v}" ${(+c.slow||0)===v?'selected':''}>🐢 ${l}</option>`).join('')}</select></span><button type="button" class="sbtn red" data-rmch="${i}" ${sdraft.channels.length<2?'disabled':''} aria-label="Delete #${esc(c.id)}">Delete</button></div>`).join('')}
     <div class="chrow"><span class="hint" style="margin:0">New</span><input type="text" id="fNewCh" maxlength="24" placeholder="channel-name"><button type="button" class="sbtn" id="addCh">Add</button></div>
-    <div class="hint">Only you can change these. Deleting a channel hides it and its messages.</div>
+    <div class="hint">Only you can change these. Deleting a channel hides it and its messages. 🐢 = slowmode: how long people wait between messages (you and mods skip it).</div>
     <label>Voice channels</label>${sdraft.voice.map((v,i)=>`<div class="chrow"><b>🔊 ${esc(v.id)}</b><span></span><button type="button" class="sbtn red" data-rmvc="${i}">Delete</button></div>`).join('')}
     <div class="chrow"><span class="hint" style="margin:0">New</span><input type="text" id="fNewVc" maxlength="24" placeholder="voice-channel"><button type="button" class="sbtn" id="addVc">Add</button></div>
-    <div class="hint">People talk with their mic here. Delete them all if you don’t want voice in your server. Voice never works on Chromebooks.</div>
+    <div class="hint">People talk with their mic here. Delete them all if you don’t want voice in your server.</div>
+    <label class="swrow"><span class="switch"><input type="checkbox" data-cbv="1" ${sdraft.cbVoice?'checked':''}><i></i></span><span><b>Allow voice & calls on Chromebooks</b><small>Off = Chromebooks can’t use voice channels or calls. School Wi-Fi might still block calls even when this is on.</small></span></label>
     <label>Roles</label><div class="hint" style="margin-top:0">Top role = highest rank. Use ▲▼ to change ranks. A person’s name uses the colour of their highest role.</div>${sdraft.roles.map((r,i)=>`<div class="rolebox"><div class="chrow rrow"><span class="rnk">#${i+1}</span><button type="button" class="sbtn rarr" data-rup="${i}" ${i?'':'disabled'} aria-label="Move role up">▲</button><button type="button" class="sbtn rarr" data-rdn="${i}" ${i<sdraft.roles.length-1?'':'disabled'} aria-label="Move role down">▼</button><button type="button" class="rcol" data-rcol="${i}" style="background:${esc(r.color)}" aria-label="Change role colour"></button><input type="text" data-rname="${i}" maxlength="24" value="${esc(r.name)}" placeholder="Role name" aria-label="Role name"><button type="button" class="sbtn red" data-rmrole="${i}">Delete</button></div><div class="perms">${PERMS.map(([k,l])=>`<label class="perm"><input type="checkbox" data-rperm="${i}:${k}" ${r.perms&&r.perms[k]?'checked':''}> ${l}</label>`).join('')}<label class="perm"><input type="checkbox" data-rpingable="${i}" ${r.pingable?'checked':''}> Anyone can @ this role</label><label class="perm"><input type="checkbox" data-rhoist="${i}" ${r.hoist?'checked':''}> Show separately in member list</label></div></div>`).join('')}
     <button type="button" class="sbtn" id="addRole">+ Create role</button>
     <label>🎞 GIFs</label><div class="rolebox"><label class="perm"><input type="checkbox" data-gifon="1" ${sdraft.gifs.on?'checked':''}> Let people post GIFs from GIPHY (G-rated only)</label><div class="chrow" style="margin-top:8px"><span class="hint" style="margin:0;flex:none">GIPHY key</span><input type="text" id="fGifKey" maxlength="64" value="${esc(sdraft.gifs.key)}" placeholder="Paste your GIPHY API key" autocomplete="off" spellcheck="false"></div><div class="hint">Get a free key: go to developers.giphy.com → sign up → <b>Create an App</b> → pick <b>API</b> → copy the key. This key is made to go inside websites, so it’s fine that it’s public.</div></div>
@@ -8935,6 +8940,7 @@ $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fUser'||t.id==='fDisp'){const n=$(t.id==='fUser'?'#nrn1':'#nrn2');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
   if(t.id==='fDisp')draft.display=t.value;if(t.id==='fPro')draft.pronouns=t.value;if(t.id==='fCs')draft.cstat=t.value;
   if(t.id==='fBio'){draft.bio=t.value;$('#bioN').textContent=t.value.length}
+  if(t.dataset.cbv)sdraft.cbVoice=t.checked;if(t.dataset.slow)sdraft.channels[+t.dataset.slow].slow=+t.value;
   if(t.dataset.gifon)sdraft.gifs.on=t.checked;if(t.id==='fGifKey')sdraft.gifs.key=t.value.trim();
   if(t.id==='fRules')sdraft.rules=t.value.split('\n').map(x=>x.trim().slice(0,200)).filter(Boolean).slice(0,20);if(t.id==='fBotWords')sdraft.bot.words=t.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,50);if(t.id==='fBotLim')sdraft.bot.limit=+t.value;if(t.dataset.bot)sdraft.bot[t.dataset.bot]=t.checked;if(t.id==='fBotName')sdraft.bot.name=t.value.slice(0,32);if(t.dataset.botf)sdraft.bot.f[t.dataset.botf]=t.checked;
   if(t.id==='fSrv')sdraft.name=t.value;if(t.dataset.rname)sdraft.roles[+t.dataset.rname].name=t.value;if(t.dataset.rpingable)sdraft.roles[+t.dataset.rpingable].pingable=t.checked;if(t.dataset.rhoist)sdraft.roles[+t.dataset.rhoist].hoist=t.checked;if(t.id==='fDmf')draft.dmf=t.checked;if(t.dataset.rperm){const [i,k]=t.dataset.rperm.split(':');const r=sdraft.roles[+i];r.perms={...(r.perms||{}),[k]:t.checked}}if(t.dataset.topic)sdraft.channels[+t.dataset.topic].topic=t.value;
@@ -8981,9 +8987,9 @@ $('#setSave').onclick=async()=>{
   renderMe();renderMembers();renderFeed();pushPresence();if(G)G.reskin();
 };
 async function saveServer(){
-  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90)}));const icon=sdraft.icon||'';const rules=sdraft.rules||[];const voice=(sdraft.voice||[]).map(v=>({id:v.id}));const gifs={on:!!sdraft.gifs.on,key:String(sdraft.gifs.key||'').trim().slice(0,64)};const bot={name:(sdraft.bot.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!sdraft.bot.skip,on:!!sdraft.bot.on,f:sdraft.bot.f,words:sdraft.bot.words,limit:sdraft.bot.limit};const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{},pingable:!!r.pingable,hoist:!!r.hoist}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
-  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot,gifs,voice};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot,gifs,voice});applySrv();return}
-  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,gifs,voice,gone:srv.gone||{},ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+  const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90),slow:Math.max(0,Math.min(21600,+c.slow||0))}));const icon=sdraft.icon||'';const rules=sdraft.rules||[];const voice=(sdraft.voice||[]).map(v=>({id:v.id}));const cbVoice=!!sdraft.cbVoice;const gifs={on:!!sdraft.gifs.on,key:String(sdraft.gifs.key||'').trim().slice(0,64)};const bot={name:(sdraft.bot.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!sdraft.bot.skip,on:!!sdraft.bot.on,f:sdraft.bot.f,words:sdraft.bot.words,limit:sdraft.bot.limit};const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{},pingable:!!r.pingable,hoist:!!r.hoist}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
+  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot,gifs,voice,cbVoice};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot,gifs,voice,cbVoice});applySrv();return}
+  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,gifs,voice,cbVoice,gone:srv.gone||{},ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
   if(isBanned(myId()))return;
@@ -9003,7 +9009,7 @@ function renderServerNav(){
   $('#chans').innerHTML=(rulesList().length?`<button class="ch" id="rulesBtn"><span class="hash">📜</span>rules</button>`:'')+`<div class="cat">Text channels</div>`+channels().map(c=>{
     const list=cache[c.id]||[],last=list[list.length-1],un=c.id!==cur&&last&&last.ts>(seen[c.id]||0)&&!isMine(last);
     const ments=c.id!==cur&&me?list.filter(m=>m.ts>(seen[c.id]||0)&&!isMine(m)&&mentions(m.t,m.a)).length:0;
-    return `<button class="ch ${c.id===cur&&!vview?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(voiceChs().length?`<div class="cat">Voice channels</div>`+voiceChs().map(v=>{const us=vcUsers(v.id);return `<button class="ch vch ${(mode==='server'&&vview===v.id)||V.vc===v.id?'on':''}" data-vc="${esc(v.id)}" title="${esc(voiceWhy()||'Join voice')}"><span class="hash">🔊</span>${esc(v.id)}${NO_VOICE?'<span class="novc" title="Voice doesn’t work on Chromebooks">🔇</span>':''}</button>`+(us.length?`<div class="vusers">${us.map(id=>{const p=prof(id)||normP({name:'Someone'});return `<button class="vu ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'xs')}<span>${esc(dn(p))}</span></button>`}).join('')}</div>`:'')}).join(''):'')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
+    return `<button class="ch ${c.id===cur&&!vview?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(voiceChs().length?`<div class="cat">Voice channels</div>`+voiceChs().map(v=>{const us=vcUsers(v.id);return `<button class="ch vch ${(mode==='server'&&vview===v.id)||V.vc===v.id?'on':''}" data-vc="${esc(v.id)}" title="${esc(voiceWhy()||'Join voice')}"><span class="hash">🔊</span>${esc(v.id)}${noVoice()?'<span class="novc" title="Voice doesn’t work on Chromebooks">🔇</span>':''}</button>`+(us.length?`<div class="vusers">${us.map(id=>{const p=prof(id)||normP({name:'Someone'});return `<button class="vu ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'xs')}<span>${esc(dn(p))}</span></button>`}).join('')}</div>`:'')}).join(''):'')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
   +`<div class="cat">Games</div><div class="gamecard"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#7fd0ff"/><rect y="66" width="240" height="26" fill="#4caf50"/><rect x="18" y="52" width="26" height="14" fill="#ff5a4e"/><rect x="60" y="40" width="26" height="12" fill="#ffb21d"/><rect x="102" y="28" width="26" height="12" fill="#3ccf6e"/><rect x="146" y="40" width="40" height="8" fill="#ff2a2a"/><rect x="200" y="14" width="22" height="52" fill="#ffd23f"/><rect x="63" y="22" width="9" height="9" fill="#ffd7b0"/><rect x="62" y="31" width="11" height="9" fill="#2f7bff"/></svg><div class="gc"><b>Bloxro</b><small>${bp.length?bp.length+' playing now':'Multiplayer obby · nobody in yet'}</small><div class="gplayers">${bp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-play="1">Play Bloxro</button></div></div>`;
   const rc=$('#railCount');rc.textContent=bp.length;rc.classList.toggle('hide',!bp.length);
 }
@@ -9015,6 +9021,12 @@ function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" sty
 function applySrv(){$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
 /* ---------- roles & moderation ---------- */
+const SLOWS=[[0,'Off'],[5,'5s'],[10,'10s'],[30,'30s'],[60,'1m'],[300,'5m'],[900,'15m'],[3600,'1h']];
+const slowOf=ch=>+((channels().find(c=>c.id===ch)||{}).slow)||0;
+const slowFree=id=>isOwnerId(id)||isMod(id)||hasPerm(id,'del');
+const slowFmt=sec=>sec>=60?Math.round(sec/60)+'m':sec+'s';
+function slowWait(ch){const sl=slowOf(ch);if(!sl||!me||slowFree(myId()))return 0;const l=(cache[ch]||[]).filter(m=>m.a===myId());const last=l.length?l[l.length-1].ts:0;return Math.max(0,last+sl*1000-Date.now())}
+function slowOk(ch){const w=slowWait(ch);if(w){showBanner('🐢 Slowmode is on in #'+ch+'. Wait '+Math.ceil(w/1000)+'s before sending again.');return false}return true}
 const PERMS=[['timeout','Timeout members'],['ban','Ban members'],['del','Delete messages'],['approve','Approve images'],['ping','Ping @everyone & any role'],['biggif','Upload big GIFs (up to 4 MB)']];
 const ROLE_COLS=['#ff5a4e','#ff9f1c','#e8c600','#3ccf6e','#22a898','#2f7bff','#8a5cff','#ff4fa3','#9b9da7'];
 const TIMEOUTS=[[60e3,'60 seconds'],[5*60e3,'5 minutes'],[10*60e3,'10 minutes'],[60*60e3,'1 hour'],[24*60*60e3,'1 day'],[7*24*60*60e3,'1 week']];
@@ -9062,7 +9074,7 @@ function applyPunish(){
   else if(ta2.disabled){ta2.disabled=false;$('#composer').classList.remove('muted');setHeader()}
 }
 function onMod(){applyPunish();renderFeed();renderMembers();renderChans();try{if(G)G.syncPeers(livePeers())}catch(_){}if(!$('#popout').classList.contains('hide')){const pid=$('#popout').dataset.pid;if(pid)openProfile(pid)}}
-setInterval(()=>{const p=myPunish();if(p&&p.k==='to'||$('#msg').disabled)applyPunish();if(p&&V.call)hangUp()},1000);
+setInterval(()=>{if(mode==='server'&&!vview&&!$('#msg').disabled){const w=slowWait(cur);ta.placeholder=w?'🐢 Slowmode: wait '+Math.ceil(w/1000)+'s':'Message #'+cur}const p=myPunish();if(p&&p.k==='to'||$('#msg').disabled)applyPunish();if(p&&V.call)hangUp()},1000);
 function modActs(id){
   if(id===myId()||isOwnerId(id))return '';const p=punOf(id);let h='';
   if(isOwner&&roles().length){const mine2=(srv.members&&srv.members[id])||[];h+=`<div class="sec"><h3>Give roles</h3><div class="rtog">${roles().map(r=>`<button type="button" data-trole="${esc(r.id)}" class="${mine2.includes(r.id)?'on':''}"><i style="background:${esc(r.color)}"></i>${esc(r.name)}${mine2.includes(r.id)?' ✓':''}</button>`).join('')}</div></div>`}
@@ -9094,13 +9106,13 @@ const apprDocs={};
 function imgStatus(ref){let best=null;for(const [actor,d] of Object.entries(apprDocs)){const a=d&&d.imgs&&d.imgs[ref];if(!a||typeof a.ts!=='number'||!hasPerm(actor,'approve'))continue;if(!best||a.ts>best.ts)best=a}return best?best.s:null}
 function picOk(p,f){const ref=p&&p[f];if(!ref)return false;const id=p._id;if(!id||id===myId()||hasPerm(id,'approve'))return true;return imgStatus(ref)===1}
 function pendNote(p){const out=[];for(const [f,l] of [['pic','profile picture'],['bpic','banner']]){const ref=p[f];if(!ref||hasPerm(myId(),'approve'))continue;const st=imgStatus(ref);if(st===null)out.push('🕓 Your '+l+' is waiting for approval. Only you can see it for now.');else if(st===0)out.push('❌ Your '+l+' was not approved. Nobody else can see it.')}return out.length?`<div class="sec pend">${out.map(esc).join('<br>')}</div>`:''}
-function pendingImgs(){const out=[];for(const e of emojiState().pend)out.push({id:e.by,f:'emo',ref:e.r,p:prof(e.by)||normP({name:'Someone'}),n:e.n});for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}return out}
+function pendingImgs(){const out=[];for(const e of emojiState().pend)out.push({id:e.by,f:'emo',ref:e.r,p:prof(e.by)||normP({name:'Someone'}),n:e.n});for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}for(const [ch,l] of Object.entries(cache))for(const m of l||[]){if(!m.img||typeof m.img.u!=='string'||hasPerm(m.a,'approve')||isBanned(m.a)||imgStatus(m.img.u)!==null)continue;out.push({id:m.a,f:'att',ref:m.img.u,p:prof(m.a)||normP({name:m.n||'Someone'}),n:ch})}return out}
 async function setImg(ref,ok){const mine=apprDocs[myId()]||{imgs:{}};const imgs={...(mine.imgs||{})};imgs[ref]={s:ok?1:0,ts:Date.now()};
   const keep=Object.entries(imgs).sort((a,b)=>b[1].ts-a[1].ts).slice(0,300);const doc={imgs:Object.fromEntries(keep)};apprDocs[myId()]=doc;onAppr();
   if(db&&!localMode){try{await db.doc('approve/'+myId()).set(doc)}catch(e){showBanner('Could not save that approval: '+(e&&e.message||''))}}}
 function openApprovals(){
   const list=pendingImgs();const ds=$('#popout').dataset;ds.pid='';ds.view='appr';
-  $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody" style="padding:16px"><h2>🖼 Image approvals</h2><p class="hint">Only approve pictures and emojis that are OK for everyone. Nobody else sees them until they’re approved.</p>${list.length?list.map(x=>{const u=picUrl(x.ref);return `<div class="aprow"><div class="apimg ${x.f}">${u?`<img src="${u}" alt="">`:'<span>Loading…</span>'}</div><div class="apinfo"><b>${esc(dn(x.p))}</b><small>${x.f==='emo'?'Emoji :'+esc(x.n)+':':x.f==='pic'?'Profile picture':'Banner'}</small><div class="modrow"><button type="button" class="sbtn go" data-appr="1" data-ref="${esc(x.ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(x.ref)}">Reject</button></div></div></div>`}).join(''):'<p>Nothing waiting. 🎉</p>'}</div></div>`;
+  $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody" style="padding:16px"><h2>🖼 Image approvals</h2><p class="hint">Only approve pictures and emojis that are OK for everyone. Nobody else sees them until they’re approved.</p>${list.length?list.map(x=>{const u=picUrl(x.ref);return `<div class="aprow"><div class="apimg ${x.f}">${u?`<img src="${u}" alt="">`:'<span>Loading…</span>'}</div><div class="apinfo"><b>${esc(dn(x.p))}</b><small>${x.f==='emo'?'Emoji :'+esc(x.n)+':':x.f==='att'?'Image in #'+esc(x.n):x.f==='pic'?'Profile picture':'Banner'}</small><div class="modrow"><button type="button" class="sbtn go" data-appr="1" data-ref="${esc(x.ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(x.ref)}">Reject</button></div></div></div>`}).join(''):'<p>Nothing waiting. 🎉</p>'}</div></div>`;
   $('#popout').classList.remove('hide');
 }
 function onAppr(){emoMemo.sig='';if(!$('#emo').classList.contains('hide'))renderEmo();if(!$('#popout').classList.contains('hide')&&$('#popout').dataset.view==='addemo'){}renderFeed();renderMembers();renderChans();renderMe();if(!$('#popout').classList.contains('hide')){if($('#popout').dataset.view==='appr')openApprovals();else if($('#popout').dataset.pid)openProfile($('#popout').dataset.pid)}if(!$('#settings').classList.contains('hide')&&tab!=='account'&&tab!=='server')$('#preview').innerHTML=profileCard(myId(),draft,true)}
@@ -9264,11 +9276,32 @@ $('#gifpop').addEventListener('input',e=>{if(e.target.id!=='gifQ')return;clearTi
 $('#gifpop').addEventListener('click',e=>{const b=e.target.closest('[data-gif]');if(!b)return;const g=$('#gifGrid')._items[+b.dataset.gif];if(!g)return;$('#gifpop').classList.add('hide');sendGif(g)});
 async function sendGif(g){
   if(!me||!canSend()||mode==='friends')return;if(mode==='dm'||mode==='group'){showBanner('GIFs work in channels.');return}
-  const ch=cur;if(!cache[ch])cache[ch]=[];
+  const ch=cur;if(!cache[ch])cache[ch]=[];if(!slowOk(ch))return;
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:'',gif:{u:g.u,w:g.w,h:g.h,t:g.t},ts:Date.now()};
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
   try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('GIF did not send: '+(err&&err.message||''))}
 }
+function imgHtml(m){const a=m.img;if(!a||typeof a.u!=='string')return '';const ref=a.u,u=picUrl(ref);const free=m.a===myId()||hasPerm(m.a,'approve');const st=free?1:imgStatus(ref);
+  const box=(inner,cls)=>`<div class="attimg ${cls||''}" style="aspect-ratio:${(+a.w||4)}/${(+a.h||3)};max-width:min(100%,${Math.min(400,+a.w||400)}px)">${inner}</div>`;
+  const pic=u?`<img src="${u}" alt="Attached image" data-zoom="${esc(ref)}">`:'<span class="attload">Loading image…</span>';
+  if(st===0)return '<div class="attnote">🚫 Image removed by a moderator</div>';
+  if(st===1)return box(pic);
+  if(hasPerm(myId(),'approve'))return box(pic,'pend')+`<div class="attnote">🕓 Needs approval <button type="button" class="sbtn go" data-appr="1" data-ref="${esc(ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(ref)}">Reject</button></div>`;
+  if(m.a===myId())return box(pic,'pend')+'<div class="attnote">🕓 Waiting for approval. Only you can see it for now.</div>';
+  return '<div class="attnote">🕓 Image waiting for approval</div>'}
+async function sendAttachment(file){
+  if(!me||!canSend())return;if(mode!=='server'){showBanner('📎 Attachments work in server channels.');return}if(!slowOk(cur))return;
+  if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type)){showBanner('📎 Pick a picture or GIF (PNG, JPG, GIF or WebP).');return}
+  const ch=cur,text=ta.value;let w=800,h=600;
+  try{const bmp=await createImageBitmap(file);w=bmp.width;h=bmp.height;if(file.type!=='image/gif'){const k=Math.min(1,960/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))}}catch(e){if(file.type!=='image/gif'){showBanner('📎 That picture couldn’t be opened.');return}}
+  showBanner('📎 Uploading…');
+  try{const ref=await uploadImg(file,w,h,0,pc=>showBanner('📎 Uploading… '+pc+'%'));ta.value='';grow();await sendMsg(ch,text,false,{img:{u:ref,w,h}});$('#banner').classList.add('hide')}
+  catch(err){showBanner('📎 '+((err&&err.message)||'Upload failed.'))}}
+$('#attBtn').onclick=()=>{if(mode!=='server'){showBanner('📎 Attachments work in server channels.');return}if(!assets){showBanner('📎 Uploads aren’t available here.');return}$('#attIn').click()};
+$('#attIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)sendAttachment(f)});
+$('#msg').addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(f&&mode==='server'){e.preventDefault();sendAttachment(f)}});
+$('#feed').addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();const pop=$('#popout');pop.dataset.pid='';pop.dataset.view='zoom';pop.innerHTML=`<div class="zoomimg"><img src="${z.src}" alt="Image"></div>`;pop.classList.remove('hide');return}
+  const ap=e.target.closest('.attnote [data-appr]');if(ap){e.stopPropagation();setImg(ap.dataset.ref,ap.dataset.appr==='1')}},true);
 const gifHtml=m=>m.gif&&gifCfg().on&&GIF_OK.test(m.gif.u||'')?`<div class="gifmsg"><img src="${esc(m.gif.u)}" alt="${esc(m.gif.t||'GIF')}" loading="lazy" style="aspect-ratio:${(+m.gif.w||1)}/${(+m.gif.h||1)}"></div>`:'';
 
 /* ---------- messages ---------- */
@@ -9293,9 +9326,10 @@ function renderFeed(jump){
   const f=$('#feed'),atBottom=jump||f.scrollHeight-f.scrollTop-f.clientHeight<120;
   const ch=channels().find(c=>c.id===cur)||{topic:''};const list=cache[cur]||[];
   let html=`<div class="intro"><div class="big">#</div><h1>Welcome to #${esc(cur)}!</h1><p>This is the start of the #${esc(cur)} channel.${ch.topic?' '+esc(ch.topic)+'.':''}</p></div>`;
-  let prev=null,lastDay='';
+  let prev=null,lastDay='';const sl=slowOf(cur)*1000,lastBy={};
   for(const m of list){
     const bv=botVio(cur,m);if(!bv&&hiddenMsg(m))continue;
+    if(sl&&!slowFree(m.a)){if(lastBy[m.a]&&m.ts-lastBy[m.a]<sl-1500)continue;lastBy[m.a]=m.ts}
     const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
     if(bv&&botCan('del')){html+=botMsgHtml(botNote(cur,m,bv));prev=null;continue}
     if(iBlocked(m.a)&&!showBlk.has(m.id)){html+=`<div class="msg blkd" data-unhide="${esc(m.id)}">🚫 Blocked message — click to show</div>`;prev=null;continue}
@@ -9304,7 +9338,7 @@ function renderFeed(jump){
     const canDel=mine||isOwner||hasPerm(myId(),'del');
     const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':isOwner?'Delete (owner)':'Delete (mod)'}</button></div>`:'';
     const gt=m.g?'<span class="gametag">BLOXRO</span>':'';
-    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine&&!iBlocked(m.a)?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine&&!iBlocked(m.a)?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${imgHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
     if(bv){html+=botMsgHtml(botNote(cur,m,bv));prev=null}else{const br=botReply(m);if(br){html+=botMsgHtml(br);prev=null}}
   }
@@ -9322,9 +9356,9 @@ $('#feed').addEventListener('click',e=>{
 function cancelEdit(){editing=null;$('#edbar').classList.add('hide')}
 $('#edCancel').onclick=()=>{cancelEdit();$('#msg').value='';grow()};
 
-async function sendMsg(ch,text,fromGame){
-  text=text.trim().slice(0,1000);if(!text||!me||!canSend())return;if(!cache[ch])cache[ch]=[];
-  const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:text,ts:Date.now()};if(fromGame)m.g=1;
+async function sendMsg(ch,text,fromGame,extra){
+  text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend()||!slowOk(ch))return;if(!cache[ch])cache[ch]=[];
+  const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:text,ts:Date.now(),...(extra||{})};if(fromGame)m.g=1;
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
   try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
 }
@@ -9523,7 +9557,7 @@ function setHeader(){
   $('#topic').classList.toggle('hide',!serverMode);$('#composer').classList.toggle('hide',mode==='friends');$('#typing').classList.toggle('hide',mode==='friends');
   $('#grpBtn').classList.toggle('hide',mode!=='group');
   if(serverMode&&vview){h.innerHTML=`<span>🔊</span><b>${esc(vview)}</b>`;$('#topic').textContent='Voice channel'}
-  else if(serverMode){const c=channels().find(x=>x.id===cur)||{topic:''};h.innerHTML=`<span>#</span><b>${esc(cur)}</b>`;$('#topic').textContent=c.topic||'';ta.placeholder='Message #'+cur}
+  else if(serverMode){const c=channels().find(x=>x.id===cur)||{topic:''};h.innerHTML=`<span>#</span><b>${esc(cur)}</b>`;$('#topic').textContent=(slowOf(cur)?'🐢 Slowmode '+slowFmt(slowOf(cur))+(c.topic?' · ':''):'')+(c.topic||'');ta.placeholder='Message #'+cur}
   else if(mode==='friends'){h.innerHTML='<b>Friends</b>'}
   else if(mode==='group'){const g=groups()[grpWith];h.innerHTML=`${grpIcon(g)}<b>${esc(groupName(g))}</b><small class="gmc">${g?g.mem.length:0} members</small>`;ta.placeholder='Message '+groupName(g)}
   else{const p=prof(dmWith)||normP({name:'Someone'});h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
