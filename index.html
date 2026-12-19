@@ -290,6 +290,7 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 #composer.muted textarea{cursor:not-allowed}#composer.muted{opacity:.85}
 .rtog{display:flex;flex-wrap:wrap;gap:6px}.rtog button{display:inline-flex;align-items:center;gap:5px;background:var(--hov);border-radius:6px;padding:4px 9px;font:600 12px Inter;border:1px solid transparent}.rtog button.on{border-color:var(--ink)}.rtog i,.role i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .modrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.modrow select{background:var(--in);color:var(--ink);border:0;border-radius:8px;padding:8px;font:500 13px Inter}.pun{color:#e5443a;font-weight:700;margin:0 0 6px}
+.pend{color:#c27c00;font-size:13px;font-weight:600}.appr h2{margin-bottom:4px}.aprow{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:10px;margin-top:10px}.apimg{flex:none;background:var(--hov);border-radius:8px;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--mute)}.apimg.pic{width:72px;height:72px;border-radius:50%}.apimg.bpic{width:120px;height:48px}.apimg img{width:100%;height:100%;object-fit:cover}.apinfo{flex:1}.apinfo small{display:block;color:var(--mute);margin-bottom:6px}
 .rolebox{background:var(--hov);border-radius:10px;padding:8px 10px;margin-bottom:8px}.rcol{width:28px;height:28px;border-radius:50%;flex:none}.perms{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.perm{display:inline-flex!important;align-items:center;gap:5px;font:500 13px Inter!important;margin:0!important;color:var(--ink)!important;text-transform:none!important}
 .pacts button{flex:1}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -371,13 +372,13 @@ h1,h2,h3{font-family:Outfit,sans-serif;margin:0}
 </div>
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
-<script src="web-backend.js?v=1.5.0"></script>
+<script src="web-backend.js?v=1.6.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const rid=()=>Math.random().toString(36).slice(2,10);
 const cid=LS.get('cid',null)||rid();LS.set('cid',cid);
 
@@ -399,7 +400,7 @@ const CROWN='<svg class="crown" viewBox="0 0 16 16" aria-label="Server owner"><p
 /* ---------- identity ---------- */
 let uid=null,isOwner=false,userApi=null,assets=null;
 const myId=()=>uid||cid;
-function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now()}}
+function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',bpic:p.bpic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now()}}
 let me=LS.get('me',null);if(me)me=normP(me);
 const profiles={};let profilesReady=false;
 const prof=id=>profiles[id]||(id===myId()||id===cid?me:null);
@@ -416,8 +417,8 @@ const app=$('#app');
 
 /* ---------- avatars ---------- */
 function avSvg(a){return `<rect x="30" y="8" width="30" height="28" rx="4" fill="${esc(a.k)}"/><circle cx="39" cy="20" r="2.4" fill="#222"/><circle cx="51" cy="20" r="2.4" fill="#222"/><path d="M38 27q7 5 14 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="24" y="38" width="42" height="38" rx="3" fill="${esc(a.s)}"/><rect x="8" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="67" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="24" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/><rect x="46" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/>`}
-const picUrl=id=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(id||'')?id:/^[\w-]+$/.test(id||'')?'/_blob/'+id:'';
-function avFor(p,cls='',st=''){const name=p&&(p.display||p.username)||'?';const u=p&&picUrl(p.pic);return `<div class="av ${cls}" style="background:${esc(p&&p.color||'#7a7f8c')}">${u?`<img src="${u}" alt="">`:esc(name[0])}${st?`<span class="st ${esc(st)}"></span>`:''}</div>`}
+const picUrl=id=>/^nimg_/.test(id||'')?(window.concordWeb?window.concordWeb.imgUrl(id):''):/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(id||'')?id:/^[\w-]+$/.test(id||'')?'/_blob/'+id:'';
+function avFor(p,cls='',st=''){const name=p&&(p.display||p.username)||'?';const u=p&&picOk(p,'pic')&&picUrl(p.pic);return `<div class="av ${cls}" style="background:${esc(p&&p.color||'#7a7f8c')}">${u?`<img src="${u}" alt="">`:esc(name[0])}${st?`<span class="st ${esc(st)}"></span>`:''}</div>`}
 function statusOf(id){if(id===myId())return me&&me.status==='invisible'?'invisible':(me?me.status:'online');const p=livePeers().find(x=>x.s.id===id);return p?(p.s.status==='invisible'?'offline':p.s.status||'online'):'offline'}
 const dn=p=>p&&(p.display||p.username)||'Someone';
 
@@ -447,6 +448,8 @@ function renderSettings(){
   }else if(tab==='profile'){
     h=`<label>Profile picture</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload picture<input type="file" id="fPic" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:(window.claude&&window.claude.web?'<span class="hint" style="margin:0">Picture uploads are still loading. Refresh the page (Ctrl+Shift+R) and try again.</span>':'<span class="hint" style="margin:0">Picture uploads need contributor access from the server owner.</span>')}${d.pic?'<button type="button" class="sbtn red" id="fPicRm">Remove</button>':''}<span class="hint" id="picStat" style="margin:0"></span></div>
     <label>Avatar colour</label>${sw(COLS,d.color,'color')}
+    <label>Banner image</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload banner<input type="file" id="fBan" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:''}${d.bpic?'<button type="button" class="sbtn red" id="fBanRm">Remove</button>':''}<span class="hint" id="banStat" style="margin:0"></span></div>
+    <div class="hint">GIFs work for pictures and banners (max 1 MB).${hasPerm(myId(),'approve')?'':' New pictures need approval from the owner or a helper before anyone else can see them.'}</div>
     <label>Banner colour</label>${sw(BANNERS,d.banner,'banner',1)}
     <label for="fPro">Pronouns</label><input type="text" id="fPro" maxlength="40" value="${esc(d.pronouns)}" placeholder="Add your pronouns">
     <label for="fBio">About me</label><textarea id="fBio" maxlength="190" placeholder="Tell people about yourself">${esc(d.bio)}</textarea><div class="hint"><span id="bioN">${d.bio.length}</span>/190</div>
@@ -473,8 +476,9 @@ function profileCard(id,p,preview){
   const st=preview?(p.status==='invisible'?'invisible':p.status):statusOf(id);
   const owner=isOwnerId(id)||(preview&&isOwner);
   const lp=livePeers().find(x=>x.s.id===id);const playing=id===myId()?where==='bloxro':lp&&lp.s.where==='bloxro';
-  return `<div class="pcard"><div class="ban" style="background:${esc(p.banner)}"></div><div class="pav">${avFor(p,'',st)}</div>${owner?`<div class="pbadges"><span>${CROWN}</span></div>`:''}
+  return `<div class="pcard"><div class="ban" style="background:${esc(p.banner)}${p.bpic&&picOk(p,'bpic')&&picUrl(p.bpic)?` url('${picUrl(p.bpic)}') center/cover`:''}"></div><div class="pav">${avFor(p,'',st)}</div>${owner?`<div class="pbadges"><span>${CROWN}</span></div>`:''}
   <div class="pbody"><h2>${esc(dn(p))}${owner?CROWN:''}</h2><div class="un">@${esc(p.username||'username')}${p.pronouns?' · '+esc(p.pronouns):''}</div>${p.cstat?`<div class="cs">${esc(p.cstat)}</div>`:''}
+  ${(id===myId()||preview)?pendNote(p):''}
   ${playing?'<div class="sec"><h3>Playing</h3><p><b>Bloxro</b> — running the obby</p></div>':''}
   ${p.bio?`<div class="sec"><h3>About me</h3><p>${esc(p.bio)}</p></div>`:''}
   <div class="sec"><h3>Roles</h3>${owner?`<span class="role">${CROWN} Owner</span>`:''}${preview?'':rolesOf(id).map(r=>`<span class="role"><i style="background:${esc(r.color)}"></i>${esc(r.name)}</span>`).join('')}<span class="role"><i style="background:#9b9da7"></i>Member</span>${!preview&&punOf(id)?`<span class="role" style="color:#e5443a">${punOf(id).k==='ban'?'🔨 Banned':'⏱ Timed out'}</span>`:''}</div>
@@ -483,7 +487,7 @@ function profileCard(id,p,preview){
   ${pActs(id,preview)}${preview?'':modActs(id)}</div></div>`;
 }
 function pActs(id,preview){if(preview)return '';if(id===myId())return '<div class="pacts"><button type="button" class="primary" data-editme="1">Edit profile</button></div>';if(!dmReady())return '';const r=relation(id);let b='';if(canDm(id))b+='<button type="button" class="primary" data-pact="msg">Message</button>';if(r==='none'||r==='ignored')b+='<button type="button" class="sbtn go" data-pact="add">Add friend</button>';if(r==='in')b+='<button type="button" class="sbtn go" data-pact="add">Accept request</button>';if(r==='out')b+='<button type="button" class="sbtn" disabled>Request sent</button>';if(r==='friend')b+='<button type="button" class="sbtn red" data-pact="rm">Remove friend</button>';return b?`<div class="pacts" data-pid="${esc(id)}">${b}</div>`:''}
-function openProfile(id){if(!id)return;const p=prof(id)||(()=>{const lp=livePeers().find(x=>x.s.id===id);return lp?normP({name:lp.s.name,color:lp.s.color}):null})();if(!p)return;$('#popout').dataset.pid=id;$('#popout').innerHTML=profileCard(id,p,false);$('#popout').classList.remove('hide')}
+function openProfile(id){if(!id)return;const p=prof(id)||(()=>{const lp=livePeers().find(x=>x.s.id===id);return lp?normP({name:lp.s.name,color:lp.s.color}):null})();if(!p)return;$('#popout').dataset.pid=id;$('#popout').dataset.view='';$('#popout').innerHTML=profileCard(id,p,false);$('#popout').classList.remove('hide')}
 $('#popout').addEventListener('click',e=>{const pa=e.target.closest('[data-pact]');if(pa){const id=pa.parentElement.dataset.pid,k=pa.dataset.pact;if(k==='msg')openDm(id);else{if(k==='add')addFriend(id);else unfriend(id);openProfile(id)}return}if(e.target.closest('[data-editme]')){$('#popout').classList.add('hide');openSettings('profile');return}if(e.target.id==='popout')$('#popout').classList.add('hide')});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const v=c.dataset.copy;try{navigator.clipboard.writeText(v).then(()=>{c.textContent='Copied!';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Select & copy'})}catch(_){c.textContent='Select & copy'}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderSettings()}});
@@ -498,6 +502,7 @@ $('#tabBody').addEventListener('click',e=>{
   const s=e.target.closest('.sw button');if(s){const k=s.parentElement.dataset.key;if(k.startsWith('av.'))draft.av[k.slice(3)]=s.dataset.c;else draft[k]=s.dataset.c;renderSettings();return}
   const st=e.target.closest('[data-st]');if(st){draft.status=st.dataset.st;renderSettings();return}
   if(e.target.id==='fPicRm'){draft.pic='';renderSettings();return}
+  if(e.target.id==='fBanRm'){draft.bpic='';renderSettings();return}
   if(e.target.id==='fIconRm'){sdraft.icon='';renderSettings();return}
   if(e.target.id==='addRole'){if(sdraft.roles.length>=20){$('#setErr').textContent='20 roles max.';return}sdraft.roles.push({id:rid(),name:'new role',color:ROLE_COLS[sdraft.roles.length%ROLE_COLS.length],perms:{}});renderSettings();return}
   const rr=e.target.closest('[data-rmrole]');if(rr){sdraft.roles.splice(+rr.dataset.rmrole,1);renderSettings();return}
@@ -506,13 +511,13 @@ $('#tabBody').addEventListener('click',e=>{
   if(e.target.id==='addCh'){const v=$('#fNewCh').value.toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'').slice(0,24);if(!v||sdraft.channels.some(c=>c.id===v)){$('#setErr').textContent=v?'That channel already exists.':'Type a channel name first.';return}if(sdraft.channels.length>=20){$('#setErr').textContent='20 channels max.';return}sdraft.channels.push({id:v,topic:''});$('#setErr').textContent='';renderSettings()}
 });
 $('#tabBody').addEventListener('change',async e=>{if(e.target.id!=='fIcon'||!e.target.files[0])return;$('#iconStat').textContent='Uploading…';
-  try{const f=e.target.files[0];const bmp=await createImageBitmap(f);const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(bmp.width,bmp.height);g.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,256,256);
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86));const res=await assets.upload(blob);sdraft.icon=res.id;renderSettings();$('#iconStat').textContent='Uploaded — hit Save'}
+  try{sdraft.icon=await uploadImg(e.target.files[0],256,256);renderSettings();$('#iconStat').textContent='Uploaded — hit Save'}
   catch(err){$('#iconStat').textContent=(err&&err.message)||'Upload failed'}});
-$('#tabBody').addEventListener('change',async e=>{if(e.target.id!=='fPic'||!e.target.files[0])return;const f=e.target.files[0];$('#picStat').textContent='Uploading…';
-  try{const bmp=await createImageBitmap(f);const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(bmp.width,bmp.height);g.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,256,256);
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86));const res=await assets.upload(blob);draft.pic=res.id;renderSettings();$('#picStat').textContent='Uploaded — hit Save'}
-  catch(err){$('#picStat').textContent=(err&&err.message)||'Upload failed'}});
+$('#tabBody').addEventListener('change',async e=>{const t=e.target;if(!t.files||!t.files[0])return;
+  const k=t.id==='fPic'?['pic',256,256,'#picStat']:t.id==='fBan'?['bpic',600,240,'#banStat']:null;if(!k)return;
+  $(k[3]).textContent='Uploading…';
+  try{draft[k[0]]=await uploadImg(t.files[0],k[1],k[2]);renderSettings();$(k[3]).textContent='Uploaded — hit Save'}
+  catch(err){$(k[3]).textContent=(err&&err.message)||'Upload failed'}});
 $('#setX').onclick=()=>{if(!firstRun)$('#settings').classList.add('hide')};
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings'&&!firstRun)$('#settings').classList.add('hide')});
 $('#setSave').onclick=async()=>{
@@ -549,11 +554,11 @@ function renderServerNav(){
   $('#chans').innerHTML=`<div class="cat">Text channels</div>`+channels().map(c=>{
     const list=cache[c.id]||[],last=list[list.length-1],un=c.id!==cur&&last&&last.ts>(seen[c.id]||0)&&!isMine(last);
     const ments=c.id!==cur&&me?list.filter(m=>m.ts>(seen[c.id]||0)&&!isMine(m)&&mentions(m.t)).length:0;
-    return `<button class="ch ${c.id===cur?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')
+    return `<button class="ch ${c.id===cur?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
   +`<div class="cat">Games</div><div class="gamecard"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#7fd0ff"/><rect y="66" width="240" height="26" fill="#4caf50"/><rect x="18" y="52" width="26" height="14" fill="#ff5a4e"/><rect x="60" y="40" width="26" height="12" fill="#ffb21d"/><rect x="102" y="28" width="26" height="12" fill="#3ccf6e"/><rect x="146" y="40" width="40" height="8" fill="#ff2a2a"/><rect x="200" y="14" width="22" height="52" fill="#ffd23f"/><rect x="63" y="22" width="9" height="9" fill="#ffd7b0"/><rect x="62" y="31" width="11" height="9" fill="#2f7bff"/></svg><div class="gc"><b>Bloxro</b><small>${bp.length?bp.length+' playing now':'Multiplayer obby · nobody in yet'}</small><div class="gplayers">${bp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-play="1">Play Bloxro</button></div></div>`;
   const rc=$('#railCount');rc.textContent=bp.length;rc.classList.toggle('hide',!bp.length);
 }
-$('#chans').addEventListener('click',e=>{if(e.target.closest('[data-play]')){launch();return}const b=e.target.closest('[data-ch]');if(b)switchCh(b.dataset.ch)});
+$('#chans').addEventListener('click',e=>{if(e.target.closest('#apprBtn')){openApprovals();return}if(e.target.closest('[data-play]')){launch();return}const b=e.target.closest('[data-ch]');if(b)switchCh(b.dataset.ch)});
 function switchCh(id){if(!channels().find(c=>c.id===id))id=channels()[0].id;cur=id;LS.set('ch',cur);cancelEdit();if(!cache[cur])cache[cur]=[];markSeen();app.classList.remove('shownav');mode='server';setHeader();renderChans();renderFeed(true);pushPresence()}
 function markSeen(){const l=cache[cur]||[];seen[cur]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
 const CONCORD_LOGO=$('#homeBtn').innerHTML;
@@ -561,7 +566,7 @@ function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" sty
 function applySrv(){document.title=srv.name;$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
 /* ---------- roles & moderation ---------- */
-const PERMS=[['timeout','Timeout members'],['ban','Ban members'],['del','Delete messages']];
+const PERMS=[['timeout','Timeout members'],['ban','Ban members'],['del','Delete messages'],['approve','Approve images']];
 const ROLE_COLS=['#ff5a4e','#ff9f1c','#e8c600','#3ccf6e','#22a898','#2f7bff','#8a5cff','#ff4fa3','#9b9da7'];
 const TIMEOUTS=[[60e3,'60 seconds'],[5*60e3,'5 minutes'],[10*60e3,'10 minutes'],[60*60e3,'1 hour'],[24*60*60e3,'1 day'],[7*24*60*60e3,'1 week']];
 const roles=()=>Array.isArray(srv.roles)?srv.roles:[];
@@ -627,6 +632,31 @@ $('#popout').addEventListener('click',e=>{
   if(k==='ban'){if(!confirm('Permanently ban '+name+'? They won’t be able to chat, DM, play Bloxro or change their profile.'))return;modAct(pid,{k:'ban'})}
   if(k==='clear')modAct(pid,{k:'clear'});
 });
+
+/* ---------- image approvals ---------- */
+const apprDocs={};
+function imgStatus(ref){let best=null;for(const [actor,d] of Object.entries(apprDocs)){const a=d&&d.imgs&&d.imgs[ref];if(!a||typeof a.ts!=='number'||!hasPerm(actor,'approve'))continue;if(!best||a.ts>best.ts)best=a}return best?best.s:null}
+function picOk(p,f){const ref=p&&p[f];if(!ref)return false;const id=p._id;if(!id||id===myId()||hasPerm(id,'approve'))return true;return imgStatus(ref)===1}
+function pendNote(p){const out=[];for(const [f,l] of [['pic','profile picture'],['bpic','banner']]){const ref=p[f];if(!ref||hasPerm(myId(),'approve'))continue;const st=imgStatus(ref);if(st===null)out.push('🕓 Your '+l+' is waiting for approval. Only you can see it for now.');else if(st===0)out.push('❌ Your '+l+' was not approved. Nobody else can see it.')}return out.length?`<div class="sec pend">${out.map(esc).join('<br>')}</div>`:''}
+function pendingImgs(){const out=[];for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}return out}
+async function setImg(ref,ok){const mine=apprDocs[myId()]||{imgs:{}};const imgs={...(mine.imgs||{})};imgs[ref]={s:ok?1:0,ts:Date.now()};
+  const keep=Object.entries(imgs).sort((a,b)=>b[1].ts-a[1].ts).slice(0,300);const doc={imgs:Object.fromEntries(keep)};apprDocs[myId()]=doc;onAppr();
+  if(db&&!localMode){try{await db.doc('approve/'+myId()).set(doc)}catch(e){showBanner('Could not save that approval: '+(e&&e.message||''))}}}
+function openApprovals(){
+  const list=pendingImgs();const ds=$('#popout').dataset;ds.pid='';ds.view='appr';
+  $('#popout').innerHTML=`<div class="pcard appr"><div class="pbody" style="padding:16px"><h2>🖼 Image approvals</h2><p class="hint">Only approve pictures that are OK for everyone. Nobody else sees a member’s picture until it’s approved.</p>${list.length?list.map(x=>{const u=picUrl(x.ref);return `<div class="aprow"><div class="apimg ${x.f}">${u?`<img src="${u}" alt="">`:'<span>Loading…</span>'}</div><div class="apinfo"><b>${esc(dn(x.p))}</b><small>${x.f==='pic'?'Profile picture':'Banner'}</small><div class="modrow"><button type="button" class="sbtn go" data-appr="1" data-ref="${esc(x.ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(x.ref)}">Reject</button></div></div></div>`}).join(''):'<p>Nothing waiting. 🎉</p>'}</div></div>`;
+  $('#popout').classList.remove('hide');
+}
+function onAppr(){renderFeed();renderMembers();renderChans();renderMe();if(!$('#popout').classList.contains('hide')){if($('#popout').dataset.view==='appr')openApprovals();else if($('#popout').dataset.pid)openProfile($('#popout').dataset.pid)}if(!$('#settings').classList.contains('hide')&&tab!=='account'&&tab!=='server')$('#preview').innerHTML=profileCard(myId(),draft,true)}
+let imgT=0;addEventListener('concord-img',()=>{clearTimeout(imgT);imgT=setTimeout(onAppr,150)});
+$('#popout').addEventListener('click',e=>{const b=e.target.closest('[data-appr]');if(b)setImg(b.dataset.ref,b.dataset.appr==='1')});
+async function uploadImg(file,w,h){
+  if(!assets)throw new Error('Uploads aren’t available here.');
+  let blob=file;
+  if(file.type==='image/gif'){if(file.size>1024*1024)throw new Error('That GIF is too big. Pick one under 1 MB.')}
+  else{const bmp=await createImageBitmap(file);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const sc=Math.max(w/bmp.width,h/bmp.height),sw=w/sc,sh=h/sc;g.drawImage(bmp,(bmp.width-sw)/2,(bmp.height-sh)/2,sw,sh,0,0,w,h);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86))}
+  const res=await assets.upload(blob,{w,h});return res.id;
+}
 
 /* ---------- messages ---------- */
 const isMine=m=>m.a===myId()||m.a===cid;
@@ -733,13 +763,14 @@ async function initDb(){
   let pTimer=setTimeout(()=>{if(!profilesReady){profilesReady=true;if(!me)openSettings()}},10000);
   db.collection('profiles').onSnapshot(snap=>{
     Object.keys(profiles).forEach(k=>delete profiles[k]);
-    snap.docs.forEach(d=>profiles[d.id]=normP(d.data()));
+    snap.docs.forEach(d=>{const np=normP(d.data());np._id=d.id;profiles[d.id]=np});
     const fresh=!(snap.metadata&&snap.metadata.fromCache);
     if(uid&&profiles[uid]){me=profiles[uid];LS.set('me',me);if($('#settings').classList.contains('hide')||!firstRun){renderMe()}if(firstRun){$('#settings').classList.add('hide');firstRun=false}}
     else if(fresh&&!profilesReady){if(me&&uid)saveProfile();else if(!me)openSettings()}
     if(fresh){profilesReady=true;clearTimeout(pTimer)}
     renderMe();syncDmSubs();if(mode==='dm')setHeader();renderFeed();renderMembers();renderChans();
   },err=>{clearTimeout(pTimer);profilesReady=true;if(!me)openSettings()});
+  db.collection('approve').onSnapshot(snap=>{Object.keys(apprDocs).forEach(k=>delete apprDocs[k]);snap.docs.forEach(d=>apprDocs[d.id]=d.data());onAppr()},()=>{});
   db.collection('mod').onSnapshot(snap=>{Object.keys(modDocs).forEach(k=>delete modDocs[k]);snap.docs.forEach(d=>modDocs[d.id]=d.data());onMod()},()=>{});
   syncSubs();initSocial();
 }

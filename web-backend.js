@@ -93,6 +93,7 @@
       if (!fromCache) persist(ev);
       return;
     }
+    if (path.startsWith('img/')) return ingestImg(ev, path);
     const body = readBody(ev, path); if (!body || typeof body !== 'object') return;
     let m = raw.get(path); if (!m) raw.set(path, m = new Map());
     const old = m.get(ev.pubkey);
@@ -105,7 +106,7 @@
   // who may write a document at this path
   function allowed(path, author, body, m){
     const seg = path.split('/');
-    if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod') return author === seg[1];
+    if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod' || seg[0] === 'approve') return author === seg[1];
     if (seg[0] === 'server') return author === ownerPk;
     if (seg[0].startsWith('c-')) {
       if (body.del && (author === ownerPk || canDelete(author))) return true;
@@ -243,14 +244,64 @@
 
   const user = { id: async () => PK, isOwner: whenOwnerKnown };
 
-  /* ---------- pictures: shrunk and stored inside the profile / server doc ---------- */
-  const assets = { async upload(blob){
-    const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = c.height = 128;
-    const g = c.getContext('2d'); const s = Math.min(bmp.width, bmp.height);
-    g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 128, 128);
-    let q = 0.8, url = c.toDataURL('image/jpeg', q);
-    while (url.length > 24000 && q > 0.3) { q -= 0.15; url = c.toDataURL('image/jpeg', q); }
-    return { id: url };
+  /* ---------- pictures ----------
+     Small pictures are stored inline (data: URL). Bigger ones (banners, GIFs)
+     are split into chunks, each its own event at img/<pubkey>/<id>_<i>.     */
+  const CHUNK = 30000, imgParts = new Map(), imgUrls = new Map(), imgLoading = new Set();
+  const b64 = async blob => { const buf = new Uint8Array(await blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < buf.length; i += 0x8000) s2 += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s2); };
+  function parseRef(ref){ const m = /^nimg_([0-9a-f]{64})_([a-z0-9]+)_(\d+)$/.exec(ref || ''); return m && { pk: m[1], id: m[2], n: +m[3] }; }
+  function ingestImg(ev, path){
+    const seg = path.split('/'); if (seg.length !== 3 || seg[1] !== ev.pubkey) return;
+    const m = /^([a-z0-9]+)_(\d+)$/.exec(seg[2]); if (!m) return;
+    let body; try { body = JSON.parse(ev.content); } catch (e) { return; }
+    if (!body || !body.v || typeof body.v.d !== 'string') return;
+    addPart(ev.pubkey, m[1], +m[2], body.v);
+  }
+  function addPart(pk, id, i, v){
+    const key = pk + '_' + id; let parts = imgParts.get(key); if (!parts) imgParts.set(key, parts = {});
+    parts[i] = v; const n = v.n;
+    if (imgUrls.has(key) || !n) return;
+    for (let k = 0; k < n; k++) if (!parts[k]) return;
+    let all = ''; for (let k = 0; k < n; k++) all += parts[k].d;
+    try { const bin = atob(all), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+      imgUrls.set(key, URL.createObjectURL(new Blob([u8], { type: v.mime || 'image/jpeg' }))); dispatchEvent(new Event('concord-img')); } catch (e) {}
+  }
+  function imgUrl(ref){
+    const r = parseRef(ref); if (!r) return ''; const key = r.pk + '_' + r.id;
+    if (imgUrls.has(key)) return imgUrls.get(key);
+    if (!imgLoading.has(key) && r.n > 0 && r.n <= 60) { imgLoading.add(key);
+      const ds = []; for (let k = 0; k < r.n; k++) ds.push(NS + ':img/' + r.pk + '/' + r.id + '_' + k);
+      subscribe([{ kinds: [KIND], authors: [r.pk], '#d': ds }], ev => ingest(ev, false)); }
+    return '';
+  }
+  async function shrink(blob, w, h, maxLen){
+    const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); const sc = Math.max(w / bmp.width, h / bmp.height), sw = w / sc, sh = h / sc;
+    g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, w, h);
+    let q = 0.82, url = c.toDataURL('image/jpeg', q);
+    while (url.length > maxLen && q > 0.3) { q -= 0.12; url = c.toDataURL('image/jpeg', q); }
+    return url;
+  }
+  const assets = { async upload(blob, opts){
+    opts = opts || {};
+    let mime, data;
+    if (blob.type === 'image/gif') {
+      if (blob.size > 1024 * 1024) throw new Error('That GIF is too big. Pick one under 1 MB.');
+      mime = 'image/gif'; data = await b64(blob);
+    } else {
+      const url = await shrink(blob, opts.w || 128, opts.h || 128, opts.w > 200 ? 90000 : 24000);
+      if (url.length <= 24000) return { id: url };
+      mime = 'image/jpeg'; data = url.split(',')[1];
+    }
+    const id = Math.random().toString(36).slice(2, 10), n = Math.ceil(data.length / CHUNK);
+    for (let i = 0; i < n; i++) {
+      const v = { d: data.slice(i * CHUNK, (i + 1) * CHUNK), n, mime };
+      addPart(PK, id, i, v);
+      const d = NS + ':img/' + PK + '/' + id + '_' + i;
+      send(['EVENT', sign({ kind: KIND, created_at: now(), tags: [['d', d], ['t', NS + ':img']], content: JSON.stringify({ v }) })]);
+      if (n > 1) await new Promise(r => setTimeout(r, 150));
+    }
+    return { id: 'nimg_' + PK + '_' + id + '_' + n };
   } };
 
   window.claude = { web: true, use: async name => {
@@ -265,6 +316,7 @@
   window.concordWeb = {
     total: RELAYS.length,
     relays: () => conns.filter(c => c.open).length,
+    imgUrl,
     key: () => N.nip19.nsecEncode(SK),
     login(k){
       k = String(k || '').trim();
