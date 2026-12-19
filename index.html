@@ -324,7 +324,7 @@ html{overflow:hidden}
 #popout .pcard{width:min(340px,100%);box-shadow:0 20px 60px #0008;max-height:calc(100dvh - 32px);overflow-y:auto}
 .devchip{font:500 13px Inter;margin:2px 0 8px;color:var(--ink)}.getapp{flex-wrap:wrap}.alldl{display:flex;flex-direction:column;gap:6px;margin-top:8px;background:var(--hov);border-radius:10px;padding:10px 12px;font:13px Inter;color:var(--mute)}.alldl b{color:var(--ink)}.alldl a{color:#2f7bff;font-weight:600}.attimg{margin-top:6px;border-radius:10px;overflow:hidden;background:var(--hov);display:grid;place-items:center}.attimg img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}.attimg.pend{opacity:.55;outline:2px dashed #f0b232}.attload{font:12px Inter;color:var(--mute)}.attnote{margin-top:4px;font:italic 500 13px Inter;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attnote .sbtn{font-style:normal;padding:4px 10px;min-height:0}.zoomimg{max-width:92vw;max-height:90vh}.zoomimg img{max-width:92vw;max-height:90vh;border-radius:10px;display:block;box-shadow:0 20px 60px #000a}
 .tslow{display:flex;gap:6px;min-width:0}.tslow input{flex:1;min-width:0}.tslow select{flex:none;width:96px;background:var(--hov);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 4px;font:13px Inter}
-.gifr{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.gifr button{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font:700 13px Inter;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.2}.gifr button small{font:500 10px Inter;color:var(--mute)}.gifr button.on{border-color:#2f7bff;background:#2f7bff22}
+#gifGrid button{position:relative}.gifrt{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:700 10px Inter;font-style:normal;padding:1px 5px;border-radius:4px;pointer-events:none}.gifr{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.gifr button{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font:700 13px Inter;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.2}.gifr button small{font:500 10px Inter;color:var(--mute)}.gifr button.on{border-color:#2f7bff;background:#2f7bff22}
 .surethumb{width:56px;height:56px;border-radius:10px;background:var(--hov);display:grid;place-items:center;font-size:28px;overflow:hidden}.surethumb img{width:100%;height:100%;object-fit:cover}
 .sureov{position:fixed;inset:0;background:#000b;z-index:90;display:grid;place-items:center;padding:16px;animation:surein .2s}@keyframes surein{from{opacity:0}}
 .surecard{background:var(--side);color:var(--ink);border-radius:18px;padding:22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 70px #000c;animation:surepop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes surepop{from{transform:scale(.6)}}
@@ -437,7 +437,7 @@ html{overflow:hidden}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='2.7.0';
+const VERSION='2.7.1';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -1097,14 +1097,14 @@ function openGifs(){$('#emo').classList.add('hide');const p=$('#gifpop');if(!p.c
   const c=gifCfg();
   if(!c.on){p.innerHTML='<div class="gifmsgbox">GIFs are turned off on this server.</div>'}
   else if(!c.key){p.innerHTML=`<div class="gifmsgbox"><b>GIFs need a free GIPHY key.</b><br>${isOwner?'Make one at developers.giphy.com (Create an App → API), then paste it in ⚙️ Settings → Server settings → GIFs.':'Ask the owner to add one in Server settings.'}</div>`}
-  else{p.innerHTML='<input type="text" id="gifQ" placeholder="Search GIPHY" autocomplete="off"><div id="gifGrid"><div class="gifmsgbox">Loading…</div></div><div class="gifby">Powered by GIPHY · G-rated only</div>';setTimeout(()=>$('#gifQ').focus(),20);loadGifs('')}
+  else{p.innerHTML='<input type="text" id="gifQ" placeholder="Search GIPHY" autocomplete="off"><div id="gifGrid"><div class="gifmsgbox">Loading…</div></div><div class="gifby">Powered by GIPHY · Rating: <b>'+({g:'G',pg:'PG','pg-13':'PG-13'}[c.rating])+'</b>'+(c.rating==='g'?'':' and below')+'</div>';setTimeout(()=>$('#gifQ').focus(),20);loadGifs('')}
   p.classList.remove('hide');
 }
 async function loadGifs(q){
   const c=gifCfg(),seq=++gifSeq;const url='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(c.key)+'&limit=24&rating='+encodeURIComponent(c.rating)+(q?'&q='+encodeURIComponent(q):'');
   try{const r=await fetch(url);if(!r.ok)throw new Error(r.status===401||r.status===403?'The GIPHY key doesn’t work. The owner should check it.':'GIPHY error '+r.status);const j=await r.json();if(seq!==gifSeq)return;
-    const items=(j.data||[]).filter(g=>!g.rating||gifAllowed(g.rating)).map(g=>{const im=g.images||{};const big=im.fixed_height||im.downsized||{},sm=im.fixed_height_small||big;return {u:String(big.url||'').split('?')[0],p:String(sm.url||'').split('?')[0],w:+big.width||200,h:+big.height||200,t:String(g.title||'GIF').slice(0,80)}}).filter(g=>GIF_OK.test(g.u)&&GIF_OK.test(g.p));
-    $('#gifGrid').innerHTML=items.length?items.map((g,i)=>`<button type="button" data-gif="${i}" title="${esc(g.t)}"><img src="${esc(g.p)}" alt="${esc(g.t)}" loading="lazy"></button>`).join(''):'<div class="gifmsgbox">No GIFs found.</div>';$('#gifGrid')._items=items}
+    const items=(j.data||[]).filter(g=>!g.rating||gifAllowed(g.rating)).map(g=>{const im=g.images||{};const big=im.fixed_height||im.downsized||{},sm=im.fixed_height_small||big;return {u:String(big.url||'').split('?')[0],p:String(sm.url||'').split('?')[0],w:+big.width||200,h:+big.height||200,t:String(g.title||'GIF').slice(0,80),r:String(g.rating||'g')}}).filter(g=>GIF_OK.test(g.u)&&GIF_OK.test(g.p));
+    $('#gifGrid').innerHTML=items.length?items.map((g,i)=>`<button type="button" data-gif="${i}" title="${esc(g.t)}"><img src="${esc(g.p)}" alt="${esc(g.t)}" loading="lazy">${g.r==='pg'||g.r==='pg-13'?`<i class="gifrt">${g.r.toUpperCase()}</i>`:''}</button>`).join(''):'<div class="gifmsgbox">No GIFs found.</div>';$('#gifGrid')._items=items}
   catch(err){if(seq===gifSeq)$('#gifGrid').innerHTML=`<div class="gifmsgbox">Couldn’t load GIFs. ${esc(err&&err.message||'')}</div>`}
 }
 $('#gifpop').addEventListener('input',e=>{if(e.target.id!=='gifQ')return;clearTimeout(gifT);const v=e.target.value.trim();gifT=setTimeout(()=>loadGifs(v),350)});
