@@ -267,6 +267,7 @@
   /* ---------- pictures ----------
      Small pictures are stored inline (data: URL). Bigger ones (banners, GIFs)
      are split into chunks, each its own event at img/<pubkey>/<id>_<i>.     */
+  const SAFE_MIME = /^(image\/(jpeg|png|gif|webp)|video\/(mp4|webm|quicktime|ogg)|audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|ogg|wav|x-wav|wave|webm|flac|x-flac))$/;
   const CHUNK = 48000, imgParts = new Map(), imgUrls = new Map(), imgLoading = new Set();
   const b64 = async blob => { const buf = new Uint8Array(await blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < buf.length; i += 0x8000) s2 += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s2); };
   function parseRef(ref){ const m = /^nimg_([0-9a-f]{64})_([a-z0-9]+)_(\d+)$/.exec(ref || ''); return m && { pk: m[1], id: m[2], n: +m[3] }; }
@@ -284,7 +285,7 @@
     for (let k = 0; k < n; k++) if (!parts[k]) return;
     let all = ''; for (let k = 0; k < n; k++) all += parts[k].d;
     try { const bin = atob(all), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
-      imgUrls.set(key, URL.createObjectURL(new Blob([u8], { type: v.mime || 'image/jpeg' }))); dispatchEvent(new Event('concord-img')); } catch (e) {}
+      imgUrls.set(key, URL.createObjectURL(new Blob([u8], { type: SAFE_MIME.test(v.mime || '') ? v.mime : 'image/jpeg' }))); dispatchEvent(new Event('concord-img')); } catch (e) {}
   }
   function imgUrl(ref){
     const r = parseRef(ref); if (!r) return ''; const key = r.pk + '_' + r.id;
@@ -305,7 +306,11 @@
   const assets = { async upload(blob, opts){
     opts = opts || {};
     let mime, data;
-    if (blob.type === 'image/gif') {
+    if (/^(audio|video)\//.test(blob.type)) {
+      const max = Math.min(10 * 1048576, opts.maxGif || 1048576);
+      if (blob.size > max) throw new Error('That file is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
+      mime = blob.type; data = await b64(blob);
+    } else if (blob.type === 'image/gif') {
       const max = Math.min(10 * 1048576, opts.maxGif || 1048576);
       if (blob.size > max) throw new Error('That GIF is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
       mime = 'image/gif'; data = await b64(blob);
