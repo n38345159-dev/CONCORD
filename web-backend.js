@@ -321,6 +321,7 @@
     total: RELAYS.length,
     relays: () => conns.filter(c => c.open).length,
     imgUrl,
+    owner: () => ownerPk,
     key: () => N.nip19.nsecEncode(SK),
     login(k){
       k = String(k || '').trim();

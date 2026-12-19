@@ -392,13 +392,13 @@ html{overflow:hidden}
 </div>
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
-<script src="web-backend.js?v=2.3.0"></script>
+<script src="web-backend.js?v=2.3.1"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='2.3.0';
+const VERSION='2.3.1';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -433,7 +433,8 @@ let me=LS.get('me',null);if(me)me=normP(me);
 const profiles={};let profilesReady=false;
 const prof=id=>id==='helperbot3000'?refreshBotP():profiles[id]||(id===myId()||id===cid?me:null);
 function fnv(s){let h=0xcbf29ce484222325n;for(const ch of String(s)){h^=BigInt(ch.codePointAt(0));h=(h*0x100000001b3n)&0xffffffffffffffffn}return (h%900000000000000000n+100000000000000000n).toString()}
-const isOwnerId=id=>(!!srv.ownerId&&id===srv.ownerId)||(isOwner&&id===myId());
+const webOwner=()=>{try{return window.concordWeb&&window.concordWeb.owner&&window.concordWeb.owner()||null}catch(e){return null}};
+const isOwnerId=id=>!!id&&((!!srv.ownerId&&id===srv.ownerId)||id===webOwner()||(isOwner&&id===myId()));
 
 /* ---------- server ---------- */
 let srv={name:'Concord',channels:DEFAULT_CH,ownerId:null};
@@ -648,7 +649,7 @@ async function saveSrvPatch(patch){
 }
 function toggleRole(uid2,rid2){const mem={...(srv.members||{})};const cur2=mem[uid2]||[];mem[uid2]=cur2.includes(rid2)?cur2.filter(x=>x!==rid2):[...cur2,rid2];saveSrvPatch({members:mem})}
 const dur=ms=>{const s=Math.max(0,Math.ceil(ms/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:m?`${m}m ${x}s`:`${x}s`};
-function myPunish(){return punOf(myId())}
+function myPunish(){if(isOwner)return null;return punOf(myId())}
 function canSend(){const p=myPunish();if(!p)return true;showBanner(p.k==='ban'?'You are banned from this server.':'You’re timed out for '+dur(p.until-Date.now())+'. You can read, but not send messages.');return false}
 function applyPunish(){
   const p=myPunish();const ta2=$('#msg');
@@ -1090,7 +1091,7 @@ function unfriend(id){const s=mySoc();s.adds=s.adds.filter(x=>x!==id);saveSocial
 function block(id){const s=mySoc();s.adds=s.adds.filter(x=>x!==id);if(!s.blk.includes(id))s.blk=[...s.blk,id];saveSocial(s);if(mode==='dm'&&dmWith===id)openFriends();renderMembers()}
 function unblock(id){const s=mySoc();s.blk=s.blk.filter(x=>x!==id);saveSocial(s);renderMembers()}
 function ignoreReq(id){const s=mySoc();if(!s.ignored.includes(id))s.ignored=[...s.ignored,id];saveSocial(s)}
-const ownerPartner=()=>srv.ownerId&&srv.ownerId!==myId()?srv.ownerId:null;
+const ownerPartner=()=>{const o=srv.ownerId||webOwner();return o&&o!==myId()?o:null};
 function dmPartners(){const set=new Set();friendIds().forEach(i=>set.add(i));dmOut.forEach(m=>set.add(m.to));Object.keys(profiles).forEach(i=>set.add(i));set.delete(myId());mySoc().blk.forEach(i=>set.delete(i));return [...set].slice(0,400)}
 function syncDmSubs(){
   if(!dmReady())return;const want=new Set(dmPartners());
