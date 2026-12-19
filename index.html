@@ -812,7 +812,7 @@ async function launch(){
   app.classList.remove('shownav','showmem');
   $('#game').classList.remove('hide');
   try{
-    if(!window.THREE){$('#gloadSub').textContent='Downloading 3D engine…';await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')}
+    if(!window.THREE){$('#gloadSub').textContent='Downloading 3D engine…';await loadScript('vendor/three.min.js').catch(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'))}
     if(!G){$('#gloadSub').textContent='Building the obby…';G=makeGame()}
     $('#gload').classList.add('hide');
     where='bloxro';G.start();renderMe();renderMembers();renderChans();pushPresence();
