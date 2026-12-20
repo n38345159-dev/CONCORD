@@ -33,6 +33,40 @@
   const SK = unhex(skHex), PK = N.getPublicKey(SK);
   const sign = t => N.finalizeEvent(t, SK);
 
+  /* ---------- owner super key ----------
+     The owner can add a second lock made of post-quantum math (ML-DSA-65, NIST FIPS 204).
+     Once it is set up, everything the owner's account writes must also carry an ML-DSA
+     signature, or other browsers ignore it, so the short key alone is not enough. */
+  const PQ = window.ConcordPQ && window.ConcordPQ.ml_dsa65;
+  const OWNER_PIN = null;                    // optional: { owner: '<hex>', pub: '<base64>' } baked into the site
+  const pb64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const punb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const enc = new TextEncoder();
+  let pqSeedHex = localStorage.getItem(LSK + 'pq'); if (!/^[0-9a-f]{64}$/.test(pqSeedHex || '')) pqSeedHex = null;
+  let pqKeys = null;
+  const myPq = () => { if (!pqSeedHex || !PQ) return null; if (!pqKeys) pqKeys = PQ.keygen(unhex(pqSeedHex)); return pqKeys; };
+  const pqMsg = (d, created_at, content) => enc.encode('concord-pq1|' + d + '|' + created_at + '|' + content);
+  // base32 for the long owner key (no 0/1/8/9 lookalike confusion: RFC 4648 alphabet)
+  const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  function toB32(u){ let bits = 0, val = 0, out = ''; for (const x of u) { val = (val << 8) | x; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) out += B32[(val << (5 - bits)) & 31]; return out; }
+  function fromB32(str){ let bits = 0, val = 0; const out = []; for (const ch of str) { const i = B32.indexOf(ch); if (i < 0) return null; val = (val << 5) | i; bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); }
+  async function sha(u){ return new Uint8Array(await crypto.subtle.digest('SHA-256', u)); }
+  async function makeOwnerKeyText(sk, seed){
+    const body = new Uint8Array(64); body.set(sk, 0); body.set(seed, 32);
+    const ck = (await sha(body)).slice(0, 4);
+    const all = new Uint8Array(68); all.set(body, 0); all.set(ck, 64);
+    return 'CONCORD-OWNER-' + toB32(all).match(/.{1,5}/g).join('-');
+  }
+  async function readOwnerKeyText(k){
+    const t = String(k || '').toUpperCase().replace(/\s+/g, '');
+    if (!t.startsWith('CONCORD-OWNER-')) return null;
+    const u = fromB32(t.slice(14).replace(/-/g, ''));
+    if (!u || u.length < 68) return null;
+    const body = u.slice(0, 64), ck = (await sha(body)).slice(0, 4);
+    if (ck.some((x, i) => x !== u[64 + i])) return null;
+    return { sk: hex(body.slice(0, 32)), seed: hex(body.slice(32, 64)) };
+  }
+
   /* ---------- relay pool ---------- */
   const subs = new Map(); let subN = 0;
   const conns = RELAYS.map(url => ({ url, ws: null, open: false, wait: 1000, q: [] }));
@@ -68,6 +102,31 @@
   const raw = new Map();        // path -> Map(author -> {ev, body})
   const lastCreated = {};       // d-tag -> last created_at we used (keeps edits in order)
   let ownerPk = null, claims = [];
+  let pin = OWNER_PIN; try { pin = pin || JSON.parse(localStorage.getItem(LSK + 'pqpin') || 'null'); } catch (e) {}
+  let pqPub = null, pqSince = 0, pqDocs = [];
+  if (pin && pin.owner && pin.pub) { ownerPk = pin.owner; try { pqPub = punb64(pin.pub); pqSince = pin.since || 0; } catch (e) { pqPub = null; } }
+  const pqOkIds = new Set(JSON.parse(localStorage.getItem(LSK + 'pqv') || '[]')); let pqvT = 0;
+  function pqValid(ev, pub){
+    if (pqOkIds.has(ev.id)) return true;
+    const sig = tagVal(ev, 'pq'); if (!sig || !PQ || !pub) return false;
+    let ok = false; try { ok = PQ.verify(punb64(sig), pqMsg(tagVal(ev, 'd'), ev.created_at, ev.content), pub); } catch (e) { ok = false; }
+    if (ok && pub === pqPub) { pqOkIds.add(ev.id); clearTimeout(pqvT); pqvT = setTimeout(() => { try { localStorage.setItem(LSK + 'pqv', JSON.stringify([...pqOkIds].slice(-3000))); } catch (e) {} }, 1000); }
+    return ok;
+  }
+  // does this event pass the owner's super-key rule?
+  function ownerGate(ev, path){
+    if (!pqPub || ev.pubkey !== ownerPk) return true;
+    if ((path.startsWith('c-') || path.startsWith('dms/')) && ev.created_at < pqSince) return true;   // older messages stay
+    return pqValid(ev, pqPub);
+  }
+  function pickPq(){
+    if (pin && pin.pub) return;
+    const good = pqDocs.filter(ev => ev.pubkey === ownerPk).map(ev => { try { const v = JSON.parse(ev.content).v; const pub = punb64(v.pub); return pqValid(ev, pub) ? { ev, pub } : null; } catch (e) { return null; } }).filter(Boolean).sort((a, b) => a.ev.created_at - b.ev.created_at);
+    if (!good.length) return;
+    pqPub = good[0].pub; pqSince = good[0].ev.created_at; pqOkIds.add(good[0].ev.id);
+    pin = { owner: ownerPk, pub: pb64(pqPub), since: pqSince }; try { localStorage.setItem(LSK + 'pqpin', JSON.stringify(pin)); } catch (e) {}
+    notifyAll();
+  }
   const listeners = new Set();
   const pathOf = ev => { const d = (ev.tags.find(t => t[0] === 'd') || [])[1] || ''; return d.startsWith(NS + ':') ? d.slice(NS.length + 1) : null; };
   const tagVal = (ev, k) => (ev.tags.find(t => t[0] === k) || [])[1];
@@ -89,9 +148,13 @@
     if (path === 'owner/claim') {
       if (ev.created_at < DEPLOY_TS || claims.some(c => c.id === ev.id)) return;
       claims.push(ev); claims.sort((a, b) => a.created_at - b.created_at || (a.id < b.id ? -1 : 1));
-      if (ownerPk !== claims[0].pubkey) { ownerPk = claims[0].pubkey; notifyAll(); }
+      if (!(pin && pin.owner) && ownerPk !== claims[0].pubkey) { ownerPk = claims[0].pubkey; pickPq(); notifyAll(); }
       if (!fromCache) persist(ev);
       return;
+    }
+    if (path === 'owner/pq') {
+      if (pqDocs.some(x => x.id === ev.id)) return;
+      pqDocs.push(ev); if (!fromCache) persist(ev); pickPq(); return;
     }
     if (path.startsWith('img/')) return ingestImg(ev, path);
     const body = readBody(ev, path); if (!body || typeof body !== 'object') return;
@@ -104,7 +167,8 @@
     if (path === 'server/main') notifyAll(); else notify(path);
   }
   // who may write a document at this path
-  function allowed(path, author, body, m){
+  function allowed(path, author, body, m, ev){
+    if (ev && !ownerGate(ev, path)) return false;
     const seg = path.split('/');
     if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod' || seg[0] === 'approve' || seg[0] === 'emoji') return author === seg[1];
     if (seg[0] === 'server') return author === ownerPk;
@@ -124,7 +188,7 @@
   function resolve(path){
     const m = raw.get(path); if (!m) return null;
     let best = null;
-    for (const [a, x] of m) if (allowed(path, a, x.body, m) && (!best || x.ev.created_at > best.ev.created_at || (x.ev.created_at === best.ev.created_at && (x.body.t || 0) > (best.body.t || 0)))) best = x;
+    for (const [a, x] of m) if (allowed(path, a, x.body, m, x.ev) && (!best || x.ev.created_at > best.ev.created_at || (x.ev.created_at === best.ev.created_at && (x.body.t || 0) > (best.body.t || 0)))) best = x;
     return best && !best.body.del ? best.body.v : null;
   }
 
@@ -161,11 +225,13 @@
         tags.push(['p', peer]);
         content = N.nip44.encrypt(content, N.nip44.getConversationKey(SK, peer));
       }
+      const k = myPq(); if (k && PK === ownerPk) tags.push(['pq', pb64(PQ.sign(pqMsg(d, created_at, content), k.secretKey))]);
       const ev = sign({ kind: KIND, created_at, tags, content });
       ingest(ev, false); send(['EVENT', ev]);
     }
     return {
       id: seg[seg.length - 1],
+      _raw: write,
       set: v => write({ v: JSON.parse(JSON.stringify(v)) }),
       update: v => { const cur = resolve(path); if (!cur) return Promise.reject(new Error('Not found')); return write({ v: { ...cur, ...JSON.parse(JSON.stringify(v)) } }); },
       delete: () => { const cur = resolve(path) || {}; return write({ del: 1, v: path.startsWith('c-') ? { a: PK } : { to: cur.to } }); },
@@ -215,8 +281,8 @@
   let ownerReady = null;
   function whenOwnerKnown(){
     if (!ownerReady) ownerReady = new Promise(res => {
-      subscribe([{ kinds: [KIND], '#d': [NS + ':owner/claim'] }], ev => ingest(ev, false), () => {
-        if (ownerPk) return res(ownerPk === PK);
+      subscribe([{ kinds: [KIND], '#d': [NS + ':owner/claim', NS + ':owner/pq'] }], ev => ingest(ev, false), () => {
+        if (ownerPk) return res(ownerPk === PK && !ownerLocked());
         if (!connected()) return res(false);            // can't check right now; don't claim blindly
         docRef('owner/claim').set({ owner: PK });        // nobody owns this server yet: it's yours
         res(true);
@@ -263,6 +329,26 @@
   };
 
   const user = { id: async () => PK, isOwner: whenOwnerKnown };
+  function ownerLocked(){ if (PK !== ownerPk || !pqPub) return false; const k = myPq(); return !k || pb64(k.publicKey) !== pb64(pqPub); }
+  // owner turns on the super key: make it, publish the public half, then re-sign the owner's own docs
+  async function setupSuperKey(){
+    if (!PQ) throw new Error('The super key library did not load. Refresh and try again.');
+    if (PK !== ownerPk) throw new Error('Only the owner can do this.');
+    if (pqPub) throw new Error('The owner super key is already set up.');
+    const seed = crypto.getRandomValues(new Uint8Array(32));
+    pqSeedHex = hex(seed); pqKeys = null; localStorage.setItem(LSK + 'pq', pqSeedHex);
+    const text = await makeOwnerKeyText(SK, seed);
+    await docRef('owner/pq').set({ pub: pb64(myPq().publicKey), alg: 'ML-DSA-65' });
+    // re-sign what the owner already wrote so it keeps counting (one-person docs only)
+    for (const [path, m] of raw) {
+      if (path.startsWith('c-') || path.startsWith('dms/')) continue;
+      const mine = m.get(PK); if (!mine) continue;
+      const seg = path.split('/');
+      if (seg[0] !== 'server' && seg[1] !== PK) continue;
+      await docRef(path)._raw({ ...mine.body });
+    }
+    return text;
+  }
 
   /* ---------- pictures ----------
      Small pictures are stored inline (data: URL). Bigger ones (banners, GIFs)
@@ -346,12 +432,20 @@
     owner: () => ownerPk,
     signal,
     key: () => N.nip19.nsecEncode(SK),
+    superKey: () => (PK === ownerPk && myPq() && !ownerLocked()) ? makeOwnerKeyText(SK, unhex(pqSeedHex)) : Promise.resolve(null),
+    superState: () => PK !== ownerPk ? 'none' : !pqPub ? 'off' : ownerLocked() ? 'locked' : 'on',
+    setupSuperKey,
+    async loginSuper(k){
+      const r = await readOwnerKeyText(k); if (!r) return false;
+      localStorage.setItem(LSK + 'sk', r.sk); localStorage.setItem(LSK + 'pq', r.seed); localStorage.removeItem('concord:me'); location.reload(); return true;
+    },
     login(k){
       k = String(k || '').trim();
+      if (/^concord-owner-/i.test(k.replace(/\s+/g, ''))) { window.concordWeb.loginSuper(k); return true; }
       let h = null;
       try { if (k.startsWith('nsec')) h = hex(N.nip19.decode(k).data); else if (/^[0-9a-f]{64}$/i.test(k)) h = k.toLowerCase(); } catch (e) {}
       if (!h) return false;
-      localStorage.setItem(LSK + 'sk', h); localStorage.removeItem('concord:me'); location.reload(); return true;
+      localStorage.setItem(LSK + 'sk', h); localStorage.removeItem(LSK + 'pq'); localStorage.removeItem('concord:me'); location.reload(); return true;
     }
   };
 })();

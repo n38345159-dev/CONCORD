@@ -322,6 +322,12 @@ html{overflow:hidden}
 .crown{width:16px;height:16px;flex:none;vertical-align:-2px}
 .pbadges{position:absolute;right:12px;top:104px;display:flex;gap:4px}
 .pbadges span{background:var(--bg);border-radius:6px;padding:3px 7px;font:700 11px Inter}
+.pbadges{flex-wrap:wrap;justify-content:flex-end;max-width:62%;background:var(--bg);border-radius:8px;padding:3px 4px}.pbadges span{padding:2px 3px;background:none;font-size:18px;line-height:1;cursor:pointer;border-radius:5px}.pbadges span:hover{background:#ffffff14}
+.bdgtip{position:absolute;right:12px;top:138px;z-index:3;background:#111214;color:#fff;border-radius:8px;padding:8px 10px;max-width:240px;font:500 13px Inter;box-shadow:0 6px 18px #0008}.bdgtip b{display:block;font-size:14px}.bdgtip small{opacity:.7}
+.bdgrow{display:flex;gap:6px;align-items:center}.bdgrow input{width:auto;min-width:0}.bdgrow .bemo{flex:0 0 56px;width:56px;text-align:center;font-size:20px;padding:6px}.bdgrow input[data-bname]{flex:1 1 auto}.bdgrow .rcol,.bdgrow .sbtn{flex:none}.bdgrule{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.bdgrule select,.bdgrule input{width:auto}.bdgrule input[type=number]{width:80px}
+.bdgprev{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 6px;font:600 13px Inter;background:var(--bg)}.bdgprev i{width:10px;height:10px;border-radius:50%}
+.btog button{font-size:14px}
+.skey{background:linear-gradient(135deg,#2f7bff22,#8a5cff22);border:1px solid #8a5cff66;border-radius:10px;padding:12px;margin-top:12px}.skey h4{margin:0 0 4px;font:700 15px Inter}.skey code.long{display:block;word-break:break-all;font-size:12.5px;line-height:1.5;background:var(--bg);border-radius:8px;padding:10px;margin:8px 0;user-select:all}.skey.locked{background:#e5443a1c;border-color:#e5443a88}.skey .bad{color:#ff8a80}
 #popout .pcard{width:min(340px,100%);box-shadow:0 20px 60px #0008;max-height:calc(100dvh - 32px);overflow-y:auto}
 .devchip{font:500 13px Inter;margin:2px 0 8px;color:var(--ink)}.getapp{flex-wrap:wrap}.alldl{display:flex;flex-direction:column;gap:6px;margin-top:8px;background:var(--hov);border-radius:10px;padding:10px 12px;font:13px Inter;color:var(--mute)}.alldl b{color:var(--ink)}.alldl a{color:#2f7bff;font-weight:600}.attimg{margin-top:6px;border-radius:10px;overflow:hidden;background:var(--hov);display:grid;place-items:center}.attimg img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}.attimg.pend{opacity:.55;outline:2px dashed #f0b232}.attload{font:12px Inter;color:var(--mute)}.attnote{margin-top:4px;font:italic 500 13px Inter;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attnote .sbtn{font-style:normal;padding:4px 10px;min-height:0}.zoomimg{max-width:92vw;max-height:90vh}.zoomimg img{max-width:92vw;max-height:90vh;border-radius:10px;display:block;box-shadow:0 20px 60px #000a}
 .tslow{display:flex;gap:6px;min-width:0}.tslow input{flex:1;min-width:0}.tslow select{flex:none;width:96px;background:var(--hov);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 4px;font:13px Inter}
@@ -449,13 +455,14 @@ html{overflow:hidden}
 </div>
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
-<script src="web-backend.js?v=2.9.0"></script>
+<script src="vendor/pq.min.js?v=0.8.0"></script>
+<script src="web-backend.js?v=3.4.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='3.3.1';
+const VERSION='3.4.0';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -665,7 +672,7 @@ const CROWN='<svg class="crown" viewBox="0 0 16 16" aria-label="Server owner"><p
 /* ---------- identity ---------- */
 let uid=null,isOwner=false,userApi=null,assets=null;
 const myId=()=>uid||cid;
-function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',bpic:p.bpic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now(),seen:+p.seen||0,...(typeof p.dmf==='boolean'?{dmf:p.dmf}:{})}}
+function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',bpic:p.bpic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now(),seen:+p.seen||0,...(p.bx&&typeof p.bx==='object'?{bx:{w:Math.max(0,+p.bx.w||0),b:Array.isArray(p.bx.b)?p.bx.b.filter(x=>typeof x==='string').slice(0,12):[]}}:{}),...(typeof p.dmf==='boolean'?{dmf:p.dmf}:{})}}
 let me=LS.get('me',null);if(me)me=normP(me);
 const profiles={};let profilesReady=false;
 const prof=id=>id==='helperbot3000'?refreshBotP():profiles[id]||(id===myId()||id===cid?me:null);
@@ -693,7 +700,7 @@ let draft=null,sdraft=null,tab='account',firstRun=false;
 function openSettings(t){
   draft=JSON.parse(JSON.stringify(me||normP({color:pick(COLS),av:{s:pick(SHIRTS),p:pick(PANTS),k:pick(SKINS)}})));
   if(!me){draft.banner=draft.color}
-  sdraft=JSON.parse(JSON.stringify({name:srv.name,ai:{on:aiOn(),key:aiKey(),model:aiModel(),cap:aiCap()},av:avOn(),dmPics:!!srv.dmPics,sureImg:srv.sureImg||'',cbVoice:!!srv.cbVoice,voice:voiceChs(),channels:channels(),icon:srv.icon||'',roles:roles(),rules:rulesList(),bot:botCfg(),gifs:gifCfg(),media:mediaCfg()}));
+  sdraft=JSON.parse(JSON.stringify({name:srv.name,ai:{on:aiOn(),key:aiKey(),model:aiModel(),cap:aiCap()},av:avOn(),dmPics:!!srv.dmPics,sureImg:srv.sureImg||'',cbVoice:!!srv.cbVoice,voice:voiceChs(),channels:channels(),icon:srv.icon||'',roles:roles(),badges:badges(),rules:rulesList(),bot:botCfg(),gifs:gifCfg(),media:mediaCfg()}));
   firstRun=!me;tab=t||'account';
   $('#setH').textContent=firstRun?'Create your profile':'Settings';
   $('#setSave').textContent=firstRun?'Join '+srv.name:'Save changes';
@@ -740,6 +747,8 @@ function renderSettings(){
     <label class="swrow"><span class="switch"><input type="checkbox" data-cbv="1" ${sdraft.cbVoice?'checked':''}><i></i></span><span><b>Allow voice & calls on Chromebooks</b><small>Off = Chromebooks can’t use voice channels or calls. School Wi-Fi might still block calls even when this is on.</small></span></label>
     <label>Roles</label><div class="hint" style="margin-top:0">Top role = highest rank. Use ▲▼ to change ranks. A person’s name uses the colour of their highest role.</div>${sdraft.roles.map((r,i)=>`<div class="rolebox"><div class="chrow rrow"><span class="rnk">#${i+1}</span><button type="button" class="sbtn rarr" data-rup="${i}" ${i?'':'disabled'} aria-label="Move role up">▲</button><button type="button" class="sbtn rarr" data-rdn="${i}" ${i<sdraft.roles.length-1?'':'disabled'} aria-label="Move role down">▼</button><button type="button" class="rcol" data-rcol="${i}" style="background:${esc(r.color)}" aria-label="Change role colour"></button><input type="text" data-rname="${i}" maxlength="24" value="${esc(r.name)}" placeholder="Role name" aria-label="Role name"><button type="button" class="sbtn red" data-rmrole="${i}">Delete</button></div><div class="perms">${PERMS.map(([k,l])=>`<label class="perm"><input type="checkbox" data-rperm="${i}:${k}" ${r.perms&&r.perms[k]?'checked':''}> ${l}</label>`).join('')}<label class="perm"><input type="checkbox" data-rpingable="${i}" ${r.pingable?'checked':''}> Anyone can @ this role</label><label class="perm"><input type="checkbox" data-rhoist="${i}" ${r.hoist?'checked':''}> Show separately in member list</label></div></div>`).join('')}
     <button type="button" class="sbtn" id="addRole">+ Create role</button>
+    <label>🏅 Badges</label><div class="hint" style="margin-top:0">Little icons on people’s profiles, like Discord. Give them yourself (open someone’s profile → Give badges), or pick a rule so people earn them automatically.</div>${sdraft.badges.map((b,i)=>`<div class="rolebox"><div class="bdgrow"><input type="text" class="bemo" data-bemo="${i}" maxlength="8" value="${esc(b.e)}" aria-label="Badge emoji"><input type="text" data-bname="${i}" maxlength="24" value="${esc(b.n)}" placeholder="Badge name" aria-label="Badge name"><button type="button" class="rcol" data-bcol="${i}" style="background:${esc(b.c)}" aria-label="Change badge colour"></button><button type="button" class="sbtn red" data-brm="${i}">Delete</button></div><input type="text" data-bdesc="${i}" maxlength="80" value="${esc(b.d||'')}" placeholder="What it means (shows when someone taps it)" style="margin-top:6px;width:100%"><div class="bdgrule"><span class="hint" style="margin:0">Earned by</span><select data-bk="${i}">${BADGE_RULES.map(([k,l])=>`<option value="${k}" ${((b.auto||{}).k||'none')===k?'selected':''}>${l}</option>`).join('')}</select>${(()=>{const a=b.auto||{};if(a.k==='wins'||a.k==='days')return `<input type="number" data-bv="${i}" min="${a.k==='wins'?1:0}" max="100000" value="${esc(String(a.v??(a.k==='wins'?10:30)))}"> ${a.k==='wins'?'wins or more':'days or more'}`;if(a.k==='beat')return `<select data-bv="${i}">${Object.entries(COURSE_NAMES).map(([k,l])=>`<option value="${k}" ${a.v===k?'selected':''}>${l}</option>`).join('')}</select>`;if(a.k==='role')return sdraft.roles.length?`<select data-bv="${i}">${sdraft.roles.map(r=>`<option value="${esc(r.id)}" ${a.v===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`:'<span class="hint" style="margin:0">(make a role first)</span>';return ''})()}<span class="bdgprev" style="margin-left:auto"><i style="background:${esc(b.c)}"></i>${esc(b.e)} ${esc(b.n||'badge')}</span></div></div>`).join('')}
+    <button type="button" class="sbtn" id="addBadge">+ Create badge</button>
     <label>🎞 GIFs</label><div class="rolebox"><label class="perm"><input type="checkbox" data-gifon="1" ${sdraft.gifs.on?'checked':''}> Let people post GIFs from GIPHY</label><div class="gifr"><span class="hint" style="margin:0">Rating</span>${GIF_RATES.map(([v,l,d])=>`<button type="button" data-gifr="${v}" class="${(sdraft.gifs.rating||'g')===v?'on':''}">${l}<small>${d}</small></button>`).join('')}</div><div class="chrow" style="margin-top:8px"><span class="hint" style="margin:0;flex:none">GIPHY key</span><input type="text" id="fGifKey" maxlength="64" value="${esc(sdraft.gifs.key)}" placeholder="Paste your GIPHY API key" autocomplete="off" spellcheck="false"></div><div class="hint">Get a free key: go to developers.giphy.com → sign up → <b>Create an App</b> → pick <b>API</b> → copy the key. This key is made to go inside websites, so it’s fine that it’s public.</div></div>
     <label>📏 Picture &amp; GIF size</label><div class="rolebox"><div class="gifr"><span class="hint" style="margin:0;width:84px">Max upload</span>${MED_MAX.map(([v,l])=>`<button type="button" data-medmax="${v}" class="${sdraft.media.max===v?'on':''}">${l}</button>`).join('')}</div><div class="gifr"><span class="hint" style="margin:0;width:84px">Size in chat</span>${MED_SHOW.map(([v,l,w])=>`<button type="button" data-medshow="${v}" class="${sdraft.media.show===v?'on':''}">${l}<small>${w}px wide</small></button>`).join('')}</div><div class="hint">Max upload = the biggest picture or GIF people can attach in chat. <b>Off</b> = nobody can attach pictures (you still can). Pictures get shrunk automatically, so this mostly matters for GIFs. People with the “big GIFs” role can always go up to 4 MB.</div>${sdraft.media.max==='10m'?`<div class="medwarn">⚠️ <b>10 MB is risky!</b><br>• Big GIFs can take up to a minute to upload and load slowly for everyone, especially on school Wi-Fi or phones.<br>• Concord saves pictures on free public servers. Sending lots of huge files fast might make them ignore you for a while, so pictures and messages could fail.<br>• If things get laggy, switch back to 4 MB.</div>`:''}</div>
     <label>🤖 AI bot (Claude)</label><div class="rolebox"><label class="swrow" style="margin-top:0!important"><span class="switch"><input type="checkbox" data-aion="1" ${sdraft.ai.on?'checked':''}><i></i></span><span><b>Turn on the Claude bot</b><small>People type “@claude” and a question in a channel. Only you and roles with “Use the AI bot” can use it.</small></span></label>
@@ -760,13 +769,23 @@ function renderSettings(){
   $('#tabBody').innerHTML=h;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),d,true);
 }
-function webAccount(){const k=window.concordWeb.key();return `<b>Your account is a secret login key saved in this browser.</b> Nobody else can post as you. Copy it somewhere safe: you need it to log in on another device or if you clear your browser.<div class="idbox" style="margin-top:8px"><code style="filter:blur(4px)" onmouseenter="this.style.filter=''" onmouseleave="this.style.filter='blur(4px)'">${esc(k.slice(0,14))}…</code><button type="button" class="sbtn" data-copy="${esc(k)}">Copy login key</button></div><div class="idbox" style="margin-top:8px"><input type="password" id="fKey" placeholder="Paste a login key (nsec…)" autocomplete="off" style="flex:1"><button type="button" class="sbtn" id="keyLogin">Log in</button></div>`}
-document.addEventListener('click',e=>{if(e.target.closest('#goKey')){const k=$('#fKey');if(k){k.scrollIntoView({block:'center',behavior:'smooth'});k.focus()}return}if(!e.target.closest('#keyLogin'))return;const v=$('#fKey').value;if(!window.concordWeb.login(v))$('#setErr').textContent='That login key doesn’t look right. It starts with nsec.'});
+let superShown='';
+function superBox(){const cw=window.concordWeb;if(!cw||!cw.superState)return '';const st=cw.superState();
+  if(st==='none')return '';
+  if(st==='locked')return `<div class="skey locked"><h4>🔐 Owner powers are locked here</h4>This is the owner account, but you logged in with the short key. Owner powers need the <b>owner super key</b> (the long one that starts with <code>CONCORD-OWNER-</code>). Paste it in the box below and press Log in.</div>`;
+  if(st==='off')return `<div class="skey"><h4>🔐 Owner super key</h4>Make a <b>super long owner key</b> with an extra lock made of <b>quantum-resistant math</b> (ML-DSA, the new US government standard). After this, owner stuff only counts if it’s signed with the super key, so even someone who steals your short key can’t use owner powers.<br><button type="button" class="sbtn go" id="superMake" style="margin-top:8px">Make my owner super key</button><div class="hint">Normal members keep their normal keys. This is just for you.</div></div>`;
+  return `<div class="skey"><h4>🔐 Owner super key is ON</h4>Owner powers need this key. Use it to log in on your other devices. The short key alone won’t give owner powers anymore.${superShown?`<code class="long">${esc(superShown)}</code><div class="modrow"><button type="button" class="sbtn" data-copy="${esc(superShown)}">Copy super key</button><button type="button" class="sbtn" id="superHide">Hide</button></div><div class="hint bad">⚠️ Save it somewhere safe (like a password manager or written on paper). <b>If you lose it and clear this browser, nobody can get owner powers back. Not even me.</b> Never send it to anyone.</div>`:`<br><button type="button" class="sbtn" id="superShow" style="margin-top:8px">Show my super key</button>`}</div>`}
+document.addEventListener('click',async e=>{const cw=window.concordWeb;if(!cw)return;
+  if(e.target.id==='superMake'){e.target.disabled=true;e.target.textContent='Making it…';try{superShown=await cw.setupSuperKey();isOwner=true;showBanner('🔐 Owner super key is ON. Save it now!')}catch(er){showBanner(er&&er.message||'Could not make the super key.')}renderSettings();return}
+  if(e.target.id==='superShow'){superShown=await cw.superKey()||'';renderSettings();return}
+  if(e.target.id==='superHide'){superShown='';renderSettings();return}});
+function webAccount(){const k=window.concordWeb.key();const sst=window.concordWeb.superState?window.concordWeb.superState():'none';return superBox()+(sst==='on'?'<div style="height:12px"></div>':'')+`<b>Your account is a secret login key saved in this browser.</b> Nobody else can post as you. Copy it somewhere safe: you need it to log in on another device or if you clear your browser.<div class="idbox" style="margin-top:8px"><code style="filter:blur(4px)" onmouseenter="this.style.filter=''" onmouseleave="this.style.filter='blur(4px)'">${esc(k.slice(0,14))}…</code><button type="button" class="sbtn" data-copy="${esc(k)}">${sst==='on'?'Copy short key (no owner powers)':'Copy login key'}</button></div><div class="idbox" style="margin-top:8px"><input type="password" id="fKey" placeholder="Paste a login key (nsec… or CONCORD-OWNER-…)" autocomplete="off" style="flex:1"><button type="button" class="sbtn" id="keyLogin">Log in</button></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('#goKey')){const k=$('#fKey');if(k){k.scrollIntoView({block:'center',behavior:'smooth'});k.focus()}return}if(!e.target.closest('#keyLogin'))return;const v=$('#fKey').value;if(/^concord-owner-/i.test(v.replace(/\s+/g,''))){window.concordWeb.loginSuper(v).then(ok=>{if(!ok)$('#setErr').textContent='That owner super key doesn’t look right. Check you copied ALL of it.'});return}if(!window.concordWeb.login(v))$('#setErr').textContent='That login key doesn’t look right. It starts with nsec (or CONCORD-OWNER- for the owner super key).'});
 function profileCard(id,p,preview){
   const st=preview?(p.status==='invisible'?'invisible':p.status):statusOf(id);
   const owner=isOwnerId(id)||(preview&&isOwner);
   const lp=livePeers().find(x=>x.s.id===id);const playing=id===myId()?where==='bloxro':lp&&lp.s.where==='bloxro';
-  return `<div class="pcard"><div class="ban" style="background:${esc(p.banner)}${p.bpic&&picOk(p,'bpic')&&picUrl(p.bpic)?` url('${picUrl(p.bpic)}') center/cover`:''}"></div><div class="pav">${avFor(p,'',st)}</div>${owner?`<div class="pbadges"><span>${CROWN}</span></div>`:''}
+  return `<div class="pcard"><div class="ban" style="background:${esc(p.banner)}${p.bpic&&picOk(p,'bpic')&&picUrl(p.bpic)?` url('${picUrl(p.bpic)}') center/cover`:''}"></div><div class="pav">${avFor(p,'',st)}</div>${(()=>{const bl=preview?[]:badgesOf(id);return owner||bl.length?`<div class="pbadges">${owner?`<span data-bdg="__own" title="Server owner">${CROWN}</span>`:''}${bl.map(b=>`<span data-bdg="${esc(b.id)}" title="${esc(b.n)}${b.d?' — '+esc(b.d):''}">${esc(b.e)}</span>`).join('')}</div>`:''})()}
   <div class="pbody"><h2>${esc(dn(p))}${owner?CROWN:''}</h2><div class="un">@${esc(p.username||'username')}${p.pronouns?' · '+esc(p.pronouns):''}</div>${p.cstat?`<div class="cs">${esc(p.cstat)}</div>`:''}
   ${(id===myId()||preview)?pendNote(p):''}
   ${playing?'<div class="sec"><h3>Playing</h3><p><b>Bloxro</b> — running the obby</p></div>':''}
@@ -790,6 +809,9 @@ $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.cbv)sdraft.cbVoice=t.checked;if(t.dataset.dmpics)sdraft.dmPics=t.checked;if(t.dataset.av)sdraft.av=t.checked;if(t.dataset.aion)sdraft.ai.on=t.checked;if(t.id==='fAiKey')sdraft.ai.key=t.value.trim();if(t.id==='fAiModel')sdraft.ai.model=t.value;if(t.id==='fAiCap')sdraft.ai.cap=+t.value;if(t.dataset.slow)sdraft.channels[+t.dataset.slow].slow=+t.value;
   if(t.dataset.gifon)sdraft.gifs.on=t.checked;if(t.id==='fGifKey')sdraft.gifs.key=t.value.trim();
   if(t.id==='fRules')sdraft.rules=t.value.split('\n').map(x=>x.trim().slice(0,200)).filter(Boolean).slice(0,20);if(t.id==='fBotWords')sdraft.bot.words=t.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,50);if(t.id==='fBotLim')sdraft.bot.limit=+t.value;if(t.dataset.bot)sdraft.bot[t.dataset.bot]=t.checked;if(t.id==='fBotName')sdraft.bot.name=t.value.slice(0,32);if(t.dataset.botf)sdraft.bot.f[t.dataset.botf]=t.checked;
+  if(t.dataset.bemo)sdraft.badges[+t.dataset.bemo].e=t.value;if(t.dataset.bname)sdraft.badges[+t.dataset.bname].n=t.value;if(t.dataset.bdesc)sdraft.badges[+t.dataset.bdesc].d=t.value;
+  if(t.dataset.bk){const b=sdraft.badges[+t.dataset.bk];const k=t.value;b.auto={k,v:k==='wins'?10:k==='days'?30:k==='beat'?'hard':k==='role'?(sdraft.roles[0]||{}).id:undefined};renderSettings();return}
+  if(t.dataset.bv){const b=sdraft.badges[+t.dataset.bv];b.auto={...b.auto,v:t.type==='number'?Math.max(0,Math.min(100000,Math.round(+t.value||0))):t.value}}
   if(t.id==='fSrv')sdraft.name=t.value;if(t.dataset.rname)sdraft.roles[+t.dataset.rname].name=t.value;if(t.dataset.rpingable)sdraft.roles[+t.dataset.rpingable].pingable=t.checked;if(t.dataset.rhoist)sdraft.roles[+t.dataset.rhoist].hoist=t.checked;if(t.id==='fDmf')draft.dmf=t.checked;if(t.dataset.rperm){const [i,k]=t.dataset.rperm.split(':');const r=sdraft.roles[+i];r.perms={...(r.perms||{}),[k]:t.checked}}if(t.dataset.topic)sdraft.channels[+t.dataset.topic].topic=t.value;
   $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),draft,true)});
 $('#tabBody').addEventListener('click',e=>{
@@ -801,6 +823,9 @@ $('#tabBody').addEventListener('click',e=>{
   if(e.target.id==='fPicRm'){draft.pic='';renderSettings();return}
   if(e.target.id==='fBanRm'){draft.bpic='';renderSettings();return}
   if(e.target.id==='fIconRm'){sdraft.icon='';renderSettings();return}
+  if(e.target.id==='addBadge'){if(sdraft.badges.length>=30){$('#setErr').textContent='30 badges max.';return}const EM=['⭐','🏆','🔥','💎','🎮','🛡️','🚀','🐱','👑','🎨'];sdraft.badges.push({id:rid(),e:EM[sdraft.badges.length%EM.length],n:'New badge',d:'',c:BADGE_COLS[sdraft.badges.length%BADGE_COLS.length],auto:{k:'none'}});renderSettings();return}
+  const brm=e.target.closest('[data-brm]');if(brm){sdraft.badges.splice(+brm.dataset.brm,1);renderSettings();return}
+  const bc=e.target.closest('[data-bcol]');if(bc){const b=sdraft.badges[+bc.dataset.bcol];b.c=BADGE_COLS[(BADGE_COLS.indexOf(b.c)+1)%BADGE_COLS.length];renderSettings();return}
   if(e.target.id==='addRole'){if(sdraft.roles.length>=20){$('#setErr').textContent='20 roles max.';return}sdraft.roles.push({id:rid(),name:'new role',color:ROLE_COLS[sdraft.roles.length%ROLE_COLS.length],perms:{}});renderSettings();return}
   const ru=e.target.closest('[data-rup],[data-rdn]');if(ru){const i=+(ru.dataset.rup??ru.dataset.rdn),j=ru.dataset.rup!=null?i-1:i+1;const R2=sdraft.roles;if(j>=0&&j<R2.length){[R2[i],R2[j]]=[R2[j],R2[i]];renderSettings()}return}
   const ub=e.target.closest('[data-unblk]');if(ub){unblock(ub.dataset.unblk);setTimeout(renderSettings,50);return}
@@ -842,8 +867,9 @@ $('#setSave').onclick=async()=>{
 };
 async function saveServer(){
   const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90),slow:Math.max(0,Math.min(21600,+c.slow||0))}));const icon=sdraft.icon||'';const rules=sdraft.rules||[];const voice=(sdraft.voice||[]).map(v=>({id:v.id}));const cbVoice=!!sdraft.cbVoice;const gifs={on:!!sdraft.gifs.on,key:String(sdraft.gifs.key||'').trim().slice(0,64),rating:['g','pg','pg-13'].includes(sdraft.gifs.rating)?sdraft.gifs.rating:'g'};const media={max:MED_MAX.some(x=>x[0]===sdraft.media.max)?sdraft.media.max:'1m',show:MED_SHOW.some(x=>x[0]===sdraft.media.show)?sdraft.media.show:'m'};const dmPics=!!sdraft.dmPics;const av=!!sdraft.av;const ai={on:!!sdraft.ai.on};LS.set('aiKey',String(sdraft.ai.key||'').trim().slice(0,300));LS.set('aiModel',sdraft.ai.model);LS.set('aiCap',+sdraft.ai.cap||50);setTimeout(pushPresence,300);const sureImg=sdraft.sureImg||'';const bot={name:(sdraft.bot.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!sdraft.bot.skip,on:!!sdraft.bot.on,f:sdraft.bot.f,words:sdraft.bot.words,limit:sdraft.bot.limit};const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{},pingable:!!r.pingable,hoist:!!r.hoist}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
-  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg});applySrv();return}
-  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg,gone:srv.gone||{},winAdj:srv.winAdj||{},ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+  if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg,badges:(sdraft.badges||[]).slice(0,30)};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg});applySrv();return}
+  const bdg=(sdraft.badges||[]).slice(0,30).map(b=>({id:String(b.id),e:String(b.e||'⭐').trim().slice(0,8)||'⭐',n:String(b.n||'').trim().slice(0,24)||'Badge',d:String(b.d||'').trim().slice(0,80),c:BADGE_COLS.includes(b.c)?b.c:BADGE_COLS[0],auto:BADGE_RULES.some(r=>r[0]===(b.auto||{}).k)?{k:b.auto.k,...(b.auto.v!=null?{v:b.auto.v}:{})}:{k:'none'}}));
+  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg,badges:bdg,badgeGive:srv.badgeGive||{},gone:srv.gone||{},winAdj:srv.winAdj||{},ownerId:uid||srv.ownerId||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
   if(isBanned(myId()))return;
@@ -886,6 +912,21 @@ function rUSure(what,onYes){const old=$('#sure');if(old)old.remove();const u=srv
   el.innerHTML=`<div class="surecard" role="alertdialog" aria-label="Are you sure?">${u?`<img src="${u}" alt="R U SURE meme">`:'<div class="sureemo">😳</div>'}<h1>R U SURE<span data-sure="yes" title="">?</span></h1><p>You’re about to <b>${esc(what)}</b>.</p><div class="surebtns"><button type="button" class="sbtn red" data-sure="no">No</button><button type="button" class="sbtn red" data-sure="no">No</button></div><small>(hint: the real answer is hiding in the question)</small></div>`;
   el.addEventListener('click',e=>{const b=e.target.closest('[data-sure]');if(b&&b.dataset.sure==='yes'){el.remove();onYes()}else if(b||e.target===el)el.remove()});
   document.body.appendChild(el)}
+/* ---------- badges ---------- */
+const BADGE_RULES=[['none','Only when I give it'],['wins','Bloxro wins'],['beat','Beat an obby'],['days','Member for (days)'],['role','Has a role']];
+const BADGE_COLS=['#ffd23f','#ff9f1c','#ff5a4e','#ff4fa3','#8a5cff','#2f7bff','#22a898','#3ccf6e','#9b9da7'];
+const badges=()=>Array.isArray(srv.badges)?srv.badges:[];
+function bxOf(id){if(id===myId()){try{return {w:LS.get('wins',0),b:Object.keys(LS.get('beat',{}))}}catch(_){}}const p=prof(id);return p&&p.bx||{w:0,b:[]}}
+function badgeAuto(b,id){const a=b.auto||{};if(!a.k||a.k==='none'||!prof(id)&&id!==myId())return false;
+  if(a.k==='wins')return bxOf(id).w+(+((srv.winAdj||{})[id])||0)>=Math.max(1,+a.v||1);
+  if(a.k==='beat')return bxOf(id).b.includes(a.v);
+  if(a.k==='days'){const p=id===myId()?me:prof(id);return !!p&&Date.now()-(p.since||Date.now())>=Math.max(0,+a.v||0)*864e5}
+  if(a.k==='role')return rolesOf(id).some(r=>r.id===a.v);
+  return false}
+function badgesOf(id){if(!id||id===BOT)return [];const giv=((srv.badgeGive||{})[id])||[];return badges().filter(b=>giv.includes(b.id)||badgeAuto(b,id))}
+function ruleText(b){const a=b.auto||{};if(a.k==='wins')return 'Get '+(+a.v||1)+' Bloxro win'+((+a.v||1)===1?'':'s');if(a.k==='beat'){const c=(typeof COURSE_NAMES!=='undefined'&&COURSE_NAMES[a.v])||a.v;return 'Beat the '+c+' obby'}if(a.k==='days')return 'Be a member for '+(+a.v||0)+' day'+((+a.v||0)===1?'':'s');if(a.k==='role'){const r=roles().find(r=>r.id===a.v);return 'Have the '+(r?r.name:'?')+' role'}return 'Given by the owner'}
+function toggleBadge(id,bid){if(!isOwner)return;const g={...(srv.badgeGive||{})};const cur2=g[id]||[];g[id]=cur2.includes(bid)?cur2.filter(x=>x!==bid):[...cur2,bid];if(!g[id].length)delete g[id];saveSrvPatch({badgeGive:g})}
+const COURSE_NAMES={classic:'🏁 main',baby:'👶 Baby',easy:'🙂 Easy',medium:'😐 Medium',tricky:'😬 Tricky',hard:'💀 Hard'};
 const PERMS=[['timeout','Timeout members'],['ban','Ban members'],['del','Delete messages'],['approve','Approve images'],['ping','Ping @everyone & any role'],['biggif','Upload big GIFs (up to 4 MB)'],['ai','Use the AI bot (Claude)']];
 const ROLE_COLS=['#ff5a4e','#ff9f1c','#e8c600','#3ccf6e','#22a898','#2f7bff','#8a5cff','#ff4fa3','#9b9da7'];
 const TIMEOUTS=[[60e3,'60 seconds'],[5*60e3,'5 minutes'],[10*60e3,'10 minutes'],[60*60e3,'1 hour'],[24*60*60e3,'1 day'],[7*24*60*60e3,'1 week']];
@@ -936,9 +977,10 @@ function applyPunish(){
 function onMod(){applyPunish();renderFeed();renderMembers();renderChans();try{if(G)G.syncPeers(livePeers())}catch(_){}if(!$('#popout').classList.contains('hide')){const pid=$('#popout').dataset.pid;if(pid)openProfile(pid)}}
 setInterval(()=>{if(mode==='server'&&!vview&&!$('#msg').disabled){const w=slowWait(cur);ta.placeholder=w?'🐢 Slowmode: wait '+Math.ceil(w/1000)+'s':'Message #'+cur}const p=myPunish();if(p&&p.k==='to'||$('#msg').disabled)applyPunish();if(p&&V.call)hangUp()},1000);
 function modActs(id){
-  if(id===myId()||isOwnerId(id))return '';const p=punOf(id);let h='';
+  if(id===myId()||isOwnerId(id))return (isOwner&&id===myId()&&badges().length)?`<div class="sec"><h3>🏅 Give badges</h3><div class="rtog btog">${badges().map(b=>{const on=(((srv.badgeGive||{})[id])||[]).includes(b.id);return `<button type="button" data-tbdg="${esc(b.id)}" class="${on?'on':''}">${esc(b.e)} ${esc(b.n)}${on?' ✓':badgeAuto(b,id)?' ⚡':''}</button>`}).join('')}</div></div>`:'';const p=punOf(id);let h='';
   if(isOwner&&roles().length){const mine2=(srv.members&&srv.members[id])||[];h+=`<div class="sec"><h3>Give roles</h3><div class="rtog">${roles().map(r=>`<button type="button" data-trole="${esc(r.id)}" class="${mine2.includes(r.id)?'on':''}"><i style="background:${esc(r.color)}"></i>${esc(r.name)}${mine2.includes(r.id)?' ✓':''}</button>`).join('')}</div></div>`}
   if(id===BOT)return h;
+  if(isOwner&&prof(id)&&badges().length){const giv=((srv.badgeGive||{})[id])||[];h+=`<div class="sec"><h3>🏅 Give badges</h3><div class="rtog btog">${badges().map(b=>{const on=giv.includes(b.id),auto=badgeAuto(b,id);return `<button type="button" data-tbdg="${esc(b.id)}" class="${on?'on':''}" title="${esc(ruleText(b))}">${esc(b.e)} ${esc(b.n)}${on?' ✓':auto?' ⚡':''}</button>`}).join('')}</div><div class="hint" style="margin:6px 0 0">✓ = you gave it. ⚡ = they earned it automatically.</div></div>`}
   if(isOwner&&prof(id)){const wa=+((srv.winAdj||{})[id])||0;h+=`<div class="sec"><h3>🏆 Bloxro wins</h3><div class="modrow"><button type="button" class="sbtn" data-pwadj="-1">− Remove a win</button><button type="button" class="sbtn go" data-pwadj="1">+ Add a win</button></div><div class="hint" style="margin:6px 0 0">Owner bonus so far: ${wa>0?'+':''}${wa} ${Math.abs(wa)===1?'win':'wins'}. It’s added to the wins they earn by playing.</div></div>`}
   if(isOwner&&prof(id))h+=`<div class="sec"><h3>Member list</h3><button type="button" class="sbtn" data-gone="1">🧹 Remove from member list</button><div class="hint" style="margin:6px 0 0">For old or extra accounts. They show up again if they come back online.</div></div>`;
   const canTo=hasPerm(myId(),'timeout')&&(isOwner||!isMod(id)),canBan=hasPerm(myId(),'ban')&&(isOwner||!isMod(id));
@@ -955,6 +997,8 @@ function modActs(id){
 $('#popout').addEventListener('click',e=>{
   const pid=$('#popout').dataset.pid;if(!pid)return;
   const tr=e.target.closest('[data-trole]');if(tr){toggleRole(pid,tr.dataset.trole);return}
+  const tb=e.target.closest('[data-tbdg]');if(tb){toggleBadge(pid,tb.dataset.tbdg);setTimeout(()=>openProfile(pid),60);return}
+  const bd=e.target.closest('[data-bdg]');if(bd){const card=bd.closest('.pcard');const old=card.querySelector('.bdgtip');const same=old&&old.dataset.k===bd.dataset.bdg;if(old)old.remove();if(same)return;const b=bd.dataset.bdg==='__own'?{n:'Server owner',d:'Made this server',e:''}:badges().find(x=>x.id===bd.dataset.bdg);if(!b)return;const t=document.createElement('div');t.className='bdgtip';t.dataset.k=bd.dataset.bdg;t.innerHTML=`<b>${esc(b.e||'')} ${esc(b.n)}</b>${b.d?esc(b.d)+'<br>':''}${b.auto?`<small>${esc(ruleText(b))}</small>`:''}`;card.appendChild(t);return}
   const pw=e.target.closest('[data-pwadj]');if(pw&&isOwner){adjWins(pid,+pw.dataset.pwadj);setTimeout(()=>openProfile(pid),60);return}
   if(e.target.closest('[data-gone]')){const g={...(srv.gone||{}),[pid]:Date.now()};for(const [k,t] of Object.entries(g))if(Date.now()-t>90*24*3600e3)delete g[k];saveSrvPatch({gone:g});$('#popout').classList.add('hide');renderMembers();showBanner('🧹 Removed '+dn(prof(pid))+' from the member list.');return}
   const m=e.target.closest('[data-mod]');if(!m)return;const k=m.dataset.mod,name=dn(prof(pid));
@@ -1520,6 +1564,7 @@ async function initUser(){
   try{assets=await claude.use('assets')}catch(e){assets=null}
   try{userApi=await claude.use('user')}catch(e){userApi=null}
   if(userApi){try{uid=await userApi.id()}catch(e){uid=null}try{isOwner=(await userApi.isOwner())??false}catch(e){isOwner=false}}
+  try{if(window.concordWeb&&window.concordWeb.superState&&window.concordWeb.superState()==='locked')setTimeout(()=>showBanner('🔐 This is the owner account, but owner powers are locked on this device. Go to ⚙️ → My account and log in with your owner super key.'),1500)}catch(_){}
   if(!$('#settings').classList.contains('hide')&&tab!=='account')renderSettings();
 }
 
@@ -1897,10 +1942,11 @@ function makeGame(){
   function respawn(){debris.splice(0).forEach(d=>scene.remove(d.m));pl.pos.copy(spawn);pl.pos.y+=0.2;pl.vel.set(0,0,0);meAv.visible=true;dead=0}
   const myWins=()=>Math.max(0,wins+(+((srv.winAdj||{})[myId()])||0));
   function goCourse(cid){course=cid;stage=0;won=false;const c=courses[cid].cps[0];spawn.set(c.x,c.y+HH,c.z);$('#winbtns').classList.add('hide');hudStage();respawn();if(cid!=='classic')toast(courses[cid].emoji+' '+courses[cid].name+' obby','Reach the golden FINISH!',2200)}
+  function pubBx(){if(!me)return;const b=Object.keys(LS.get('beat',{})),w=LS.get('wins',0);if(me.bx&&me.bx.w===w&&me.bx.b.length===b.length)return;me.bx={w,b};saveProfile()}
   function reachCp2(cid,n){if(course!==cid||won)return;if(n>stage){stage=n;const c=courses[cid].cps[n];spawn.set(c.x,c.y+HH,c.z);sfx('cp');toast('Checkpoint '+n+'!','Respawns start here now',1600);hudStage()}}
   function winC(cid){if(course===cid)win()}
   function reachCp(n){if(course!=='classic'){if(n!==1)return;course='classic';stage=0;won=false}if(n>stage){stage=n;const c=cps[n];spawn.set(c.x,c.y+HH,c.z);sfx('cp');toast('Checkpoint '+n+'!','Respawns start here now',1600);hudStage()}}
-  function win(){if(won||fly)return;const c=courses[course];won=true;stage=c.n;wins++;LS.set('wins',wins);const beat=LS.get('beat',{});beat[course]=1;LS.set('beat',beat);hudStage();sfx('win');toast('You beat the '+c.name+' obby!','Wins: '+myWins(),4000);confetti();$('#winbtns').classList.remove('hide');sendMsg('bloxro-chat',dn(me)+' just beat the '+c.emoji+' '+c.name+' obby! (win #'+myWins()+')',true)}
+  function win(){if(won||fly)return;const c=courses[course];won=true;stage=c.n;wins++;LS.set('wins',wins);const beat=LS.get('beat',{});beat[course]=1;LS.set('beat',beat);pubBx();hudStage();sfx('win');toast('You beat the '+c.name+' obby!','Wins: '+myWins(),4000);confetti();$('#winbtns').classList.remove('hide');sendMsg('bloxro-chat',dn(me)+' just beat the '+c.emoji+' '+c.name+' obby! (win #'+myWins()+')',true)}
   function restart(){if(course!=='classic'){goCourse(course);return}stage=0;won=false;spawn.set(0,0.4+HH,0);$('#winbtns').classList.add('hide');hudStage();respawn()}
   function toHub(){course='classic';restart()}
   $('#gReset').onclick=restart;$('#wAgain').onclick=restart;$('#wHub').onclick=toHub;$('#gHub').onclick=toHub;
@@ -2028,7 +2074,7 @@ function makeGame(){
   function reskin(){scene.remove(meAv);meAv=avatar(me.av);myTag=labelSprite(dn(me),'#0009','#fff',300,64,34);myTag.position.y=1.85;meAv.add(myTag);scene.add(meAv);board()}
   hudStage();
   return{
-    start(){if(running)return;running=true;last=performance.now();respawn();toast('Welcome to Bloxro!','Reach the golden tower at the end',2600);syncPeers(livePeers());chatLog();raf=requestAnimationFrame(frame)},
+    start(){if(running)return;running=true;try{pubBx()}catch(_){}last=performance.now();respawn();toast('Welcome to Bloxro!','Reach the golden tower at the end',2600);syncPeers(livePeers());chatLog();raf=requestAnimationFrame(frame)},
     stop(){running=false;cancelAnimationFrame(raf);keys.clear();joy=null;$('#joy').style.display='none';$('#game').classList.remove('joyon','chatopen');if(document.pointerLockElement)document.exitPointerLock?.()},
     syncPeers,chatLog,reskin,refresh(){hudStage();board()},
     _t:{go:goCourse,tp:(x,y,z)=>{pl.pos.set(x,y,z);pl.vel.set(0,0,0)},cam:(y,p,d)=>{camYaw=y;if(p!=null)camPitch=p;if(d)camDist=d},st:()=>({course,stage,won,fly,slock,face:pl.face,yaw:camYaw,y:pl.pos.y,x:pl.pos.x,z:pl.pos.z,wins:myWins()}),courses}
