@@ -141,7 +141,7 @@ html{overflow:hidden}
 .hdrplay{margin-left:auto;background:var(--blox);color:#fff;font:700 14px Fredoka;padding:8px 14px;border-radius:8px;display:flex;gap:6px;align-items:center;min-height:38px;white-space:nowrap}
 .hdrplay:hover{filter:brightness(1.1)}
 #menuBtn{display:none}
-#banner{background:#ffb02e;color:#1b1c20;font-size:13px;padding:6px 14px;font-weight:500}
+#banner{background:#ffb02e;color:#1b1c20;font-size:13px;padding:6px 6px 6px 14px;font-weight:500;display:flex;align-items:center;gap:8px}#banner.hide{display:none}#banner .bt{flex:1;min-width:0}#bannerX{flex:none;width:28px;height:28px;border-radius:6px;background:none;color:#1b1c20;font:700 16px Inter;line-height:1;cursor:pointer}#bannerX:hover{background:#0000001f}
 #feed{flex:1;overflow-y:auto;padding:8px 0 12px;overscroll-behavior:contain}
 .intro{padding:28px 18px 18px}
 .intro .big{width:68px;height:68px;border-radius:50%;background:var(--hov);display:grid;place-items:center;font:500 40px Outfit;margin-bottom:10px}
@@ -209,7 +209,7 @@ html{overflow:hidden}
       <button class="ib hide" id="callBtn" aria-label="Start voice call" title="Start voice call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
       <button class="ib" id="memBtn" aria-label="Show members" title="Members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.3 0 4 1.4 4.6 4"/></svg></button>
     </div>
-    <div id="banner" class="hide"></div>
+    <div id="banner" class="hide" role="status"><span class="bt"></span><button type="button" id="bannerX" aria-label="Close notification" title="Close">✕</button></div>
     <div id="stage" class="hide"></div>
     <div id="feed" aria-live="polite"></div>
     <div id="typing"></div>
@@ -8758,7 +8758,7 @@ var NostrTools = (() => {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='3.4.0';
+const VERSION='3.4.1';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -9763,7 +9763,8 @@ function onData(ch){
   if(ch==='bloxro-chat'&&G)G.chatLog();
   try{applyPunish()}catch(_){}
 }
-function showBanner(t){const b=$('#banner');b.textContent=t;b.classList.remove('hide')}
+function showBanner(t){const b=$('#banner');b.querySelector('.bt').textContent=t;b.classList.remove('hide')}
+$('#bannerX').onclick=()=>$('#banner').classList.add('hide');
 const subs={};
 function syncSubs(){
   const ids=new Set(channels().map(c=>c.id));
