@@ -455,7 +455,7 @@ html{overflow:hidden}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='3.3.0';
+const VERSION='3.3.1';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -627,7 +627,7 @@ function renderVoice(){
     cb.innerHTML=`<div class="cav ringing">${grpIcon(g)}</div><div class="cinfo"><b>${esc(groupName(g))}</b><small>📞 ${esc(dn(p))} started a group call</small></div><div class="cacts"><button class="sbtn go" id="gAcc">Join</button><button class="sbtn red" id="gDec">Ignore</button></div>`}
   else cb.classList.add('hide');
   const callBtn=$('#callBtn');if(callBtn){const show=dmReady()&&(mode==='dm'&&dmWith&&canDm(dmWith)||mode==='group'&&grpWith&&!!groups()[grpWith]);callBtn.classList.toggle('hide',!show);callBtn.classList.toggle('dim',!!voiceWhy());callBtn.title=voiceWhy()||(mode==='group'?'Start group call':'Start voice call')}
-  renderStage();
+  renderStage();setTitle();
 }
 setInterval(()=>{if(V.gring&&Date.now()-V.gring.t0>6000&&!roomUsers('g',V.gring.gk).filter(x=>x!==myId()).length){V.gring=null;stopRing()}if(V.call||V.vc||V.gc||V.gring||stageSig)renderVoice()},1000);
 document.addEventListener('click',e=>{const t=e.target.closest('#vMute,#vDeaf,#vLeave,#vSet,#vJoin,#vGo,#cAcc,#cDec,#cEnd,#gAcc,#gDec,#callBtn');if(!t)return;
@@ -1697,7 +1697,10 @@ $('#popout').addEventListener('click',async e=>{const pop=$('#popout');if(pop.da
     if(!picks.length){showBanner('Pick at least one friend.');return}s.disabled=true;
     if(s.dataset.gsave){await saveGroupDef(s.dataset.gsave,name,picks);pop.classList.add('hide');pop.dataset.view=''}
     else{const gk=await createGroup(name,picks);pop.classList.add('hide');pop.dataset.view='';if(gk){grpWith=gk;setTimeout(()=>openGroup(gk),300)}}}},true);
-function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server');const gun=Object.keys(groups()).reduce((s,k)=>s+unreadGrp(k),0);const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+gun+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n);const dmn=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+gun;document.title=dmn?'CONCORD ('+dmn+')':'CONCORD'}
+function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server');const gun=Object.keys(groups()).reduce((s,k)=>s+unreadGrp(k),0);const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+gun+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n);notifN=n;setTitle()}
+let notifN=0;
+function ringingNow(){return !!(V.call&&V.call.state==='in'||V.gring&&V.gc!==V.gring.gk&&groups()[V.gring.gk])}
+function setTitle(){const t='CONCORD'+(ringingNow()?' (!)':'')+(notifN?' ('+notifN+')':'');if(document.title!==t)document.title=t}
 function initSocial(){
   if(!dmReady())return;
   db.collection('social').onSnapshot(s=>{Object.keys(socials).forEach(k=>delete socials[k]);s.docs.forEach(d=>socials[d.id]=d.data());gVer++;syncDmSubs();renderChans();if(mode==='friends')renderFriends();renderMembers()},()=>{});
