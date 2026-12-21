@@ -396,6 +396,9 @@
       const max = Math.min(10 * 1048576, opts.maxGif || 1048576);
       if (blob.size > max) throw new Error('That file is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
       mime = blob.type; data = await b64(blob);
+    } else if (opts.png && blob.type === 'image/png') {
+      if (blob.size > 300000) throw new Error('That picture is too big.');
+      mime = 'image/png'; data = await b64(blob);
     } else if (blob.type === 'image/gif') {
       const max = Math.min(10 * 1048576, opts.maxGif || 1048576);
       if (blob.size > max) throw new Error('That GIF is too big. Pick one under ' + Math.round(max / 1048576) + ' MB.');
