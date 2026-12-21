@@ -1,6 +1,6 @@
 // Concord desktop app: opens the Concord website in its own window.
 // If the internet is down it falls back to the copy of Concord bundled inside the app.
-const { app, BrowserWindow, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, shell, dialog, session, desktopCapturer } = require('electron');
 const path = require('path');
 
 const SITE = 'https://n38345159-dev.github.io/CONCORD/';
@@ -38,6 +38,17 @@ function createWindow() {
 app.whenReady().then(() => {
   // allow the microphone for voice calls, nothing else special
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(['media', 'notifications', 'clipboard-sanitized-write'].includes(perm)));
+  // screen share in voice calls: let the person pick a screen or window
+  session.defaultSession.setDisplayMediaRequestHandler(async (req, cb) => {
+    try {
+      const sources = (await desktopCapturer.getSources({ types: ['screen', 'window'] })).filter(s => s.name).slice(0, 9);
+      if (!sources.length) return cb({});
+      const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+      const labels = sources.map(s => (s.id.startsWith('screen') ? '🖥️ ' : '🪟 ') + s.name.slice(0, 40));
+      const { response } = await dialog.showMessageBox(win, { type: 'question', title: 'Share your screen', message: 'What do you want to share?', buttons: [...labels, 'Cancel'], cancelId: labels.length, defaultId: 0, noLink: true });
+      cb(response < sources.length ? { video: sources[response] } : {});
+    } catch (e) { cb({}); }
+  }, { useSystemPicker: true });
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

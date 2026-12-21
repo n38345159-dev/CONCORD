@@ -71,7 +71,15 @@ html{overflow:hidden}
 .cav.spk .av{box-shadow:0 0 0 3px #23a55a}
 .vusers{padding:0 0 4px 30px}.vu{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px;font:500 13px Inter;color:var(--mute);width:100%;text-align:left}.vu:hover{background:var(--hov)}.vu .av{transition:box-shadow .1s}.vu.spk .av{box-shadow:0 0 0 2px #23a55a}.vch.on{color:var(--ink)}.vch .hash{font-size:15px;width:22px;flex:none;text-align:center}.novc{margin-left:auto;font-size:11px;opacity:.7}#callBtn.dim{opacity:.45}
 #stage{flex:none;background:#0b0c0e;color:#fff;display:flex;flex-direction:column;align-items:stretch;padding:14px 16px 12px;gap:10px;border-bottom:1px solid var(--line);max-height:46vh}
-#stage.full{flex:1;max-height:none;border:0}#main.vfull #feed,#main.vfull #typing,#main.vfull #composer{display:none!important}
+#stage.full{flex:1;max-height:none;border:0}#stage.sharing{max-height:78vh}
+.screens{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:0;flex:1 1 auto}
+.scr{position:relative;flex:1 1 420px;max-width:100%;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:180px}
+.scr video{width:100%;height:100%;max-height:60vh;object-fit:contain;display:block;background:#000}#stage.full .scr video{max-height:66vh}
+.scr .slabel{position:absolute;left:10px;bottom:10px;background:#000b;border-radius:8px;padding:4px 10px;font:600 13px Inter}
+.scr .sfs{position:absolute;right:10px;bottom:10px;background:#000b;border-radius:8px;width:34px;height:34px;font-size:16px;color:#fff}.scr .sfs:hover{background:#000e}
+.scr .swait{position:absolute;inset:0;display:grid;place-items:center;color:#fffa;font:500 14px Inter;text-align:center;padding:10px;pointer-events:none}
+.scr.mine video{opacity:.85}.vbtn.share{background:#2b2d31}.vbtn.share.on{background:#23a55a}.vbtn[disabled]{opacity:.4;cursor:not-allowed}
+.tile .live{position:absolute;top:8px;right:8px;background:#da373c;color:#fff;font:800 10px Inter;border-radius:4px;padding:2px 5px;letter-spacing:.04em}#main.vfull #feed,#main.vfull #typing,#main.vfull #composer{display:none!important}
 .stg-top{display:flex;align-items:baseline;gap:10px}.stg-top b{font:700 17px Outfit}.stg-top small{color:#b5bac1;font:13px Inter}
 .tiles{flex:1;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;overflow:auto;min-height:120px}
 .tile{width:220px;max-width:44%;aspect-ratio:16/10;background:#1e1f24;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;cursor:pointer;outline:3px solid transparent;transition:outline-color .1s}
@@ -8758,7 +8766,7 @@ var NostrTools = (() => {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='3.4.1';
+const VERSION='3.5.0';
 const THEMES=[['dark','🌙 Dark'],['light','☀️ Light'],['system','💻 Match device']];
 function applyTheme(t){t=t||LS.get('theme','dark');if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 applyTheme();
@@ -8809,7 +8817,7 @@ const voiceChs=()=>Array.isArray(srv.voice)?srv.voice:DEFAULT_VC;
 const noVoice=()=>DEV.k==='chromeos'&&!srv.cbVoice;
 const voiceOk=()=>!!(window.concordWeb&&window.concordWeb.signal&&window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const voiceWhy=()=>noVoice()?'🔇 Voice and calls don’t work on Chromebooks.':!voiceOk()?'🔇 Voice only works on the Concord website or app.':'';
-const V={vc:'',gc:'',call:null,gring:null,stream:null,muted:false,deaf:false,pcs:{},spk:{},ring:null,vol:LS.get('vol',1),micId:LS.get('micId',''),devs:[],showSet:false};
+const V={screen:null,vc:'',gc:'',call:null,gring:null,stream:null,muted:false,deaf:false,pcs:{},spk:{},ring:null,vol:LS.get('vol',1),micId:LS.get('micId',''),devs:[],showSet:false};
 let vview='';
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 const sig=(to,m)=>{try{window.concordWeb.signal.send(to,{...m,ts:Date.now()})}catch(e){}};
@@ -8817,7 +8825,20 @@ const roomCtx=()=>V.vc?'vc:'+V.vc:V.gc?'g:'+V.gc:'';
 const grpHas=(gk,id)=>{try{const g=groups()[gk];return !!g&&g.mem.includes(id)}catch(e){return false}};
 function roomUsers(k,id){const key=k==='vc'?'vc':'gc';const l=livePeers().filter(p=>p.s[key]===id&&!isBanned(p.s.id)&&(k!=='g'||grpHas(id,p.s.id))).map(p=>p.s.id);if((k==='vc'?V.vc:V.gc)===id&&me)l.unshift(myId());return [...new Set(l)]}
 const vcUsers=id=>roomUsers('vc',id);
-const peerState=id=>{if(id===myId())return {vm:V.muted,vd:V.deaf};const p=livePeers().find(x=>x.s.id===id);return p?{vm:!!p.s.vm,vd:!!p.s.vd}:{}};
+const peerState=id=>{if(id===myId())return {vm:V.muted,vd:V.deaf,ss:!!V.screen};const p=livePeers().find(x=>x.s.id===id);return p?{vm:!!p.s.vm,vd:!!p.s.vd,ss:!!p.s.ss}:{}};
+/* screen share: every call connection carries a spare video slot, so sharing starts instantly without reconnecting */
+const canShare=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+const shareWhy=()=>canShare()?'':/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPads and iPhones can watch screen shares, but Apple doesn’t let websites share the screen.':'This browser can’t share the screen. Try Chrome or Edge on a computer.';
+const scrTrack=()=>V.screen&&V.screen.getVideoTracks()[0]||null;
+function vidSender(pc){const t=pc.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind==='video');return t?t.sender:null}
+function tuneShare(sender){try{const p=sender.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];p.encodings[0].maxBitrate=2500000;p.encodings[0].maxFramerate=30;sender.setParameters(p).catch(()=>{})}catch(e){}}
+async function startShare(){if(V.screen)return;const w=shareWhy();if(w){showBanner('🖥️ '+w);return}if(!(V.vc||V.gc||V.call&&V.call.state==='on')){showBanner('Join a call first, then share your screen.');return}
+  let st;try{st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:30},width:{max:1920},height:{max:1080}},audio:false})}catch(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')showBanner('🖥️ Couldn’t start screen share: '+(e&&e.message||e));return}
+  if(!(V.vc||V.gc||V.call)){st.getTracks().forEach(t=>t.stop());return}
+  V.screen=st;const tr=scrTrack();try{tr.contentHint='detail'}catch(e){}tr.addEventListener('ended',()=>{if(V.screen===st)stopShare()});
+  for(const x of Object.values(V.pcs)){const sd=vidSender(x.pc);if(sd){sd.replaceTrack(tr).catch(()=>{});tuneShare(sd)}}
+  pushPresence();renderStage(true);renderVoice();blip(760)}
+function stopShare(){if(!V.screen)return;V.screen.getTracks().forEach(t=>t.stop());V.screen=null;for(const x of Object.values(V.pcs)){const sd=vidSender(x.pc);if(sd)sd.replaceTrack(null).catch(()=>{})}pushPresence();renderStage(true);renderVoice()}
 async function getMic(){if(V.stream)return V.stream;
   const a={echoCancellation:true,noiseSuppression:true,autoGainControl:true};if(V.micId)a.deviceId={ideal:V.micId};
   V.stream=await navigator.mediaDevices.getUserMedia({audio:a,video:false});
@@ -8825,16 +8846,18 @@ async function getMic(){if(V.stream)return V.stream;
 async function loadDevs(){try{V.devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');renderStage(true)}catch(e){}}
 async function switchMic(id){V.micId=id;LS.set('micId',id);if(!V.stream)return;try{const ns=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id},echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const nt=ns.getAudioTracks()[0];nt.enabled=!V.muted;
   for(const x of Object.values(V.pcs))x.pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='audio')s.replaceTrack(nt)});V.stream.getTracks().forEach(t=>t.stop());V.stream=ns;watchLevel(myId(),ns)}catch(e){showBanner('Couldn’t switch to that microphone.')}}
-function dropMic(){if(V.vc||V.gc||V.call)return;if(V.stream){V.stream.getTracks().forEach(t=>t.stop());V.stream=null}stopLevel(myId())}
+function dropMic(){if(V.vc||V.gc||V.call)return;stopShare();if(V.stream){V.stream.getTracks().forEach(t=>t.stop());V.stream=null}stopLevel(myId())}
 let actx=null;const meters={};
 function watchLevel(id,stream){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();stopLevel(id);const src=actx.createMediaStreamSource(stream),an=actx.createAnalyser();an.fftSize=512;src.connect(an);meters[id]={src,an,buf:new Uint8Array(an.fftSize)}}catch(e){}}
 function stopLevel(id){const m=meters[id];if(!m)return;try{m.src.disconnect()}catch(e){}delete meters[id];delete V.spk[id]}
 setInterval(()=>{let ch=false;for(const [id,m] of Object.entries(meters)){m.an.getByteTimeDomainData(m.buf);let s=0;for(const v of m.buf){const x=(v-128)/128;s+=x*x}const on=Math.sqrt(s/m.buf.length)>0.035&&!(id===myId()&&V.muted)&&!(id!==myId()&&V.deaf);if(!!V.spk[id]!==on){V.spk[id]=on;ch=true}}
   if(ch)document.querySelectorAll('[data-vu]').forEach(e=>e.classList.toggle('spk',!!V.spk[e.dataset.vu]))},150);
 function waitIce(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})})}
-function mkPc(peer,ctx){closePc(peer);const pc=new RTCPeerConnection({iceServers:ICE});V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));
+function mkPc(peer,ctx,answering){closePc(peer);const pc=new RTCPeerConnection({iceServers:ICE});V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));
+  if(!answering){try{const tv=pc.addTransceiver(scrTrack()||'video',{direction:'sendrecv'});if(scrTrack())tuneShare(tv.sender)}catch(e){}}
   const au=new Audio();au.autoplay=true;au.volume=V.vol;
-  pc.ontrack=e=>{au.srcObject=e.streams[0];au.muted=V.deaf;au.play().catch(()=>{});watchLevel(peer,e.streams[0])};
+  pc.ontrack=e=>{if(e.track.kind==='video'){const x=V.pcs[peer];if(x&&x.pc===pc){x.vid=new MediaStream([e.track]);e.track.onunmute=()=>renderStage(true);renderStage(true)}return}
+    au.srcObject=e.streams[0]||new MediaStream([e.track]);au.muted=V.deaf;au.play().catch(()=>{});watchLevel(peer,au.srcObject)};
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&ctx==='dm')endCall('Call dropped — couldn’t connect.',true);renderVoice()};
   V.pcs[peer]={pc,ctx,au};return V.pcs[peer]}
 function closePc(peer){const x=V.pcs[peer];if(!x)return;try{x.pc.close()}catch(e){}try{x.au.srcObject=null}catch(e){}delete V.pcs[peer];stopLevel(peer)}
@@ -8885,7 +8908,9 @@ async function onSig(from,m){
   if(m.t==='leave'){const x=V.pcs[from];if(x&&x.ctx===m.ctx)closePc(from);renderVoice();return}
   if(m.t==='offer'){const ok=m.ctx==='dm'?!!(c&&c.peer===from&&c.state==='on'):m.ctx===roomCtx()&&(!V.gc||grpHas(V.gc,from));if(!ok||!V.stream)return;
     const ex=V.pcs[from];if(ex&&ex.ctx===m.ctx&&ex.pc.signalingState==='have-local-offer'&&myId()<from)return;
-    const {pc}=mkPc(from,m.ctx);try{await pc.setRemoteDescription(m.sdp);await pc.setLocalDescription(await pc.createAnswer());await waitIce(pc);if(V.pcs[from]&&V.pcs[from].pc===pc)sig(from,{t:'answer',ctx:m.ctx,sdp:pc.localDescription.toJSON()})}catch(e){closePc(from)}renderVoice();return}
+    const {pc}=mkPc(from,m.ctx,true);try{await pc.setRemoteDescription(m.sdp);
+      const tv=pc.getTransceivers().find(t=>t.receiver.track&&t.receiver.track.kind==='video');if(tv){try{tv.direction='sendrecv'}catch(e){}if(scrTrack()){await tv.sender.replaceTrack(scrTrack()).catch(()=>{});tuneShare(tv.sender)}}
+      await pc.setLocalDescription(await pc.createAnswer());await waitIce(pc);if(V.pcs[from]&&V.pcs[from].pc===pc)sig(from,{t:'answer',ctx:m.ctx,sdp:pc.localDescription.toJSON()})}catch(e){closePc(from)}renderVoice();return}
   if(m.t==='answer'){const x=V.pcs[from];if(x&&x.ctx===m.ctx&&x.pc.signalingState==='have-local-offer'){try{await x.pc.setRemoteDescription(m.sdp)}catch(e){}}renderVoice();return}
 }
 function setMute(v){V.muted=v;if(V.stream)V.stream.getAudioTracks().forEach(t=>t.enabled=!v);if(!v&&V.deaf){V.deaf=false;for(const x of Object.values(V.pcs))x.au.muted=false}pushPresence();renderVoice()}
@@ -8901,22 +8926,26 @@ function stageCtx(){
   return null}
 let stageSig='';
 function tile(id,big){const p=id===BOT?BOTP:prof(id)||normP({name:'Someone'});const st=peerState(id);
-  return `<div class="tile ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'tav')}<div class="tname">${st.vd?'🙉 ':st.vm?'🔇 ':''}${esc(dn(p))}</div></div>`}
+  return `<div class="tile ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${st.ss?'<span class="live">LIVE</span>':''}${avFor(p,'tav')}<div class="tname">${st.vd?'🙉 ':st.vm?'🔇 ':''}${esc(dn(p))}</div></div>`}
 function renderStage(force){
   const el=$('#stage'),c=stageCtx();$('#main').classList.toggle('vfull',!!(c&&c.full));
   if(!c){if(stageSig){el.classList.add('hide');el.innerHTML='';stageSig=''}return}
   const joined=c.k==='vc'?V.vc===c.id:c.k==='g'?V.gc===c.id:true;
   const users=c.k==='dm'?[myId(),c.id]:roomUsers(c.k,c.id);
-  const sigNow=JSON.stringify([c,joined,users,users.map(peerState),V.muted,V.deaf,V.showSet,V.devs.length,connCount(),voiceWhy()]);
+  const sharers=joined?users.filter(id=>peerState(id).ss&&(id===myId()||V.pcs[id])):[];
+  const sigNow=JSON.stringify([c,joined,users,users.map(peerState),V.muted,V.deaf,V.showSet,V.devs.length,connCount(),voiceWhy(),sharers,sharers.map(id=>id===myId()?1:!!(V.pcs[id]&&V.pcs[id].vid&&!V.pcs[id].vid.getVideoTracks()[0].muted))]);
   if(!force&&sigNow===stageSig){const t=$('#stgTime');if(t&&V.call)t.textContent=tsec(Date.now()-V.call.t0);return}
-  stageSig=sigNow;el.classList.remove('hide');el.classList.toggle('full',!!c.full);
+  stageSig=sigNow;el.classList.remove('hide');el.classList.toggle('full',!!c.full);el.classList.toggle('sharing',sharers.length>0);
   const g=c.k==='g'?groups()[c.id]:null;
   const title=c.k==='vc'?'🔊 '+esc(c.id):c.k==='g'?'📞 '+esc(groupName(g)):'📞 '+esc(dn(prof(c.id)||normP({name:'Someone'})));
   const sub=c.k==='dm'?`In call · <span id="stgTime">${tsec(Date.now()-V.call.t0)}</span>`:joined?(users.length>1&&!connCount()?'🟡 Connecting…':'🟢 Voice connected')+' · '+users.length+' here':users.length?users.length+' in the call':'Nobody’s here yet';
-  const bar=joined?`<button class="vbtn ${V.muted?'off':''}" id="vMute" title="${V.muted?'Unmute':'Mute'}">${V.muted?'🔇':'🎤'}</button><button class="vbtn ${V.deaf?'off':''}" id="vDeaf" title="${V.deaf?'Undeafen':'Deafen'}">${V.deaf?'🙉':'🎧'}</button><button class="vbtn ${V.showSet?'on':''}" id="vSet" title="Voice settings">⚙️</button><button class="vbtn hang" id="vLeave" title="${c.k==='dm'?'Hang up':'Disconnect'}">📵</button>`
+  const bar=joined?`<button class="vbtn ${V.muted?'off':''}" id="vMute" title="${V.muted?'Unmute':'Mute'}">${V.muted?'🔇':'🎤'}</button><button class="vbtn ${V.deaf?'off':''}" id="vDeaf" title="${V.deaf?'Undeafen':'Deafen'}">${V.deaf?'🙉':'🎧'}</button><button class="vbtn share ${V.screen?'on':''}" id="vShare" title="${V.screen?'Stop sharing your screen':esc(shareWhy()||'Share your screen')}" aria-label="${V.screen?'Stop sharing':'Share screen'}" ${!V.screen&&shareWhy()?'aria-disabled="true"':''}>🖥️</button><button class="vbtn ${V.showSet?'on':''}" id="vSet" title="Voice settings">⚙️</button><button class="vbtn hang" id="vLeave" title="${c.k==='dm'?'Hang up':'Disconnect'}">📵</button>`
     :voiceWhy()?`<div class="vwhy">${esc(voiceWhy())}</div>`:`<button class="vjoin" id="vJoin">${c.k==='g'?'📞 Join call':'🔊 Join Voice'}</button>`;
   const set=joined&&V.showSet?`<div class="vset"><label>🎤 Microphone<select id="vMic">${(V.devs.length?V.devs:[{deviceId:'',label:'Default'}]).map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===V.micId?'selected':''}>${esc(d.label||'Microphone '+(i+1))}</option>`).join('')}</select></label><label>🔊 Volume<input type="range" id="vVol" min="0" max="1" step="0.05" value="${V.vol}"></label></div>`:'';
-  el.innerHTML=`<div class="stg-top"><b>${title}</b><small>${sub}</small></div><div class="tiles ${users.length>4?'many':''}">${users.length?users.map(id=>tile(id)).join(''):`<div class="vempty">${c.k==='vc'?'🔊':'📞'}<p>${joined?'Waiting for others to join…':'No one is in here yet.'}</p></div>`}</div>${set}<div class="stg-bar">${bar}</div>`}
+  const scr=sharers.map(id=>{const mine=id===myId();const p=mine?me:prof(id)||normP({name:'Someone'});const x=V.pcs[id];const live=mine||x&&x.vid&&!x.vid.getVideoTracks()[0].muted;
+    return `<div class="scr ${mine?'mine':''}"><video data-ss="${esc(id)}" autoplay playsinline muted></video>${live?'':'<div class="swait">Loading screen…</div>'}<div class="slabel">🖥️ ${mine?'You’re sharing your screen':esc(dn(p))+'’s screen'}</div>${mine?'':'<button type="button" class="sfs" data-sfs="'+esc(id)+'" title="Full screen" aria-label="Full screen">⛶</button>'}</div>`}).join('');
+  el.innerHTML=`<div class="stg-top"><b>${title}</b><small>${sub}</small></div>${scr?`<div class="screens">${scr}</div>`:''}<div class="tiles ${users.length>4?'many':''}">${users.length?users.map(id=>tile(id)).join(''):`<div class="vempty">${c.k==='vc'?'🔊':'📞'}<p>${joined?'Waiting for others to join…':'No one is in here yet.'}</p></div>`}</div>${set}<div class="stg-bar">${bar}</div>`;
+  el.querySelectorAll('video[data-ss]').forEach(v=>{const id=v.dataset.ss;const src=id===myId()?V.screen:V.pcs[id]&&V.pcs[id].vid;if(src&&v.srcObject!==src){v.srcObject=src;v.play().catch(()=>{})}})}
 function renderVoice(){
   const vp=$('#vpanel'),c=V.call;const on=!!(V.vc||V.gc||c&&c.state==='on');
   vp.classList.toggle('hide',!on);
@@ -8933,8 +8962,9 @@ function renderVoice(){
   renderStage();setTitle();
 }
 setInterval(()=>{if(V.gring&&Date.now()-V.gring.t0>6000&&!roomUsers('g',V.gring.gk).filter(x=>x!==myId()).length){V.gring=null;stopRing()}if(V.call||V.vc||V.gc||V.gring||stageSig)renderVoice()},1000);
-document.addEventListener('click',e=>{const t=e.target.closest('#vMute,#vDeaf,#vLeave,#vSet,#vJoin,#vGo,#cAcc,#cDec,#cEnd,#gAcc,#gDec,#callBtn');if(!t)return;
-  ({vMute:()=>setMute(!V.muted),vDeaf:()=>setDeaf(!V.deaf),vSet:()=>{V.showSet=!V.showSet;if(V.showSet)loadDevs();renderStage(true)},
+document.addEventListener('click',e=>{const fs=e.target.closest('[data-sfs]');if(fs){const v=fs.parentElement.querySelector('video');try{(v.requestFullscreen||v.webkitEnterFullscreen||v.webkitRequestFullscreen).call(v)}catch(_){}return}
+  const t=e.target.closest('#vMute,#vDeaf,#vLeave,#vSet,#vJoin,#vGo,#cAcc,#cDec,#cEnd,#gAcc,#gDec,#callBtn,#vShare');if(!t)return;
+  ({vShare:()=>V.screen?stopShare():startShare(),vMute:()=>setMute(!V.muted),vDeaf:()=>setDeaf(!V.deaf),vSet:()=>{V.showSet=!V.showSet;if(V.showSet)loadDevs();renderStage(true)},
     vLeave:()=>V.call?hangUp():leaveRoom(),
     vJoin:()=>{const c=stageCtx();if(c)joinRoom(c.k==='vc'?'vc':'g',c.id)},
     vGo:()=>{if(V.vc)joinVc(V.vc);else if(V.gc)openGroup(V.gc);else if(V.call)openDm(V.call.peer)},
@@ -9808,7 +9838,7 @@ async function initDb(){
 
 /* ---------- presence ---------- */
 let where='concord',typing=null,gstate=null,say=null,lastPush=0,pushTimer=0;
-function presenceObj(){return {id:myId(),cid,name:me?dn(me):'',color:me?me.color:'#7a7f8c',av:me?me.av:null,status:me?me.status:'online',where,ch:mode==='server'?cur:'',typing,g:where==='bloxro'?gstate:null,say,vc:V.vc||'',gc:V.gc||'',vm:V.muted?1:0,vd:V.deaf?1:0,ai:aiReady()?1:0,ait:aiThink||''}}
+function presenceObj(){return {id:myId(),cid,name:me?dn(me):'',color:me?me.color:'#7a7f8c',av:me?me.av:null,status:me?me.status:'online',where,ch:mode==='server'?cur:'',typing,g:where==='bloxro'?gstate:null,say,vc:V.vc||'',gc:V.gc||'',vm:V.muted?1:0,vd:V.deaf?1:0,ss:V.screen?1:0,ai:aiReady()?1:0,ait:aiThink||''}}
 function pushPresence(){
   if(!room||!me||isBanned(myId()))return;
   const now=Date.now();
