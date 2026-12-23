@@ -60,7 +60,7 @@
   async function readOwnerKeyText(k){
     const t = String(k || '').toUpperCase().replace(/\s+/g, '');
     if (!t.startsWith('CONCORD-OWNER-')) return null;
-    const u = fromB32(t.slice(14).replace(/-/g, ''));
+    const u = fromB32(t.slice('CONCORD-OWNER-'.length).replace(/-/g, ''));
     if (!u || u.length < 68) return null;
     const body = u.slice(0, 64), ck = (await sha(body)).slice(0, 4);
     if (ck.some((x, i) => x !== u[64 + i])) return null;
@@ -164,14 +164,15 @@
     m.set(ev.pubkey, { ev, body });
     if (ev.pubkey === PK) { const d = tagVal(ev, 'd'); lastCreated[d] = Math.max(lastCreated[d] || 0, ev.created_at); }
     if (!fromCache) persist(ev);
-    if (path === 'server/main') notifyAll(); else notify(path);
+    if (path === 'server/main' || path === 'server/co') notifyAll(); else notify(path);
   }
   // who may write a document at this path
   function allowed(path, author, body, m, ev){
     if (ev && !ownerGate(ev, path)) return false;
     const seg = path.split('/');
     if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod' || seg[0] === 'approve' || seg[0] === 'emoji') return author === seg[1];
-    if (seg[0] === 'server') return author === ownerPk;
+    if (path === 'server/co') return author === ownerPk;          // only the real owner picks co-owners
+    if (seg[0] === 'server') return author === ownerPk || (isCo(author) && (!ev || ev.created_at < now() + 600));
     if (seg[0].startsWith('c-')) {
       if (body.del && (author === ownerPk || canDelete(author))) return true;
       if (!body.v || body.v.a !== author) return false;
@@ -180,7 +181,10 @@
     }
     return false;
   }
+  // co-owners: a list only the owner can write
+  function isCo(pk){ if (!ownerPk || pk === ownerPk) return false; const c = resolve('server/co'); return !!c && Array.isArray(c.ids) && c.ids.includes(pk); }
   function canDelete(pk){
+    if (isCo(pk)) return true;
     const srv = resolve('server/main'); if (!srv) return false;
     const ids = (srv.members && srv.members[pk]) || [];
     return (srv.roles || []).some(r => ids.includes(r.id) && r.perms && r.perms.del);
@@ -216,7 +220,8 @@
     const d = NS + ':' + path;
     async function write(body){
       body.t = Date.now();
-      const created_at = Math.max(now(), (lastCreated[d] || 0) + 1); lastCreated[d] = created_at;
+      let newest = 0; if (path === 'server/main') for (const [a, x] of raw.get(path) || []) if (x.ev.created_at < now() + 600 && allowed(path, a, x.body, null, x.ev)) newest = Math.max(newest, x.ev.created_at);   // the owner and co-owners share this one
+      const created_at = Math.max(now(), (lastCreated[d] || 0) + 1, newest + 1); lastCreated[d] = created_at;
       const tags = [['d', d], ['t', NS + ':' + coll]];
       let content = JSON.stringify(body);
       if (path.startsWith('dms/')) {
