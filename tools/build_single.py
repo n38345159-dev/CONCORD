@@ -9,7 +9,7 @@ html = (root / 'index.html').read_text()
 def inline(path):
     js = (root / path).read_text().replace('</script', '<\\/script')
     return '<script>\n' + js + '\n</script>'
-for path in ['vendor/nostr.bundle.js', 'vendor/pq.min.js', 'web-backend.js', 'snm.js', 'arcade.js', 'pond.js', 'tides.js', 'hop.js']:
+for path in ['vendor/nostr.bundle.js', 'vendor/pq.min.js', 'web-backend.js', 'snm.js', 'arcade.js', 'pond.js', 'tides.js', 'hop.js', 'rng.js']:
     html, n = re.subn(r'<script src="' + re.escape(path) + r'(\?[^"]*)?"></script>', lambda m: inline(path), html)
     assert n == 1, path
 # Bloxro's 3D engine goes inside too, so the game works without downloading anything
