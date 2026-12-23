@@ -135,6 +135,18 @@ html{overflow:hidden}
 @keyframes bdpulse{0%,100%{background:#ff2bd6;filter:drop-shadow(0 0 2px #ff2bd6)}50%{background:#2be0ff;filter:drop-shadow(0 0 7px #2be0ff)}}
 .shophead{display:flex;align-items:center;gap:14px;background:var(--in);border-radius:12px;padding:12px 14px;margin-bottom:12px}.shophead b{font:800 26px Outfit}.shophead .bar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.shophead .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9f1a)}
 .bshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}.bitem{background:var(--in);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:2px solid transparent}.bitem.on{border-color:#23a55a}.bitem .av{width:56px;height:56px;font-size:22px;margin:6px 0}.bitem b{font-size:14px}.bitem small{color:var(--mute)}.bitem .sbtn{width:100%;justify-content:center}
+#xsrvs{display:contents}.srv.xs{color:#fff;font:700 20px Outfit;overflow:hidden}.srv.xadd{background:var(--hov);color:#23a55a;font:400 28px Outfit}.srv.xadd:hover{background:#23a55a;color:#fff}
+.xsbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--hov);font-size:13px;color:var(--mute)}.xsbar .sbtn{min-height:32px;padding:4px 10px;font-size:13px}
+.xsov{position:fixed;inset:0;z-index:70;background:#000a;display:grid;place-items:center;padding:12px}.xsov.hide{display:none}
+.xscard{position:relative;background:var(--side,#2b2d31);color:var(--ink);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 20px 22px;box-shadow:0 10px 40px #0008}.xscard h2{margin:0 0 12px;font:800 24px Outfit}
+.xsx{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:var(--hov);color:var(--ink);font-size:18px}
+.xstabs{display:flex;gap:6px;margin-bottom:12px}.xstabs button{flex:1;min-height:44px;border-radius:10px;background:var(--hov);color:var(--ink);font-weight:700}.xstabs button.on{background:#23a55a;color:#fff}
+.xsbody label{display:block;font-weight:700;margin:10px 0 4px}.xsbody input:not([type=checkbox]){width:100%;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--in);color:var(--ink);padding:0 10px;font:15px Inter}
+.xscols{display:flex;gap:8px;flex-wrap:wrap}.xscols button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}.xscols button.on{border-color:#fff;box-shadow:0 0 0 2px #23a55a}
+.xsrules{background:var(--in);border-radius:12px;padding:12px 14px;margin:14px 0 8px}.xsrules ol,.xsrules ul{margin:6px 0 10px;padding-left:22px}.xsrules li{margin:3px 0}.xsrules .perm{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0 0}.xsrules input{width:22px;height:22px}
+.xsgo{width:100%;justify-content:center;min-height:48px;font-size:16px;margin-top:10px}.xsh{margin:12px 0 2px;font:800 22px Outfit}
+.xslist{display:flex;flex-direction:column;gap:8px}.xsrow{display:flex;align-items:center;gap:12px;background:var(--in);border-radius:12px;padding:10px 12px;color:var(--ink);text-align:left}.xsrow:hover{background:var(--hov)}.xsrow>span:nth-child(2){flex:1;display:flex;flex-direction:column}.xsrow small{color:var(--mute)}.xsrow em{font-style:normal;color:#23a55a;font-weight:700}
+.xsic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 20px Outfit;flex:none}
 .av .st{z-index:2;position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#3ccf6e;border:3px solid var(--side)}
 .av .st.game{background:var(--blox)}
 </style>
@@ -148,6 +160,7 @@ html{overflow:hidden}
       <svg viewBox="0 0 32 32" fill="none"><path d="M22.5 8.2A10 10 0 1 0 22.5 23.8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="3.2" fill="#fff"/></svg>
     </button>
     <div class="rlab">Main</div>
+    <div id="xsrvs"></div>
     <div class="rsep"></div>
     <button class="srv blox" id="railPlay" title="Play Bloxro" aria-label="Play Bloxro">
       <svg viewBox="0 0 32 32"><rect x="5" y="15" width="10" height="10" rx="1.5" fill="#ffe14a"/><rect x="17" y="15" width="10" height="10" rx="1.5" fill="#ff5a4e"/><rect x="11" y="5" width="10" height="10" rx="1.5" fill="#fff" transform="rotate(12 16 10)"/></svg>
@@ -622,19 +635,19 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=4.4.0"></script>
-<script src="snm.js?v=4.4.0"></script>
-<script src="arcade.js?v=4.4.0"></script>
-<script src="pond.js?v=4.4.0"></script>
-<script src="tides.js?v=4.4.0"></script>
-<script src="hop.js?v=4.4.0"></script>
-<script src="rng.js?v=4.4.0"></script>
+<script src="web-backend.js?v=4.5.0"></script>
+<script src="snm.js?v=4.5.0"></script>
+<script src="arcade.js?v=4.5.0"></script>
+<script src="pond.js?v=4.5.0"></script>
+<script src="tides.js?v=4.5.0"></script>
+<script src="hop.js?v=4.5.0"></script>
+<script src="rng.js?v=4.5.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.4.0';
+const VERSION='4.5.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -712,7 +725,7 @@ const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302'
 const sig=(to,m)=>{try{window.concordWeb.signal.send(to,{...m,ts:Date.now()})}catch(e){}};
 const roomCtx=()=>V.vc?'vc:'+V.vc:V.gc?'g:'+V.gc:'';
 const grpHas=(gk,id)=>{try{const g=groups()[gk];return !!g&&g.mem.includes(id)}catch(e){return false}};
-function roomUsers(k,id){const key=k==='vc'?'vc':'gc';const l=livePeers().filter(p=>p.s[key]===id&&!isBanned(p.s.id)&&(k!=='g'||grpHas(id,p.s.id))).map(p=>p.s.id);if((k==='vc'?V.vc:V.gc)===id&&me)l.unshift(myId());return [...new Set(l)]}
+function roomUsers(k,id){const key=k==='vc'?'vc':'gc';if(k==='vc')id=sk(id);const l=livePeers().filter(p=>p.s[key]===id&&!isBanned(p.s.id)&&(k!=='g'||grpHas(id,p.s.id))).map(p=>p.s.id);if((k==='vc'?V.vc:V.gc)===id&&me)l.unshift(myId());return [...new Set(l)]}
 const vcUsers=id=>roomUsers('vc',id);
 const peerState=id=>{if(id===myId())return {vm:V.muted,vd:V.deaf,ss:!!V.screen};const p=livePeers().find(x=>x.s.id===id);return p?{vm:!!p.s.vm,vd:!!p.s.vd,ss:!!p.s.ss}:{}};
 /* screen share: every call connection carries a spare video slot, so sharing starts instantly without reconnecting */
@@ -753,7 +766,7 @@ function closePc(peer){const x=V.pcs[peer];if(!x)return;try{x.pc.close()}catch(e
 async function sendOffer(peer,ctx){const {pc}=mkPc(peer,ctx);await pc.setLocalDescription(await pc.createOffer());await waitIce(pc);if(V.pcs[peer]&&V.pcs[peer].pc===pc)sig(peer,{t:'offer',ctx,sdp:pc.localDescription.toJSON()})}
 function voiceBlocked(){const w=voiceWhy();if(w){showBanner(w);return true}const p=myPunish();if(p){showBanner(p.k==='ban'?'You’re banned.':'You can’t use voice while you’re timed out.');return true}return false}
 /* rooms: a voice channel (k='vc') or a group call (k='g') */
-async function joinRoom(k,id){if(voiceBlocked())return false;if((k==='vc'?V.vc:V.gc)===id)return true;if(V.call)hangUp();leaveRoom(true);
+async function joinRoom(k,id){if(voiceBlocked())return false;if(k==='vc')id=sk(id);if((k==='vc'?V.vc:V.gc)===id)return true;if(V.call)hangUp();leaveRoom(true);
   try{await getMic()}catch(e){showBanner('🎤 Concord needs your microphone for voice. Allow it in the address bar, then try again.');return false}
   if(k==='vc')V.vc=id;else{V.gc=id;if(V.gring&&V.gring.gk===id){V.gring=null;stopRing()}}pushPresence();renderVoice();renderChans();blip(660);
   const key=k==='vc'?'vc':'gc';livePeers().filter(p=>p.s[key]===id&&!isBanned(p.s.id)&&!iBlocked(p.s.id)&&(k!=='g'||grpHas(id,p.s.id))).forEach(p=>sendOffer(p.s.id,k+':'+id));return true}
@@ -819,7 +832,7 @@ function tile(id,big){const p=id===BOT?BOTP:prof(id)||anonP(id);const st=peerSta
 function renderStage(force){
   const el=$('#stage'),c=stageCtx();$('#main').classList.toggle('vfull',!!(c&&c.full));
   if(!c){if(stageSig){el.classList.add('hide');el.innerHTML='';stageSig=''}return}
-  const joined=c.k==='vc'?V.vc===c.id:c.k==='g'?V.gc===c.id:true;
+  const joined=c.k==='vc'?V.vc===sk(c.id):c.k==='g'?V.gc===c.id:true;
   const users=c.k==='dm'?[myId(),c.id]:roomUsers(c.k,c.id);
   const sharers=joined?users.filter(id=>peerState(id).ss&&(id===myId()||V.pcs[id])):[];
   const sigNow=JSON.stringify([c,joined,users,users.map(peerState),V.muted,V.deaf,V.showSet,V.devs.length,connCount(),voiceWhy(),sharers,sharers.map(id=>id===myId()?1:!!(V.pcs[id]&&V.pcs[id].vid&&!V.pcs[id].vid.getVideoTracks()[0].muted))]);
@@ -838,7 +851,7 @@ function renderStage(force){
 function renderVoice(){
   const vp=$('#vpanel'),c=V.call;const on=!!(V.vc||V.gc||c&&c.state==='on');
   vp.classList.toggle('hide',!on);
-  if(on){const n=connCount(),where=V.vc?'🔊 '+esc(V.vc)+' · '+esc(srv.name):V.gc?'📞 '+esc(groupName(groups()[V.gc])):'📞 '+esc(dn(prof(c.peer)||anonP(c.peer)))+' · '+tsec(Date.now()-c.t0);
+  if(on){const n=connCount(),where=V.vc?'🔊 '+esc(vname(V.vc))+' · '+esc(srv.name):V.gc?'📞 '+esc(groupName(groups()[V.gc])):'📞 '+esc(dn(prof(c.peer)||anonP(c.peer)))+' · '+tsec(Date.now()-c.t0);
     const solo=(V.vc?vcUsers(V.vc):V.gc?roomUsers('g',V.gc):[1,2]).length<2;
     vp.innerHTML=`<button class="vst" id="vGo" title="Open voice"><b>${n||solo?'🟢 Voice connected':'🟡 Connecting…'}</b><small>${where}</small></button><button class="ib ${V.muted?'red':''}" id="vMute" title="${V.muted?'Unmute':'Mute'}">${V.muted?'🔇':'🎤'}</button><button class="ib ${V.deaf?'red':''}" id="vDeaf" title="${V.deaf?'Undeafen':'Deafen'}">${V.deaf?'🙉':'🎧'}</button><button class="ib red" id="vLeave" title="Disconnect">📵</button>`}
   const cb=$('#callbox'),gr=V.gring;
@@ -888,7 +901,7 @@ const CROWN='<svg class="crown" viewBox="0 0 16 16" aria-label="Server owner"><p
 let uid=null,ownerReal=false,isOwner=false/* owner or co-owner */,userApi=null,assets=null;
 const myId=()=>uid||cid;
 const BORDERS={silver:{n:'Silver',p:10},gold:{n:'Gold',p:25},ruby:{n:'Ruby',p:25},emerald:{n:'Emerald',p:25},sapphire:{n:'Sapphire',p:25},bubble:{n:'Bubblegum',p:40},rainbow:{n:'Rainbow',p:75,a:1},neon:{n:'Neon',p:100,a:1},ice:{n:'Frost',p:120,a:1},fire:{n:'Fire',p:150,a:1},toxic:{n:'Toxic',p:150,a:1},galaxy:{n:'Galaxy',p:250,a:1},void:{n:'Void',p:400,a:1}};
-function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',bpic:p.bpic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now(),seen:+p.seen||0,...(p.bx&&typeof p.bx==='object'?{bx:{w:Math.max(0,+p.bx.w||0),b:Array.isArray(p.bx.b)?p.bx.b.filter(x=>typeof x==='string').slice(0,12):[]}}:{}),...(p.snm&&typeof p.snm==='object'?{snm:cleanSnm(p.snm)}:{}),...(typeof p.dmf==='boolean'?{dmf:p.dmf}:{}),tk:Math.max(0,Math.floor(+p.tk||0)),bdo:Array.isArray(p.bdo)?p.bdo.filter(x=>typeof x==='string'&&BORDERS[x]).slice(0,40):[],bd:typeof p.bd==='string'&&BORDERS[p.bd]?p.bd:'',...(p.rng&&typeof p.rng==='object'?{rng:{b:String(p.rng.b||'').slice(0,24),n:Math.max(0,+p.rng.n||0),e:String(p.rng.e||'').slice(0,24)}}:{})}}
+function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,display:p.display||p.name||n,color:p.color||'#7a7f8c',av:p.av||{s:'#2f7bff',p:'#1f3b7a',k:'#ffd7b0'},bio:p.bio||'',pronouns:p.pronouns||'',banner:p.banner||p.color||'#ff5a4e',pic:p.pic||'',bpic:p.bpic||'',status:p.status||'online',cstat:p.cstat||'',since:p.since||Date.now(),seen:+p.seen||0,...(p.bx&&typeof p.bx==='object'?{bx:{w:Math.max(0,+p.bx.w||0),b:Array.isArray(p.bx.b)?p.bx.b.filter(x=>typeof x==='string').slice(0,12):[]}}:{}),...(p.snm&&typeof p.snm==='object'?{snm:cleanSnm(p.snm)}:{}),...(typeof p.dmf==='boolean'?{dmf:p.dmf}:{}),tk:Math.max(0,Math.floor(+p.tk||0)),svs:Array.isArray(p.svs)?p.svs.filter(x=>typeof x==='string'&&/^[0-9a-f]{64}_[a-z0-9]{4,10}$/.test(x)).slice(0,50):[],bdo:Array.isArray(p.bdo)?p.bdo.filter(x=>typeof x==='string'&&BORDERS[x]).slice(0,40):[],bd:typeof p.bd==='string'&&BORDERS[p.bd]?p.bd:'',...(p.rng&&typeof p.rng==='object'?{rng:{b:String(p.rng.b||'').slice(0,24),n:Math.max(0,+p.rng.n||0),e:String(p.rng.e||'').slice(0,24)}}:{})}}
 function cleanSnm(x){const s={};for(const [k,v] of Object.entries(x.s&&typeof x.s==='object'?x.s:{}).slice(0,60))if(/^[a-z0-9]+-[enh]$/.test(k)&&+v>0)s[k]=Math.min(999999,Math.round(+v));return {s,w:Array.isArray(x.w)?[...new Set(x.w.filter(n=>[0,1,2,3,4].includes(n)))]:[]}}
 let me=LS.get('me',null);if(me)me=normP(me);
 const profiles={};let profilesReady=false;
@@ -898,14 +911,26 @@ const prof=id=>id==='helperbot3000'?refreshBotP():profiles[id]||(id===myId()||id
 function fnv(s){let h=0xcbf29ce484222325n;for(const ch of String(s)){h^=BigInt(ch.codePointAt(0));h=(h*0x100000001b3n)&0xffffffffffffffffn}return (h%900000000000000000n+100000000000000000n).toString()}
 const webOwner=()=>{try{return window.concordWeb&&window.concordWeb.owner&&window.concordWeb.owner()||null}catch(e){return null}};
 const theOwner=()=>webOwner()||srv.ownerId||null;
-const isOwnerId=id=>!!id&&(id===theOwner()||(ownerReal&&id===myId()));
+const isOwnerId=id=>!!id&&(id===theOwner()||id===xMaker()||(ownerReal&&id===myId()));
 /* co-owners: same powers as the owner. Only the real owner can add or remove them (web-backend.js checks this too). */
+/* servers people make. 'main' is Concord itself. The site owner is in every server, and Helper Bot is always in them. */
+let curSrv=LS.get('curSrv','main'),mainSrv=null,mainCo=[],allSrvs={},xUnsub=[];
+const sidMaker=sid=>{const m=/^([0-9a-f]{64})_[a-z0-9]{4,10}$/.exec(sid||'');return m?m[1]:null};
+const xMaker=()=>curSrv==='main'?null:sidMaker(curSrv);
+const srvDoc=()=>curSrv==='main'?'server/main':'xs/'+curSrv,coDoc=()=>curSrv==='main'?'server/co':'xsco/'+curSrv;
+const chPath=id=>curSrv==='main'?'c-'+id:'c-x'+curSrv+'-'+id,sk=id=>curSrv==='main'?id:curSrv+'/'+id,vname=x=>String(x||'').split('/').pop();
+const pickCo=()=>ownerReal||(!!xMaker()&&xMaker()===myId());
+const siteBoss=()=>ownerReal||mainCo.includes(myId()),siteIsBoss=id=>!!id&&(id===webOwner()||mainCo.includes(id));
+const mSrv=()=>mainSrv||srv;
+const X_CH=[{id:'general',topic:'Say hi!'},{id:'memes',topic:'Funny stuff'},{id:'gaming',topic:'Games and clips'}];
+const X_RULES=['Be kind. No bullying, hate or mean jokes about people.','Keep it clean: no swearing, gross or scary stuff.','No spamming or flooding the chat.','Don’t share passwords, addresses or other private info.','Listen to the server owner and moderators.'];
+const SITE_RULES=['Keep the server friendly and safe for kids and teens.','No bad words or mean stuff in the server name, channels or rules.','Helper Bot 3000 always stays in your server to help keep it safe. You can change its settings, but you can’t remove it.','The Concord owner is in every server and can see, fix or delete anything.','A ban from the Concord owner counts in every server.','You’re in charge of your server: use timeouts and bans when someone breaks the rules.'];
 let coIds=[];const CO={id:'__co',name:'Co-owner',color:'#e89b0c',hoist:true,perms:{}};
 const isCo=id=>!!id&&coIds.includes(id)&&!isOwnerId(id),isBoss=id=>isOwnerId(id)||isCo(id);
-function reBoss(){isOwner=ownerReal||isCo(myId())}
-async function setCo(id,on){if(!ownerReal||!db||localMode)return;try{
-  if(!on)await db.doc('server/main').set({...srv,ownerId:uid});   // keep what they changed: re-save it as the owner
-  coIds=on?[...new Set([...coIds,id])].slice(0,50):coIds.filter(x=>x!==id);await db.doc('server/co').set({ids:coIds});reBoss();applySrv();onMod()}catch(e){showBanner('Could not save that: '+(e&&e.message||''))}}
+function reBoss(){isOwner=ownerReal||isCo(myId())||(!!xMaker()&&xMaker()===myId())}
+async function setCo(id,on){if(!pickCo()||!db||localMode)return;try{
+  if(!on)await db.doc(srvDoc()).set({...srv,ownerId:curSrv==='main'?uid:xMaker()});   // keep what they changed: re-save it as the owner
+  coIds=on?[...new Set([...coIds,id])].slice(0,50):coIds.filter(x=>x!==id);if(curSrv==='main')mainCo=coIds;await db.doc(coDoc()).set({ids:coIds});reBoss();applySrv();onMod()}catch(e){showBanner('Could not save that: '+(e&&e.message||''))}}
 function askCo(id){const n=dn(prof(id));if(isCo(id)){if(confirm('Take co-owner away from '+n+'?'))setCo(id,false);return}
   if(confirm('Make '+n+' a co-owner?\n\nThey can do almost everything you can: change the server, ban people, give roles and use owner powers in games.\n\nThey can’t ban you or pick other co-owners. You can take it away any time.'))setCo(id,true)}
 
@@ -932,11 +957,11 @@ const COSM={
 const OBBY_N={baby:'Baby',easy:'Easy',medium:'Medium',tricky:'Tricky',hard:'Hard'},WEEK_N={1:'Snooze',2:'Homework',3:'No School Monday'};
 const cosReq=r=>r.co?'Owner and co-owners only':r.w?r.w+' Bloxro win'+(r.w===1?'':'s'):r.b?'Beat the '+OBBY_N[r.b]+' obby':'Beat Misery week '+r.m+' ('+WEEK_N[r.m]+')';
 /* the tall hat only shows on the owner and co-owners, even if someone edits their own outfit */
-const wearAv=(id,av)=>av&&av.hat==='tall'&&!isBoss(id)?{...av,hat:'top'}:av;
-function cosOpen(r){if(!r||isOwner)return true;if(r.co)return false;const x=bxOf(myId());if(r.w)return x.w+(+((srv.winAdj||{})[myId()])||0)>=r.w;if(r.b)return x.b.includes(r.b);return (LS.get('snm',{}).w||[]).includes(r.m)||!!(me&&me.snm&&me.snm.w.includes(r.m))}
+const wearAv=(id,av)=>av&&av.hat==='tall'&&!siteIsBoss(id)?{...av,hat:'top'}:av;
+function cosOpen(r){if(!r||siteBoss())return true;if(r.co)return false;const x=bxOf(myId());if(r.w)return x.w+(+((mSrv().winAdj||{})[myId()])||0)>=r.w;if(r.b)return x.b.includes(r.b);return (LS.get('snm',{}).w||[]).includes(r.m)||!!(me&&me.snm&&me.snm.w.includes(r.m))}
 const hatC=a=>a.hc||'#2faa4a';
 const HATC=['#2faa4a','#ff3b3b','#2f7bff','#ffb21d','#8a5cff','#ff4fa3','#111318','#ffffff'];
-function cosHtml(d){const a=d.av;return `<p class="hint cosnote">${isOwner?'👑 You have owner powers, so everything is unlocked for you.':'Win Bloxro obbies and beat Sunday Night Misery weeks to unlock more.'}</p>`+Object.entries(COSM).map(([slot,[label,list]])=>`<label>${label}</label><div class="cos">${list.map(([id,n,i,r])=>{const ok=cosOpen(r);return `<button type="button" data-cos="${slot}" data-id="${id}" aria-pressed="${(a[slot]||'')===id}" ${ok?'':'disabled'}><i>${ok?i:'🔒'}</i><b>${n}</b>${ok?'':`<small>${cosReq(r)}</small>`}</button>`}).join('')}</div>${slot==='hat'&&['cap','beanie','party','wizard','phones'].includes(a.hat)?`<label>Hat color</label>${sw(HATC,hatC(a),'av.hc',1)}`:''}`).join('')}
+function cosHtml(d){const a=d.av;return `<p class="hint cosnote">${siteBoss()?'👑 You have owner powers, so everything is unlocked for you.':'Win Bloxro obbies and beat Sunday Night Misery weeks to unlock more.'}</p>`+Object.entries(COSM).map(([slot,[label,list]])=>`<label>${label}</label><div class="cos">${list.map(([id,n,i,r])=>{const ok=cosOpen(r);return `<button type="button" data-cos="${slot}" data-id="${id}" aria-pressed="${(a[slot]||'')===id}" ${ok?'':'disabled'}><i>${ok?i:'🔒'}</i><b>${n}</b>${ok?'':`<small>${cosReq(r)}</small>`}</button>`}).join('')}</div>${slot==='hat'&&['cap','beanie','party','wizard','phones'].includes(a.hat)?`<label>Hat color</label>${sw(HATC,hatC(a),'av.hc',1)}`:''}`).join('')}
 const FACE_SVG={
  '':'<circle cx="39" cy="20" r="2.4" fill="#222"/><circle cx="51" cy="20" r="2.4" fill="#222"/><path d="M38 27q7 5 14 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>',
  happy:'<circle cx="39" cy="19" r="2.6" fill="#222"/><circle cx="51" cy="19" r="2.6" fill="#222"/><path d="M37 25h16q-1 8-8 8t-8-8z" fill="#7a1230"/><path d="M38 25h14v2.4H38z" fill="#fff"/>',
@@ -971,9 +996,9 @@ function openSettings(t){
   renderSettings();$('#settings').classList.remove('hide');
 }
 function coBox(){if(!window.concordWeb)return '';const l=coIds.filter(id=>!isOwnerId(id));const can=Object.entries(profiles).filter(([id])=>id!==myId()&&!isOwnerId(id)&&!l.includes(id)&&!isBanned(id)).sort((a,b)=>dn(a[1]).localeCompare(dn(b[1])));
-  return `<div class="rolebox"><div class="chrow" style="grid-template-columns:auto 1fr"><i class="rcol" style="background:${CO.color}"></i><b>👑 Co-owner</b></div><div class="hint">Can do what the owner can: server settings, bans, roles, and owner powers in every game. They can’t ban the owner. ${ownerReal?'':'Only the owner can pick co-owners.'}</div>
-  ${l.map(id=>`<div class="frow">${avFor(prof(id)||anonP(id),'s')}<div class="fi"><b>${esc(dn(prof(id)||{display:'Someone'}))}</b></div>${ownerReal?`<div class="fa"><button type="button" class="sbtn red" data-corm="${esc(id)}">Remove</button></div>`:''}</div>`).join('')||'<div class="hint">Nobody yet.</div>'}
-  ${ownerReal&&can.length?`<div class="chrow" style="grid-template-columns:1fr auto;margin-top:8px"><select id="coPick" aria-label="Pick a member">${can.map(([id,p])=>`<option value="${esc(id)}">${esc(dn(p))} (@${esc(p.username||'')})</option>`).join('')}</select><button type="button" class="sbtn go" id="coAdd">Make co-owner</button></div>`:''}</div>`}
+  return `<div class="rolebox"><div class="chrow" style="grid-template-columns:auto 1fr"><i class="rcol" style="background:${CO.color}"></i><b>👑 Co-owner</b></div><div class="hint">Can do what the owner can: server settings, bans, roles, and owner powers in every game. They can’t ban the owner. ${pickCo()?'':'Only the owner can pick co-owners.'}</div>
+  ${l.map(id=>`<div class="frow">${avFor(prof(id)||anonP(id),'s')}<div class="fi"><b>${esc(dn(prof(id)||{display:'Someone'}))}</b></div>${pickCo()?`<div class="fa"><button type="button" class="sbtn red" data-corm="${esc(id)}">Remove</button></div>`:''}</div>`).join('')||'<div class="hint">Nobody yet.</div>'}
+  ${pickCo()&&can.length?`<div class="chrow" style="grid-template-columns:1fr auto;margin-top:8px"><select id="coPick" aria-label="Pick a member">${can.map(([id,p])=>`<option value="${esc(id)}">${esc(dn(p))} (@${esc(p.username||'')})</option>`).join('')}</select><button type="button" class="sbtn go" id="coAdd">Make co-owner</button></div>`:''}</div>`}
 /* Settings → Debug: why it says 5/5, 4/5... (everyone can see it) */
 const dbgAgo=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
 const dbgName=u=>{try{return new URL(u).host}catch(e){return u}};
@@ -1050,7 +1075,7 @@ function renderSettings(){
     <label>📎 Pictures in DMs</label><label class="swrow" style="margin-top:0!important"><span class="switch"><input type="checkbox" data-dmpics="1" ${sdraft.dmPics?'checked':''}><i></i></span><span><b>Allow pictures in DMs & group chats</b><small>Friends only. Pictures show blurry until tapped, and anyone can 🚩 report a bad one to you. You can’t approve these first because DMs are private.</small></span></label>
     <label>😳 “R U SURE?” picture</label><div class="chrow" style="grid-template-columns:64px 1fr auto"><div class="surethumb">${sdraft.sureImg&&picUrl(sdraft.sureImg)?`<img src="${picUrl(sdraft.sureImg)}" alt="">`:'😳'}</div><label class="sbtn" style="cursor:pointer;justify-self:start">Upload meme<input type="file" id="fSure" accept="image/png,image/jpeg,image/gif,image/webp" hidden></label>${sdraft.sureImg?'<button type="button" class="sbtn red" id="fSureRm">Remove</button>':'<span></span>'}</div><div class="hint" id="sureStat">Shows on the “R U SURE?” card when someone deletes a channel or leaves a group.</div>
     <label for="fRules">Rules</label><textarea id="fRules" maxlength="1500" placeholder="One rule per line, like:&#10;Be nice to everyone&#10;No real names&#10;No swearing" style="min-height:110px">${esc(sdraft.rules.join('\n'))}</textarea><div class="hint">One rule per line. Everyone sees them in 📜 rules, new members see them when they join, and Helper Bot 3000 shows them with !rules.</div>
-    <label>🤖 ${esc(botName())}</label><div class="rolebox"><div class="chrow" style="margin-bottom:6px"><span class="hint" style="margin:0;flex:none">Bot name</span><input type="text" id="fBotName" maxlength="32" value="${esc(sdraft.bot.name)}" placeholder="Helper Bot 3000"></div>${botPowerless()?'<div class="pun" style="font-size:13px">⚠️ The bot has no powers yet! Tap it in the member list and give it a role with Delete messages and Timeout members.</div>':''}<label class="perm"><input type="checkbox" data-bot="on" ${sdraft.bot.on?'checked':''}> Turn on the bot</label> <label class="perm"><input type="checkbox" data-bot="skip" ${sdraft.bot.skip?'checked':''}> Let the owner and mods skip the bot</label><div class="perms">${[['bad','Block bad words'],['spam','Block spam'],['info','Block personal info (phone, email, address)'],['links','Block links'],['caps','Block ALL CAPS']].map(([k,l])=>`<label class="perm"><input type="checkbox" data-botf="${k}" ${sdraft.bot.f[k]?'checked':''}> ${l}</label>`).join('')}</div>
+    <label>🤖 ${esc(botName())}</label><div class="rolebox"><div class="chrow" style="margin-bottom:6px"><span class="hint" style="margin:0;flex:none">Bot name</span><input type="text" id="fBotName" maxlength="32" value="${esc(sdraft.bot.name)}" placeholder="Helper Bot 3000"></div>${botPowerless()?'<div class="pun" style="font-size:13px">⚠️ The bot has no powers yet! Tap it in the member list and give it a role with Delete messages and Timeout members.</div>':''}${curSrv==='main'?`<label class="perm"><input type="checkbox" data-bot="on" ${sdraft.bot.on?'checked':''}> Turn on the bot</label>`:'<div class="hint">🤖 Helper Bot 3000 always stays in servers to keep them safe. You can change its settings below.</div>'} <label class="perm"><input type="checkbox" data-bot="skip" ${sdraft.bot.skip?'checked':''}> Let the owner and mods skip the bot</label><div class="perms">${[['bad','Block bad words'],['spam','Block spam'],['info','Block personal info (phone, email, address)'],['links','Block links'],['caps','Block ALL CAPS']].map(([k,l])=>`<label class="perm"><input type="checkbox" data-botf="${k}" ${sdraft.bot.f[k]?'checked':''}> ${l}</label>`).join('')}</div>
     <div class="chrow" style="margin-top:8px"><span class="hint" style="margin:0;flex:none">Extra blocked words</span><input type="text" id="fBotWords" maxlength="400" value="${esc(sdraft.bot.words.join(', '))}" placeholder="word1, word2"></div>
     <div class="chrow"><span class="hint" style="margin:0;flex:none">Strikes before a timeout</span><select id="fBotLim">${[2,3,4,5].map(n=>`<option ${sdraft.bot.limit===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
     <div class="hint">The bot only does what its roles allow. Give it a role with <b>Delete messages</b> to remove rule-breaking messages, <b>Timeout members</b> for timeouts (5 min, then 1 hour), and <b>Ban members</b> to ban anyone who keeps going after 2 timeouts. Tap Helper Bot 3000 in the member list to give it roles.</div>
@@ -1166,7 +1191,7 @@ async function saveServer(){
   const name=(sdraft.name||'').trim().slice(0,32)||'Concord';const chs=sdraft.channels.map(c=>({id:c.id,topic:(c.topic||'').trim().slice(0,90),slow:Math.max(0,Math.min(21600,+c.slow||0))}));const icon=sdraft.icon||'';const rules=sdraft.rules||[];const voice=(sdraft.voice||[]).map(v=>({id:v.id}));const cbVoice=!!sdraft.cbVoice;const gifs={on:!!sdraft.gifs.on,key:String(sdraft.gifs.key||'').trim().slice(0,64),rating:['g','pg','pg-13'].includes(sdraft.gifs.rating)?sdraft.gifs.rating:'g'};const media={max:MED_MAX.some(x=>x[0]===sdraft.media.max)?sdraft.media.max:'1m',show:MED_SHOW.some(x=>x[0]===sdraft.media.show)?sdraft.media.show:'m'};const dmPics=!!sdraft.dmPics;const av=!!sdraft.av;const ai={on:!!sdraft.ai.on};LS.set('aiKey',String(sdraft.ai.key||'').trim().slice(0,300));LS.set('aiModel',sdraft.ai.model);LS.set('aiCap',+sdraft.ai.cap||50);setTimeout(pushPresence,300);const sureImg=sdraft.sureImg||'';const bot={name:(sdraft.bot.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!sdraft.bot.skip,on:!!sdraft.bot.on,f:sdraft.bot.f,words:sdraft.bot.words,limit:sdraft.bot.limit};const rls=sdraft.roles.map(r=>({id:r.id,name:(r.name||'').trim().slice(0,24)||'role',color:r.color,perms:r.perms||{},pingable:!!r.pingable,hoist:!!r.hoist}));const ids=new Set(rls.map(r=>r.id));const members={};for(const [k,v] of Object.entries(srv.members||{})){const f=(v||[]).filter(x=>ids.has(x));if(f.length)members[k]=f}
   if(!db){srv={...srv,name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg,badges:(sdraft.badges||[]).slice(0,30)};LS.set('srv',{name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg});applySrv();return}
   const bdg=(sdraft.badges||[]).slice(0,30).map(b=>({id:String(b.id),e:String(b.e||'⭐').trim().slice(0,8)||'⭐',n:String(b.n||'').trim().slice(0,24)||'Badge',d:String(b.d||'').trim().slice(0,80),c:BADGE_COLS.includes(b.c)?b.c:BADGE_COLS[0],...(typeof b.img==='string'&&/^nimg_[\w]+$|^[\w-]{1,80}$/.test(b.img)&&b.img.length<300?{img:b.img}:{}),auto:BADGE_RULES.some(r=>r[0]===(b.auto||{}).k)?{k:b.auto.k,...(b.auto.v!=null?{v:b.auto.v}:{})}:{k:'none'}}));
-  try{await db.doc('server/main').set({name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg,badges:bdg,badgeGive:srv.badgeGive||{},gone:srv.gone||{},winAdj:srv.winAdj||{},ownerId:theOwner()||uid||null})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
+  try{await db.doc(srvDoc()).set({...(curSrv==='main'?{}:{emo:srv.emo||'',col:srv.col||'',made:srv.made||Date.now()}),name,channels:chs,icon,roles:rls,members,rules,bot,gifs,media,av,ai,voice,cbVoice,dmPics,sureImg,badges:bdg,badgeGive:srv.badgeGive||{},gone:srv.gone||{},winAdj:mSrv().winAdj||{},ownerId:curSrv==='main'?(theOwner()||uid||null):xMaker()})}catch(e){showBanner('Could not save server settings: '+(e&&e.message||''))}
 }
 async function saveProfile(){
   if(isBanned(myId()))return;
@@ -1188,10 +1213,10 @@ const ARCADE={
 const arcCard=(k,l)=>`<div class="gamecard ar" style="background:linear-gradient(160deg,${ARCADE[k].c},${ARCADE[k].d})"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice">${ARCADE[k].art}</svg><div class="gc"><b>${GAMES[k]}</b><small>${l.length?l.length+' playing now':'Multiplayer · '+ARCADE[k].t}</small><div class="gplayers">${l.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-arc="${k}">Play</button></div></div>`;
 function renderServerNav(){
   const bp=bloxPlayers(),sp=livePeers().filter(p=>p.s.where==='snm');$('#srvName').textContent=srv.name;
-  $('#chans').innerHTML=(rulesList().length?`<button class="ch" id="rulesBtn"><span class="hash">📜</span>rules</button>`:'')+`<div class="cat">Text channels</div>`+channels().map(c=>{
-    const list=cache[c.id]||[],last=list[list.length-1],un=c.id!==cur&&last&&last.ts>(seen[c.id]||0)&&!isMine(last);
-    const ments=c.id!==cur&&me?list.filter(m=>m.ts>(seen[c.id]||0)&&!isMine(m)&&mentions(m.t,m.a)).length:0;
-    return `<button class="ch ${c.id===cur&&!vview?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(voiceChs().length?`<div class="cat">Voice channels</div>`+voiceChs().map(v=>{const us=vcUsers(v.id);return `<button class="ch vch ${(mode==='server'&&vview===v.id)||V.vc===v.id?'on':''}" data-vc="${esc(v.id)}" title="${esc(voiceWhy()||'Join voice')}"><span class="hash">🔊</span>${esc(v.id)}${noVoice()?'<span class="novc" title="Voice doesn’t work on Chromebooks">🔇</span>':''}</button>`+(us.length?`<div class="vusers">${us.map(id=>{const p=prof(id)||anonP(id);return `<button class="vu ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'xs')}<span>${esc(dn(p))}</span></button>`}).join('')}</div>`:'')}).join(''):'')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
+  $('#chans').innerHTML=xsBar()+(rulesList().length?`<button class="ch" id="rulesBtn"><span class="hash">📜</span>rules</button>`:'')+`<div class="cat">Text channels</div>`+channels().map(c=>{
+    const list=cache[c.id]||[],last=list[list.length-1],un=c.id!==cur&&last&&last.ts>(seen[sk(c.id)]||0)&&!isMine(last);
+    const ments=c.id!==cur&&me?list.filter(m=>m.ts>(seen[sk(c.id)]||0)&&!isMine(m)&&mentions(m.t,m.a)).length:0;
+    return `<button class="ch ${c.id===cur&&!vview?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(voiceChs().length?`<div class="cat">Voice channels</div>`+voiceChs().map(v=>{const us=vcUsers(v.id);return `<button class="ch vch ${(mode==='server'&&vview===v.id)||V.vc===sk(v.id)?'on':''}" data-vc="${esc(v.id)}" title="${esc(voiceWhy()||'Join voice')}"><span class="hash">🔊</span>${esc(v.id)}${noVoice()?'<span class="novc" title="Voice doesn’t work on Chromebooks">🔇</span>':''}</button>`+(us.length?`<div class="vusers">${us.map(id=>{const p=prof(id)||anonP(id);return `<button class="vu ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'xs')}<span>${esc(dn(p))}</span></button>`}).join('')}</div>`:'')}).join(''):'')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
   +`<div class="cat">Games</div><div class="gamecard"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#7fd0ff"/><rect y="66" width="240" height="26" fill="#4caf50"/><rect x="18" y="52" width="26" height="14" fill="#ff5a4e"/><rect x="60" y="40" width="26" height="12" fill="#ffb21d"/><rect x="102" y="28" width="26" height="12" fill="#3ccf6e"/><rect x="146" y="40" width="40" height="8" fill="#ff2a2a"/><rect x="200" y="14" width="22" height="52" fill="#ffd23f"/><rect x="63" y="22" width="9" height="9" fill="#ffd7b0"/><rect x="62" y="31" width="11" height="9" fill="#2f7bff"/></svg><div class="gc"><b>Bloxro</b><small>${bp.length?bp.length+' playing now':'Multiplayer obby · nobody in yet'}</small><div class="gplayers">${bp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-play="1">Play Bloxro</button></div></div>`
   +`<div class="gamecard sn"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#2b2a5e"/><circle cx="120" cy="40" r="30" fill="#fff3c4"/><rect y="72" width="240" height="20" fill="#1a1026"/><g stroke="#1a1026" stroke-width="2.5"><circle cx="58" cy="44" r="21" fill="#ff4757"/><circle cx="58" cy="44" r="15" fill="#fff7e6"/><circle cx="44" cy="24" r="7" fill="#ffd23f"/><circle cx="72" cy="24" r="7" fill="#ffd23f"/><ellipse cx="184" cy="50" rx="25" ry="18" fill="#5fd35a"/><circle cx="171" cy="35" r="8" fill="#fff"/><circle cx="197" cy="35" r="8" fill="#fff"/></g><circle cx="52" cy="41" r="3" fill="#1a1026"/><circle cx="64" cy="41" r="3" fill="#1a1026"/><ellipse cx="58" cy="51" rx="6" ry="4" fill="#4a0f2a"/><circle cx="169" cy="36" r="3.5" fill="#1a1026"/><circle cx="195" cy="36" r="3.5" fill="#1a1026"/><ellipse cx="184" cy="56" rx="10" ry="6" fill="#4a0f2a"/><path d="M108 84l6-8 6 8zM122 76l6 8 6-8z" fill="#7cf25c"/></svg><div class="gc"><b>Sunday Night Misery</b><small>${sp.length?sp.length+' playing now':'Rhythm battles · 11 songs'}</small><div class="gplayers">${sp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-playsnm="1">Play</button></div></div>`+Object.keys(ARCADE).map(k=>arcCard(k,livePeers().filter(p=>p.s.where===k))).join('');
   document.querySelectorAll('[data-arcn]').forEach(e=>{const n=livePeers().filter(p=>p.s.where===e.dataset.arcn).length;e.textContent=n;e.classList.toggle('hide',!n)});
@@ -1200,10 +1225,10 @@ function renderServerNav(){
 }
 $('#chans').addEventListener('click',e=>{if(e.target.closest('#rulesBtn')){openRules();return}const vu=e.target.closest('[data-vu][data-prof]');if(vu){openProfile(vu.dataset.prof);return}const vc=e.target.closest('[data-vc]');if(vc){joinVc(vc.dataset.vc);return}if(e.target.closest('#apprBtn')){openApprovals();return}if(e.target.closest('[data-play]')){launch();return}if(e.target.closest('[data-playsnm]')){launchSnm();return}const ar=e.target.closest('[data-arc]');if(ar){launchArc(ar.dataset.arc);return}const b=e.target.closest('[data-ch]');if(b)switchCh(b.dataset.ch)});
 function switchCh(id){if(!channels().find(c=>c.id===id))id=channels()[0].id;cur=id;vview='';LS.set('ch',cur);cancelEdit();if(!cache[cur])cache[cur]=[];markSeen();app.classList.remove('shownav');mode='server';setHeader();renderChans();renderFeed(true);pushPresence()}
-function markSeen(){const l=cache[cur]||[];seen[cur]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
+function markSeen(){const l=cache[cur]||[];seen[sk(cur)]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
 const CONCORD_LOGO=$('#homeBtn').innerHTML;
 function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`:CONCORD_LOGO}
-function applySrv(){try{if(G)G.refresh()}catch(_){}$('#homeBtn').innerHTML=srvIcon(srv.icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=srv.name;syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
+function applySrv(){try{if(G)G.refresh()}catch(_){}$('#homeBtn').innerHTML=srvIcon(mSrv().icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=mSrv().name;renderRailSrvs();syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
 /* ---------- roles & moderation ---------- */
 const SLOWS=[[0,'Off'],[5,'5s'],[10,'10s'],[30,'30s'],[60,'1m'],[300,'5m'],[900,'15m'],[3600,'1h']];
@@ -1223,16 +1248,16 @@ function rUSure(what,onYes){const old=$('#sure');if(old)old.remove();const u=srv
    Spend them in Settings → 🪙 Shop on borders around your profile picture. The owner gets everything free. */
 const TK_EVERY=300,TK_GIVE=5;let lastAct=Date.now(),tkT=0;
 ['keydown','pointerdown','pointermove','touchstart','wheel'].forEach(k=>addEventListener(k,()=>{lastAct=Date.now()},{passive:true,capture:true}));
-const myTk=()=>me?me.tk||0:0,ownsBd=id=>isOwner||(me&&(me.bdo||[]).includes(id));
+const myTk=()=>me?me.tk||0:0,ownsBd=id=>siteBoss()||(me&&(me.bdo||[]).includes(id));
 function setMine(ch){if(!me)return;Object.assign(me,ch);if(draft)Object.assign(draft,ch);LS.set('me',me);clearTimeout(tkT);tkT=setTimeout(()=>saveProfile(),800);renderMe();if(!$('#settings').classList.contains('hide')&&tab==='shop')renderSettings()}
 setInterval(()=>{if(!me||!inGame(where)||document.visibilityState!=='visible'||Date.now()-lastAct>60000)return;const n=(LS.get('tkSec',0)||0)+1;
   if(n>=TK_EVERY){LS.set('tkSec',0);setMine({tk:myTk()+TK_GIVE});showBanner('🪙 +'+TK_GIVE+' tokens for playing 5 minutes! Spend them in Settings → 🪙 Shop.')}else LS.set('tkSec',n);
   const sb=$('#tkBar');if(sb)sb.style.width=Math.round(Math.min(n,TK_EVERY)/TK_EVERY*100)+'%'},1000);
 function shopHtml(){const sec=LS.get('tkSec',0)||0,left=Math.ceil((TK_EVERY-sec)/60);
   return `<div class="shophead"><div><small>Your tokens</small><br><b>🪙 ${myTk()}</b></div><div style="flex:1"><div class="hint" style="margin:0 0 6px">Play any game for 5 minutes to get <b>${TK_GIVE} tokens</b>. Next ones in about ${left} min of playing.</div><div class="bar"><i id="tkBar" style="width:${Math.round(sec/TK_EVERY*100)}%"></i></div></div></div>
-  <label>🖼 Profile picture borders</label><div class="hint" style="margin-top:0">They show around your picture everywhere: chat, members list and your profile.${isOwner?' 👑 You’re the owner, so they’re all free.':''}</div>
+  <label>🖼 Profile picture borders</label><div class="hint" style="margin-top:0">They show around your picture everywhere: chat, members list and your profile.${siteBoss()?' 👑 You’re the owner, so they’re all free.':''}</div>
   <div class="bshop"><div class="bitem ${!me.bd?'on':''}">${avFor({...me,bd:''})}<b>No border</b><small>Free</small><button type="button" class="sbtn" data-beq="">${!me.bd?'✓ Using':'Use'}</button></div>${Object.entries(BORDERS).map(([id,b])=>{const own=ownsBd(id),on=me.bd===id;
-    return `<div class="bitem ${on?'on':''}">${avFor({...me,bd:id})}<b>${esc(b.n)}${b.a?' ✨':''}</b><small>${own?(isOwner&&!(me.bdo||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+b.p}</small>${own?`<button type="button" class="sbtn ${on?'':'go'}" data-beq="${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-bbuy="${id}" ${myTk()<b.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`}
+    return `<div class="bitem ${on?'on':''}">${avFor({...me,bd:id})}<b>${esc(b.n)}${b.a?' ✨':''}</b><small>${own?(siteBoss()&&!(me.bdo||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+b.p}</small>${own?`<button type="button" class="sbtn ${on?'':'go'}" data-beq="${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-bbuy="${id}" ${myTk()<b.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`}
 $('#tabBody').addEventListener('click',e=>{const b=e.target.closest('[data-bbuy]');if(b){const id=b.dataset.bbuy,x=BORDERS[id];if(!x||ownsBd(id))return;if(myTk()<x.p){showBanner('Not enough tokens yet. Keep playing!');return}
     if(!confirm('Buy the '+x.n+' border for '+x.p+' tokens?'))return;setMine({tk:myTk()-x.p,bdo:[...new Set([...(me.bdo||[]),id])],bd:id});showBanner('🖼 You got the '+x.n+' border!');return}
   const q=e.target.closest('[data-beq]');if(q){const id=q.dataset.beq;if(id&&!ownsBd(id))return;setMine({bd:id})}});
@@ -1245,7 +1270,7 @@ async function badgePic(file){if(file.type==='image/gif'){if(file.size>262144)th
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!assets)throw new Error('Uploads aren’t available here.');return (await assets.upload(blob,{w:S,h:S,png:1})).id}
 function bxOf(id){if(id===myId()){try{return {w:LS.get('wins',0),b:Object.keys(LS.get('beat',{}))}}catch(_){}}const p=prof(id);return p&&p.bx||{w:0,b:[]}}
 function badgeAuto(b,id){const a=b.auto||{};if(!a.k||a.k==='none'||!prof(id)&&id!==myId())return false;
-  if(a.k==='wins')return bxOf(id).w+(+((srv.winAdj||{})[id])||0)>=Math.max(1,+a.v||1);
+  if(a.k==='wins')return bxOf(id).w+(+((mSrv().winAdj||{})[id])||0)>=Math.max(1,+a.v||1);
   if(a.k==='beat')return bxOf(id).b.includes(a.v);
   if(a.k==='days'){const p=id===myId()?me:prof(id);return !!p&&Date.now()-(p.since||Date.now())>=Math.max(0,+a.v||0)*864e5}
   if(a.k==='role')return rolesOf(id).some(r=>r.id===a.v);
@@ -1268,7 +1293,7 @@ const nameColor=(id,fallback)=>{const r=rolesOf(id).find(r=>r.color);return r?r.
 const modDocs={};
 function punOf(id){
   if(!id||isOwnerId(id))return null;let best=null;
-  for(const [actor,d] of Object.entries(modDocs)){const a=d&&d.acts&&d.acts[id];if(!a||typeof a.ts!=='number')continue;
+  for(const [actor,d] of Object.entries(modDocs)){const ac=d&&d.acts||{};let a=ac[curSrv==='main'?id:curSrv+'|'+id];if(curSrv!=='main'&&siteIsBoss(actor)&&ac[id]&&ac[id].k==='ban'&&(!a||ac[id].ts>a.ts))a=ac[id];if(!a||typeof a.ts!=='number')continue;
     if(isCo(id)&&!isOwnerId(actor)||isMod(id)&&!isBoss(actor))continue;
     const ok=a.k==='ban'?hasPerm(actor,'ban'):a.k==='to'?hasPerm(actor,'timeout'):isMod(actor);if(!ok)continue;
     if(!best||a.ts>best.ts)best={...a,by:actor}}
@@ -1280,14 +1305,14 @@ function punOf(id){
 const isBanned=id=>{const p=punOf(id);return !!p&&p.k==='ban'};
 const hiddenMsg=m=>{const p=punOf(m.a);return !!p&&m.ts>=p.ts&&(p.k==='ban'||m.ts<=p.until)};
 async function modAct(target,act){
-  const mine=modDocs[myId()]||{acts:{}};const acts={...(mine.acts||{})};acts[target]={...act,ts:Date.now()};
+  const mine=modDocs[myId()]||{acts:{}};const acts={...(mine.acts||{})};acts[curSrv==='main'?target:curSrv+'|'+target]={...act,ts:Date.now()};
   modDocs[myId()]={acts};onMod();
   if(db&&!localMode){try{await db.doc('mod/'+myId()).set({acts})}catch(e){showBanner('Could not save that: '+(e&&e.message||''))}}
 }
-function adjWins(id,d){if(!isOwner)return;const w={...(srv.winAdj||{})};w[id]=(+w[id]||0)+d;if(!w[id])delete w[id];saveSrvPatch({winAdj:w})}
+function adjWins(id,d){if(!siteBoss())return;const w={...(mSrv().winAdj||{})};w[id]=(+w[id]||0)+d;if(!w[id])delete w[id];mainSrv={...mSrv(),winAdj:w};if(curSrv==='main')srv=mainSrv;applySrv();if(db&&!localMode)db.doc('server/main').update({winAdj:w}).catch(e=>showBanner('Could not update wins: '+(e&&e.message||'')))}
 async function saveSrvPatch(patch){
   srv={...srv,...patch};applySrv();
-  if(db&&!localMode){try{await db.doc('server/main').update(patch)}catch(e){showBanner('Could not update the server: '+(e&&e.message||''))}}
+  if(db&&!localMode){try{await db.doc(srvDoc()).update(patch)}catch(e){showBanner('Could not update the server: '+(e&&e.message||''))}}
   else LS.set('srv',{name:srv.name,channels:srv.channels,icon:srv.icon,roles:srv.roles,members:srv.members});
 }
 function toggleRole(uid2,rid2){const mem={...(srv.members||{})};const cur2=mem[uid2]||[];mem[uid2]=cur2.includes(rid2)?cur2.filter(x=>x!==rid2):[...cur2,rid2];saveSrvPatch({members:mem})}
@@ -1307,9 +1332,9 @@ function modActs(id){
   if(id===myId()||isOwnerId(id))return (isOwner&&id===myId()&&badges().length)?`<div class="sec"><h3>🏅 Give badges</h3><div class="rtog btog">${badges().map(b=>{const on=(((srv.badgeGive||{})[id])||[]).includes(b.id);return `<button type="button" data-tbdg="${esc(b.id)}" class="${on?'on':''}">${bIcon(b)} ${esc(b.n)}${on?' ✓':badgeAuto(b,id)?' ⚡':''}</button>`}).join('')}</div></div>`:'';const p=punOf(id);let h='';
   if(isOwner&&roles().length){const mine2=(srv.members&&srv.members[id])||[];h+=`<div class="sec"><h3>Give roles</h3><div class="rtog">${roles().map(r=>`<button type="button" data-trole="${esc(r.id)}" class="${mine2.includes(r.id)?'on':''}"><i style="background:${esc(r.color)}"></i>${esc(r.name)}${mine2.includes(r.id)?' ✓':''}</button>`).join('')}</div></div>`}
   if(id===BOT)return h;
-  if(ownerReal&&prof(id)&&window.concordWeb)h=`<div class="sec"><h3>👑 Co-owner</h3><button type="button" class="sbtn ${isCo(id)?'red':'go'}" data-co="1">${isCo(id)?'Take away co-owner':'Make co-owner'}</button><div class="hint" style="margin:6px 0 0">Co-owners get your powers, in chat and in the games. They can’t ban you or pick co-owners.</div></div>`+h;
+  if(pickCo()&&prof(id)&&window.concordWeb)h=`<div class="sec"><h3>👑 Co-owner</h3><button type="button" class="sbtn ${isCo(id)?'red':'go'}" data-co="1">${isCo(id)?'Take away co-owner':'Make co-owner'}</button><div class="hint" style="margin:6px 0 0">Co-owners get your powers, in chat and in the games. They can’t ban you or pick co-owners.</div></div>`+h;
   if(isOwner&&prof(id)&&badges().length){const giv=((srv.badgeGive||{})[id])||[];h+=`<div class="sec"><h3>🏅 Give badges</h3><div class="rtog btog">${badges().map(b=>{const on=giv.includes(b.id),auto=badgeAuto(b,id);return `<button type="button" data-tbdg="${esc(b.id)}" class="${on?'on':''}" title="${esc(ruleText(b))}">${bIcon(b)} ${esc(b.n)}${on?' ✓':auto?' ⚡':''}</button>`}).join('')}</div><div class="hint" style="margin:6px 0 0">✓ = you gave it. ⚡ = they earned it automatically.</div></div>`}
-  if(isOwner&&prof(id)){const wa=+((srv.winAdj||{})[id])||0;h+=`<div class="sec"><h3>🏆 Bloxro wins</h3><div class="modrow"><button type="button" class="sbtn" data-pwadj="-1">− Remove a win</button><button type="button" class="sbtn go" data-pwadj="1">+ Add a win</button></div><div class="hint" style="margin:6px 0 0">Owner bonus so far: ${wa>0?'+':''}${wa} ${Math.abs(wa)===1?'win':'wins'}. It’s added to the wins they earn by playing.</div></div>`}
+  if(siteBoss()&&prof(id)){const wa=+((mSrv().winAdj||{})[id])||0;h+=`<div class="sec"><h3>🏆 Bloxro wins</h3><div class="modrow"><button type="button" class="sbtn" data-pwadj="-1">− Remove a win</button><button type="button" class="sbtn go" data-pwadj="1">+ Add a win</button></div><div class="hint" style="margin:6px 0 0">Owner bonus so far: ${wa>0?'+':''}${wa} ${Math.abs(wa)===1?'win':'wins'}. It’s added to the wins they earn by playing.</div></div>`}
   if(isOwner&&prof(id))h+=`<div class="sec"><h3>Member list</h3><button type="button" class="sbtn" data-gone="1">🧹 Remove from member list</button><div class="hint" style="margin:6px 0 0">For old or extra accounts. They show up again if they come back online.</div></div>`;
   const free=ownerReal||(isOwner?!isCo(id):!isMod(id)),canTo=hasPerm(myId(),'timeout')&&free,canBan=hasPerm(myId(),'ban')&&free;
   if(canTo||canBan){h+='<div class="sec"><h3>Moderation</h3>';
@@ -1369,7 +1394,7 @@ async function uploadImg(file,w,h,maxGif,onProg){maxGif=maxGif||(hasPerm(myId(),
 /* ---------- Helper Bot 3000 + rules ---------- */
 const BOT='helperbot3000';
 const BOTP=Object.assign(normP({username:'helperbot3000',display:'Helper Bot 3000',color:'#5865f2',banner:'#2f7bff',bio:'Beep boop! I keep this server safe and friendly. Type !help to see what I can do.'}),{_id:BOT,bot:1,since:1797638400000});
-const botCfg=()=>{const b=srv.bot||{};return {name:String(b.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!b.skip,on:b.on!==false,f:{bad:1,spam:1,info:1,links:0,caps:0,...(b.f||{})},words:Array.isArray(b.words)?b.words:[],limit:Math.min(5,Math.max(2,+b.limit||3))}};
+const botCfg=()=>{const b=srv.bot||{};return {name:String(b.name||'').trim().slice(0,32)||'Helper Bot 3000',skip:!!b.skip,on:curSrv!=='main'||b.on!==false,f:{bad:1,spam:1,info:1,links:0,caps:0,...(b.f||{})},words:Array.isArray(b.words)?b.words:[],limit:Math.min(5,Math.max(2,+b.limit||3))}};
 const botCan=p=>botCfg().on&&hasPerm(BOT,p);
 const botName=()=>botCfg().name;
 const botUser=()=>botName().toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20)||'helperbot3000';
@@ -1528,7 +1553,7 @@ const AI_SYS=`You are Claude, an AI assistant made by Anthropic, chatting inside
 function aiScan(ch){if(!aiReady())return;for(const m of cache[ch]||[]){if(m.ai||aiDone.has(m.id)||m.ts<aiStart-10000||!aiAsks(m.t))continue;aiDone.add(m.id);if(!aiAllowed(m.a)||isBanned(m.a)||hiddenMsg(m))continue;if((cache[ch]||[]).some(x=>x.ai&&x.re===m.id))continue;aiRun(ch,m)}}
 async function aiPost(ch,re,text){if((cache[ch]||[]).some(x=>x.ai&&x.re===re))return;const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:'Claude',c:'#d97757',t:String(text).slice(0,2000),ts:Date.now(),ai:1,re};if(!cache[ch])cache[ch]=[];
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
-  try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(e){showBanner('🤖 Could not post Claude’s reply.')}}
+  try{await db.doc(chPath(ch)+'/'+m.id).set(m)}catch(e){showBanner('🤖 Could not post Claude’s reply.')}}
 async function aiRun(ch,m){
   const who=dn(prof(m.a)||anonP(m.a,m.n));
   if(aiCount()>=aiCap()){aiPost(ch,m.id,`😴 I’ve answered ${aiCap()} questions today, so I’m taking a nap. Ask me again tomorrow!`);return}
@@ -1636,7 +1661,7 @@ async function sendGif(g){
   const ch=cur;if(!cache[ch])cache[ch]=[];if(!slowOk(ch))return;
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:'',gif:{u:g.u,w:g.w,h:g.h,t:g.t},ts:Date.now()};
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
-  try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('GIF did not send: '+(err&&err.message||''))}
+  try{await db.doc(chPath(ch)+'/'+m.id).set(m)}catch(err){showBanner('GIF did not send: '+(err&&err.message||''))}
 }
 const dmSeenImg=new Set(),repDone=new Set(LS.get('repDone',[]));
 const AV_RE=/^(video\/(mp4|webm|quicktime|ogg)|audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|ogg|wav|x-wav|wave|webm|flac|x-flac))$/;
@@ -1745,14 +1770,14 @@ async function sendMsg(ch,text,fromGame,extra){
   text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend()||!slowOk(ch))return;if(!cache[ch])cache[ch]=[];
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:text,ts:Date.now(),...(extra||{})};if(fromGame)m.g=1;
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
-  try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
+  try{await db.doc(chPath(ch)+'/'+m.id).set(m)}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
 }
 async function editMsg(ch,m,text){text=text.trim().slice(0,1000);if(!text||!canSend())return;
   if(localMode||!db){m.t=text;m.e=Date.now();saveLocal();onData(ch);return}
-  try{await db.doc('c-'+ch+'/'+m.id).update({t:text,e:Date.now()})}catch(err){showBanner('Could not edit that message.')}}
+  try{await db.doc(chPath(ch)+'/'+m.id).update({t:text,e:Date.now()})}catch(err){showBanner('Could not edit that message.')}}
 async function delMsg(ch,id){
   if(localMode||!db){cache[ch]=cache[ch].filter(m=>m.id!==id);saveLocal();onData(ch);return}
-  try{await db.doc('c-'+ch+'/'+id).delete()}catch(err){showBanner('Could not delete that message.')}}
+  try{await db.doc(chPath(ch)+'/'+id).delete()}catch(err){showBanner('Could not delete that message.')}}
 function saveLocal(){LS.set('local',cache)}
 
 const ta=$('#msg');
@@ -1807,7 +1832,7 @@ function syncSubs(){
 }
 function subscribe(id){
   const t=setTimeout(()=>showBanner('Still connecting to chat…'),10000);
-  try{return db.collection('c-'+id).orderBy('ts','desc').limit(100).onSnapshot(snap=>{clearTimeout(t);if($('#banner').textContent.startsWith('Still'))$('#banner').classList.add('hide');cache[id]=snap.docs.map(d=>({...d.data(),id:d.id}));onData(id)},err=>{clearTimeout(t);showBanner('Chat could not load: '+(err&&err.message||'unknown error'))})||true}
+  try{return db.collection(chPath(id)).orderBy('ts','desc').limit(100).onSnapshot(snap=>{clearTimeout(t);if($('#banner').textContent.startsWith('Still'))$('#banner').classList.add('hide');cache[id]=snap.docs.map(d=>({...d.data(),id:d.id}));onData(id)},err=>{clearTimeout(t);showBanner('Chat could not load: '+(err&&err.message||'unknown error'))})||true}
   catch(err){clearTimeout(t);showBanner('Chat could not load.');return true}
 }
 function startLocal(why){localMode=true;if(typeof claude==='undefined'){ownerReal=isOwner=true;const ls=LS.get('srv',null);srv={...srv,...(ls||{}),ownerId:myId()};applySrv()}const saved=LS.get('local',null);if(saved)Object.keys(saved).forEach(k=>{if(Array.isArray(saved[k]))cache[k]=saved[k]});showBanner(why);channels().forEach(c=>onData(c.id));if(!me)openSettings()}
@@ -1819,14 +1844,17 @@ async function initDb(){
   if(localMode){localMode=false;$('#banner').classList.add('hide')}
   let ownerFixed=false;
   db.doc('server/main').onSnapshot(snap=>{
-    if(snap.exists){srv={name:'Concord',channels:DEFAULT_CH,ownerId:null,...snap.data()}}
+    if(snap.exists){mainSrv={name:'Concord',channels:DEFAULT_CH,ownerId:null,...snap.data()};if(curSrv==='main')srv=mainSrv}
     else if(!(snap.metadata&&snap.metadata.fromCache)&&ownerReal&&uid){db.doc('server/main').set({name:'Concord',channels:DEFAULT_CH,ownerId:uid}).catch(()=>{})}
-    if(snap.exists&&ownerReal&&uid&&srv.ownerId!==uid&&!ownerFixed){ownerFixed=true;db.doc('server/main').update({ownerId:uid}).catch(()=>{})}
-    applySrv();
+    if(snap.exists&&ownerReal&&uid&&mainSrv&&mainSrv.ownerId!==uid&&!ownerFixed){ownerFixed=true;db.doc('server/main').update({ownerId:uid}).catch(()=>{})}
+    if(curSrv==='main')applySrv();else renderRailSrvs();
   },()=>applySrv());
-  if(window.concordWeb)db.doc('server/co').onSnapshot(snap=>{const d=snap.exists&&snap.data();coIds=d&&Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];
-    const was=LS.get('wasCo',false);reBoss();const now=isCo(myId());if(now!==was&&!(snap.metadata&&snap.metadata.fromCache)){LS.set('wasCo',now);showBanner(now?'👑 You’re a co-owner now! Look for the 👑 button in the games and Server settings in ⚙️.':'You’re not a co-owner anymore.')}
+  if(window.concordWeb)db.doc('server/co').onSnapshot(snap=>{const d=snap.exists&&snap.data();mainCo=d&&Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];if(curSrv==='main')coIds=mainCo;
+    const was=LS.get('wasCo',false);reBoss();const now=mainCo.includes(myId())&&!ownerReal;if(now!==was&&!(snap.metadata&&snap.metadata.fromCache)){LS.set('wasCo',now);showBanner(now?'👑 You’re a co-owner now! Look for the 👑 button in the games and Server settings in ⚙️.':'You’re not a co-owner anymore.')}
     applySrv();onMod()},()=>{});
+  db.collection('xs').onSnapshot(snap=>{allSrvs={};snap.docs.forEach(d=>{const v=d.data();if(v&&!v.deleted&&sidMaker(d.id))allSrvs[d.id]={...v,_id:d.id}});
+    if(curSrv!=='main'&&!allSrvs[curSrv]&&!(snap.metadata&&snap.metadata.fromCache)&&snap.docs.length)switchServer('main');renderRailSrvs()},()=>{});
+  if(curSrv!=='main')openX(curSrv);
   let pTimer=setTimeout(()=>{if(!profilesReady){profilesReady=true;if(!me)openSettings()}},10000);
   db.collection('profiles').onSnapshot(snap=>{
     Object.keys(profiles).forEach(k=>delete profiles[k]);
@@ -1855,7 +1883,7 @@ function pushPresence(){
   lastPush=now;try{room.presence(presenceObj())}catch(e){}
 }
 let lastTypingPing=0;
-function typingPing(){const n=Date.now();if(n-lastTypingPing<2500)return;lastTypingPing=n;typing={ch:mode==='dm'?'dm:'+dmWith:mode==='group'?'g:'+grpWith:cur,ts:n};pushPresence()}
+function typingPing(){const n=Date.now();if(n-lastTypingPing<2500)return;lastTypingPing=n;typing={ch:mode==='dm'?'dm:'+dmWith:mode==='group'?'g:'+grpWith:sk(cur),ts:n};pushPresence()}
 function norm(p){const s=p.state||p.presence||p.data||p.value||{};if(s&&!s.id)s.id=s.cid;return {s,you:!!(p.you||p.self||p.isSelf||p.isYou)||s.cid===cid}}
 function livePeers(){
   const out=[],ids=new Set();
@@ -1864,26 +1892,26 @@ function livePeers(){
 }
 function renderMembers(){
   if(mode==='group'&&groups()[grpWith]){const g=groups()[grpWith];$('#members').innerHTML=`<div class="cat">Members — ${g.mem.length}</div>`+g.mem.map(id=>{const p=prof(id)||anonP(id),st=statusOf(id);return `<button class="mem ${st==='offline'?'off':''}" data-prof="${esc(id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b style="color:${esc(p.color)}">${esc(dn(p))}${id===g.cr?' 👑':''}${id===myId()?'<span class="you">you</span>':''}</b><small>${roomUsers('g',g.gk).includes(id)?'<span style="color:#23a55a">📞 In the call</span>':esc('@'+p.username)}</small></div></button>`}).join('');return}
-  const lp=livePeers().filter(p=>p.s.status!=='invisible'||inGame(p.s.where));
+  const lp=livePeers().filter(p=>(p.s.status!=='invisible'||inGame(p.s.where))&&inSrv(p.s.id));
   const rows=[];
   if(me)rows.push({id:myId(),s:presenceObj(),you:true});
   lp.forEach(p=>rows.push({id:p.s.id,s:p.s}));
   const online=new Set(rows.map(r=>r.id));
   const gone=srv.gone||{},MONTH=30*24*3600e3;
-  const off=Object.entries(profiles).filter(([id,p])=>{if(online.has(id)||isBanned(id))return false;if(isOwnerId(id))return true;if(gone[id]&&gone[id]>=(p.seen||0))return false;return Date.now()-(p.seen||p.since||0)<MONTH}).map(([id])=>({id,off:true}));
+  const off=Object.entries(profiles).filter(([id,p])=>{if(online.has(id)||isBanned(id)||!inSrv(id))return false;if(isOwnerId(id))return true;if(gone[id]&&gone[id]>=(p.seen||0))return false;return Date.now()-(p.seen||p.since||0)<MONTH}).map(([id])=>({id,off:true}));
   const nameN={};[...rows.map(r=>r.id),...off.map(r=>r.id)].forEach(id=>{const k=dn(prof(id)||{}).toLowerCase();nameN[k]=(nameN[k]||0)+1});const dupN=id=>nameN[dn(prof(id)||{}).toLowerCase()]>1;
   const byOwner=(a,b)=>(isOwnerId(b.id)-isOwnerId(a.id));
   const game=rows.filter(r=>r.s.where==='bloxro').sort(byOwner);const game2=rows.filter(r=>r.s.where==='snm').sort(byOwner);let chat=rows.filter(r=>!inGame(r.s.where)).sort(byOwner);
   const hgroups=[CO,...roles()].filter(r=>r.hoist).map(r=>({r,list:[]}));for(const g of hgroups){g.list=chat.filter(x=>{const h=rolesOf(x.id).find(y=>y.hoist);return h&&h.id===g.r.id});}chat=chat.filter(x=>!rolesOf(x.id).some(y=>y.hoist));
   const row=r=>{const p=prof(r.id)||normP({name:r.s&&r.s.name,color:r.s&&r.s.color});const st=r.off?'offline':inGame(r.s.where)?'game':(r.you&&me.status==='invisible'?'invisible':r.s.status||'online');
-    const sub=r.off?(dupN(r.id)?`<small>@${esc(p.username)}</small>`:''):dupN(r.id)?`<small>@${esc(p.username)}</small>`:inGame(r.s.where)?'<small class="g">Playing '+GAMES[r.s.where]+'</small>':(r.you?V.vc:r.s.vc)?`<small style="color:#23a55a">🔊 In ${esc(r.you?V.vc:r.s.vc)}</small>`:(r.you?V.gc:r.s.gc)?'<small style="color:#23a55a">📞 In a call</small>':`<small>${esc(p.cstat||(r.s.ch?'in #'+r.s.ch:'Online'))}</small>`;
+    const sub=r.off?(dupN(r.id)?`<small>@${esc(p.username)}</small>`:''):dupN(r.id)?`<small>@${esc(p.username)}</small>`:inGame(r.s.where)?'<small class="g">Playing '+GAMES[r.s.where]+'</small>':(r.you?V.vc:r.s.vc)?`<small style="color:#23a55a">🔊 In ${esc(vname(r.you?V.vc:r.s.vc))}</small>`:(r.you?V.gc:r.s.gc)?'<small style="color:#23a55a">📞 In a call</small>':`<small>${esc(p.cstat||(r.s.ch?'in #'+r.s.ch:'Online'))}</small>`;
     return `<button class="mem ${r.off?'off':''}" data-prof="${esc(r.id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b style="color:${esc(nameColor(r.id,'inherit'))}">${esc(dn(p))}${isOwnerId(r.id)?' '+CROWN:''}${punOf(r.id)?' ⏱':''}${r.you?'<span class="you">you</span>':''}</b>${sub}</div></button>`};
   const botRow=botCfg().on?`<div class="cat">Bots — ${aiOn()?2:1}</div><button class="mem" data-prof="${BOT}" style="width:100%;text-align:left">${avFor(BOTP,'s','online')}<div><b style="color:${esc(nameColor(BOT,'inherit'))}">${esc(botName())} <span class="bottag">✓ BOT</span></b><small>${botPowerless()?'⚠️ Needs a role to moderate':'Keeping things safe'}</small></div></button>`:'';
   $('#members').innerHTML=botRow+aiRowHtml(!!botRow)+(game.length?`<div class="cat">In Bloxro — ${game.length}</div>`+game.map(row).join(''):'')+(game2.length?`<div class="cat">In Sunday Night Misery — ${game2.length}</div>`+game2.map(row).join(''):'')+Object.keys(ARCADE).map(k=>{const l=rows.filter(r=>r.s.where===k).sort(byOwner);return l.length?`<div class="cat">In ${GAMES[k]} — ${l.length}</div>`+l.map(row).join(''):''}).join('')+hgroups.filter(g=>g.list.length).map(g=>`<div class="cat"><i class="rdot" style="background:${esc(g.r.color)}"></i>${esc(g.r.name)} — ${g.list.length}</div>`+g.list.map(row).join('')).join('')+`<div class="cat">Online — ${chat.length}</div>`+chat.map(row).join('')+(off.length?`<div class="cat">Offline — ${off.length}</div>`+off.sort(byOwner).map(row).join(''):'')+(room?'':'<div class="cat" style="font-weight:400">Live presence connects when the page is opened on claude.ai.</div>');
 }
 $('#members').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
 function renderTyping(){
-  const n=Date.now();const ty=livePeers().filter(p=>p.s.typing&&(mode==='group'?p.s.typing.ch==='g:'+grpWith&&grpHas(grpWith,p.s.id):mode==='dm'?p.s.id===dmWith&&p.s.typing.ch==='dm:'+myId():mode==='server'&&p.s.typing.ch===cur)&&n-p.s.typing.ts<5000&&!inGame(p.s.where)).map(p=>dn(prof(p.s.id))||p.s.name);
+  const n=Date.now();const ty=livePeers().filter(p=>p.s.typing&&(mode==='group'?p.s.typing.ch==='g:'+grpWith&&grpHas(grpWith,p.s.id):mode==='dm'?p.s.id===dmWith&&p.s.typing.ch==='dm:'+myId():mode==='server'&&p.s.typing.ch===sk(cur))&&n-p.s.typing.ts<5000&&!inGame(p.s.where)).map(p=>dn(prof(p.s.id))||p.s.name);
   const aiT=mode==='server'&&(aiThink===cur||livePeers().some(p=>p.s.ait===cur));
   $('#typing').innerHTML=(ty.length?`<b>${ty.slice(0,3).map(esc).join(', ')}</b> ${ty.length>1?'are':'is'} typing…`:'')+(aiT?`${ty.length?' · ':''}<b style="color:#d97757">Claude</b> is thinking…`:'');
 }
@@ -2078,7 +2106,7 @@ $('#popout').addEventListener('click',async e=>{const pop=$('#popout');if(pop.da
     if(!picks.length){showBanner('Pick at least one friend.');return}s.disabled=true;
     if(s.dataset.gsave){await saveGroupDef(s.dataset.gsave,name,picks);pop.classList.add('hide');pop.dataset.view=''}
     else{const gk=await createGroup(name,picks);pop.classList.add('hide');pop.dataset.view='';if(gk){grpWith=gk;setTimeout(()=>openGroup(gk),300)}}}},true);
-function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server');const gun=Object.keys(groups()).reduce((s,k)=>s+unreadGrp(k),0);const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+gun+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n);notifN=n;setTitle()}
+function railState(){$('#dmBtn').classList.toggle('on',mode!=='server');$('#homeBtn').classList.toggle('on',mode==='server'&&curSrv==='main');document.querySelectorAll('#xsrvs [data-xs]').forEach(b=>b.classList.toggle('on',mode==='server'&&b.dataset.xs===curSrv));const gun=Object.keys(groups()).reduce((s,k)=>s+unreadGrp(k),0);const n=Object.keys(dmIn).reduce((s,k)=>s+unreadDm(k),0)+gun+incomingReqs().length;const c=$('#dmCount');c.textContent=n;c.classList.toggle('hide',!n);notifN=n;setTitle()}
 let notifN=0;
 function ringingNow(){return !!(V.call&&V.call.state==='in'||V.gring&&V.gc!==V.gring.gk&&groups()[V.gring.gk])}
 function setTitle(){const t='CONCORD'+(ringingNow()?' (!)':'')+(notifN?' ('+notifN+')':'');if(document.title!==t)document.title=t}
@@ -2092,7 +2120,7 @@ function initSocial(){
 $('#menuBtn').onclick=()=>app.classList.toggle('shownav');
 $('#memBtn').onclick=()=>{if(innerWidth>1100)app.classList.toggle('nomem');else app.classList.toggle('showmem')};
 $('#scrim').onclick=()=>app.classList.remove('shownav','showmem');
-$('#homeBtn').onclick=()=>{if(mode!=='server')switchCh(cur);else app.classList.toggle('shownav',innerWidth<=760&&!app.classList.contains('shownav'))};
+$('#homeBtn').onclick=()=>{if(curSrv!=='main'){switchServer('main');return}if(mode!=='server')switchCh(cur);else app.classList.toggle('shownav',innerWidth<=760&&!app.classList.contains('shownav'))};
 $('#railPlay').onclick=()=>launch();
 $('#railSnm').onclick=()=>launchSnm();$('#railRng').onclick=()=>launchRng();
 document.querySelectorAll('.srv[data-arc]').forEach(b=>b.onclick=()=>launchArc(b.dataset.arc));
@@ -2131,7 +2159,7 @@ function launchSnm(){
   if(!me){openSettings();return}if(isBanned(myId()))return;
   if(!window.makeSNM){showBanner('🎤 Sunday Night Misery could not load. Check your connection and refresh.');return}
   app.classList.remove('shownav','showmem');$('#snm').classList.remove('hide');snmSync();
-  if(!SNM)SNM=makeSNM({owner:()=>isOwner,root:$('#snm'),load:LS.get,save:LS.set,exit:leaveSnm,result:snmPublish,board:k=>snmEveryone(p=>p.snm&&p.snm.s[k]||0),
+  if(!SNM)SNM=makeSNM({owner:()=>siteBoss(),root:$('#snm'),load:LS.get,save:LS.set,exit:leaveSnm,result:snmPublish,board:k=>snmEveryone(p=>p.snm&&p.snm.s[k]||0),
     share:t=>{const c=channels().find(x=>x.id==='gaming')||channels()[0];sendMsg(c.id,t)}});
   where='snm';SNM.open();renderMe();renderMembers();renderChans();pushPresence();
 }
@@ -2141,26 +2169,94 @@ function launchRng(){
   if(!me){openSettings();return}if(isBanned(myId()))return;
   if(!window.makeRNG){showBanner('🎲 Lucky Rolls could not load. Check your connection and refresh.');return}
   app.classList.remove('shownav','showmem');$('#rng').classList.remove('hide');
-  if(!RNG)RNG=makeRNG({root:$('#rng'),load:LS.get,save:LS.set,exit:leaveRng,owner:()=>isOwner,tokens:myTk,name:()=>dn(me),
-    spend:n=>{if(isOwner)return true;if(myTk()<n)return false;setMine({tk:myTk()-n});return true},
+  if(!RNG)RNG=makeRNG({root:$('#rng'),load:LS.get,save:LS.set,exit:leaveRng,owner:()=>siteBoss(),tokens:myTk,name:()=>dn(me),
+    spend:n=>{if(siteBoss())return true;if(myTk()<n)return false;setMine({tk:myTk()-n});return true},
     pub:o=>{const k=o.b+'|'+o.e;clearTimeout(rngPubT);if(k!==rngLast){rngLast=k;setMine({rng:o})}else{rngPubT=setTimeout(()=>setMine({rng:o}),15000);me.rng=o}},
     board:()=>Object.entries(profiles).filter(([id,p])=>p.rng&&p.rng.n&&!isBanned(id)).map(([id,p])=>({name:dn(p),b:p.rng.b,n:p.rng.n})),
     share:t=>{const c=channels().find(x=>x.id==='gaming')||channels()[0];if(c)sendMsg(c.id,t.replace(/\*\*/g,''))}});
   where='rng';RNG.open();renderMe();renderMembers();renderChans();pushPresence();
 }
 function leaveRng(){if(RNG)RNG.close();$('#rng').classList.add('hide');where='concord';renderMe();renderMembers();renderChans();pushPresence()}
+/* ---------- 🏠 servers people make ---------- */
+const inSrv=id=>curSrv==='main'||!id||id===BOT||isOwnerId(id)||id===webOwner()||((prof(id)||{}).svs||[]).includes(curSrv)||(id===myId()&&canSee(curSrv));
+const joinedX=()=>me&&me.svs||[];
+const canSee=sid=>!!allSrvs[sid]&&(ownerReal||sidMaker(sid)===myId()||joinedX().includes(sid));
+const normX=(d,sid)=>({name:'Server',channels:X_CH,voice:[{id:'lounge'}],rules:X_RULES,...d,ownerId:sidMaker(sid)});
+function openX(sid){xUnsub.forEach(f=>{try{typeof f==='function'&&f()}catch(e){}});xUnsub=[];if(sid==='main'||!db)return;
+  xUnsub.push(db.doc('xs/'+sid).onSnapshot(snap=>{if(curSrv!==sid)return;if(snap.exists){const d=snap.data();if(d.deleted){showBanner('That server was deleted.');switchServer('main');return}srv=normX(d,sid)}reBoss();applySrv()},()=>{}));
+  xUnsub.push(db.doc('xsco/'+sid).onSnapshot(snap=>{if(curSrv!==sid)return;const d=snap.exists&&snap.data();coIds=d&&Array.isArray(d.ids)?d.ids.filter(x=>typeof x==='string').slice(0,50):[];reBoss();applySrv();onMod()},()=>{}))}
+function switchServer(sid){
+  if(sid!=='main'&&!canSee(sid))return;
+  if(sid===curSrv){if(innerWidth<=760)app.classList.add('shownav');return}
+  for(const id in subs){try{typeof subs[id]==='function'&&subs[id]()}catch(e){}delete subs[id]}
+  Object.keys(cache).forEach(k=>delete cache[k]);
+  curSrv=sid;LS.set('curSrv',sid);vview='';
+  if(sid==='main'){srv=mainSrv||srv;coIds=mainCo;openX('main')}else{srv=normX(allSrvs[sid]||{},sid);coIds=[];openX(sid)}
+  reBoss();if(mode!=='server'){mode='server'}cur=channels()[0].id;applySrv();switchCh(cur);renderRailSrvs();renderMembers();pushPresence();
+  if(innerWidth<=760)app.classList.add('shownav');
+}
+function renderRailSrvs(){const el=$('#xsrvs');if(!el)return;const l=Object.keys(allSrvs).filter(canSee).sort((a,b)=>(allSrvs[a].made||0)-(allSrvs[b].made||0));
+  el.innerHTML=l.map(sid=>{const x=allSrvs[sid];return `<button class="srv xs ${curSrv===sid&&mode==='server'?'on':''}" data-xs="${esc(sid)}" title="${esc(x.name||'Server')}" aria-label="${esc(x.name||'Server')}" style="background:${esc(/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:'#5865f2')}">${esc(x.emo||String(x.name||'?').slice(0,1).toUpperCase())}</button><div class="rlab">${esc(String(x.name||'').slice(0,9))}</div>`}).join('')
+    +`<button class="srv xadd" id="xAdd" title="Make or join a server" aria-label="Make or join a server">＋</button><div class="rlab">Servers</div>`;
+  railState()}
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('[data-xs]');if(b){switchServer(b.dataset.xs);return}if(e.target.closest('#xAdd'))openXs('join')});
+function xsBar(){if(curSrv==='main')return '';const mine=xMaker()===myId();return `<div class="xsbar">${mine?'👑 Your server':'🏠 '+esc(dn(prof(xMaker())||anonP(xMaker())))+'’s server'}${mine||ownerReal?'<button type="button" class="sbtn red" data-xdel="1">🗑 Delete</button>':'<button type="button" class="sbtn" data-xleave="1">🚪 Leave</button>'}</div>`}
+$('#chans').addEventListener('click',async e=>{
+  if(e.target.closest('[data-xleave]')){const sid=curSrv;if(!confirm('Leave '+srv.name+'?'))return;setMine({svs:joinedX().filter(x=>x!==sid)});switchServer('main');return}
+  if(e.target.closest('[data-xdel]')){const sid=curSrv;if(!confirm('Delete '+srv.name+' for everyone? This can’t be undone.'))return;try{await db.doc('xs/'+sid).set({deleted:true,name:srv.name,ownerId:sidMaker(sid)})}catch(err){showBanner('Could not delete: '+(err&&err.message||''))}setMine({svs:joinedX().filter(x=>x!==sid)});switchServer('main')}});
+let xsMode='join',xsPick=null,xsDraft={name:'',emo:'',col:'#5865f2',ok:false};
+const XS_COLS=['#5865f2','#ff5a4e','#23a55a','#f0b232','#eb459e','#7a1fd1','#0d7f94','#2b2d31'];
+function openXs(m){if(!me){openSettings();return}if(isBanned(myId())){showBanner('You can’t make or join servers while banned.');return}xsMode=m||'join';xsPick=null;xsDraft={name:'',emo:'',col:'#5865f2',ok:false};let el=$('#xsModal');
+  if(!el){el=document.createElement('div');el.id='xsModal';el.className='xsov';document.body.appendChild(el);
+    el.addEventListener('click',onXsClick);el.addEventListener('input',onXsInput);el.addEventListener('change',onXsInput)}
+  el.classList.remove('hide');renderXs()}
+function renderXs(){const el=$('#xsModal');if(!el)return;let h='';
+  const tabs=`<div class="xstabs"><button type="button" class="${xsMode==='join'?'on':''}" data-xm="join">🧭 Join a server</button><button type="button" class="${xsMode==='make'?'on':''}" data-xm="make">✨ Make a server</button></div>`;
+  if(xsMode==='make'){const d=xsDraft;
+    h=`<label>Server name</label><input id="xsName" maxlength="32" placeholder="My cool server" value="${esc(d.name)}">
+    <label>Icon (one emoji, or leave empty for the first letter)</label><input id="xsEmo" maxlength="4" placeholder="🐸" value="${esc(d.emo)}" style="width:90px">
+    <label>Color</label><div class="xscols">${XS_COLS.map(c=>`<button type="button" data-xcol="${c}" class="${d.col===c?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+    <div class="xsrules"><b>📜 Concord rules for server owners</b><ol>${SITE_RULES.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <label class="perm"><input type="checkbox" id="xsOk" ${d.ok?'checked':''}> I agree to all of these rules</label></div>
+    <div class="hint">Your server starts with #general, #memes, #gaming, a 🔊 lounge and some starter rules. Change them any time in ⚙️ Settings → Server settings.</div>
+    <button type="button" class="sbtn go xsgo" data-xmake="1" ${d.ok&&d.name.trim().length>=2?'':'disabled'}>Make my server</button>`}
+  else if(xsPick){const x=allSrvs[xsPick]||{};const rl=(Array.isArray(x.rules)&&x.rules.length?x.rules:X_RULES).filter(Boolean);
+    h=`<button type="button" class="sbtn" data-xback="1">← Back</button><h3 class="xsh">${esc(x.emo||'🏠')} ${esc(x.name||'Server')}</h3><div class="hint">Made by ${esc(dn(prof(sidMaker(xsPick))||anonP(sidMaker(xsPick))))}</div>
+    <div class="xsrules"><b>📜 This server’s rules</b><ol>${rl.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><b>🤖 Also</b><ul><li>Helper Bot 3000 is in every server to keep it safe.</li><li>The Concord owner is in every server.</li></ul>
+    <label class="perm"><input type="checkbox" id="xsOk" ${xsDraft.ok?'checked':''}> I agree to follow these rules</label></div>
+    <button type="button" class="sbtn go xsgo" data-xjoin="1" ${xsDraft.ok?'':'disabled'}>Join ${esc(x.name||'server')}</button>`}
+  else{const l=Object.keys(allSrvs).filter(sid=>!canSee(sid)||ownerReal&&!joinedX().includes(sid)&&sidMaker(sid)!==myId()).sort((a,b)=>(allSrvs[b].made||0)-(allSrvs[a].made||0));
+    const cnt=sid=>Object.values(profiles).filter(p=>(p.svs||[]).includes(sid)).length+1;
+    h=`<div class="hint" style="margin-top:0">Pick a server to join. You’ll see its rules first.</div><div class="xslist">${l.map(sid=>{const x=allSrvs[sid];return `<button type="button" class="xsrow" data-xpick="${esc(sid)}"><span class="xsic" style="background:${esc(/^#[0-9a-f]{6}$/i.test(x.col||'')?x.col:'#5865f2')}">${esc(x.emo||String(x.name||'?').slice(0,1).toUpperCase())}</span><span><b>${esc(x.name||'Server')}</b><small>by ${esc(dn(prof(sidMaker(sid))||anonP(sidMaker(sid))))} · ${cnt(sid)} member${cnt(sid)===1?'':'s'}</small></span><em>${ownerReal&&canSee(sid)?'👑 Open':'Join →'}</em></button>`}).join('')||'<p class="hint">No servers to join yet. Make the first one!</p>'}</div>`}
+  el.innerHTML=`<div class="xscard" role="dialog" aria-label="Servers"><button type="button" class="xsx" data-xclose="1" aria-label="Close">✕</button><h2>Servers</h2>${tabs}<div class="xsbody">${h}</div></div>`}
+function onXsInput(e){const t=e.target;if(t.id==='xsName')xsDraft.name=t.value;if(t.id==='xsEmo')xsDraft.emo=t.value;if(t.id==='xsOk'){xsDraft.ok=t.checked;renderXs();return}
+  const go=$('#xsModal [data-xmake]');if(go)go.disabled=!(xsDraft.ok&&xsDraft.name.trim().length>=2)}
+async function onXsClick(e){const el=$('#xsModal');if(e.target===el||e.target.closest('[data-xclose]')){el.classList.add('hide');return}
+  const m=e.target.closest('[data-xm]');if(m){xsMode=m.dataset.xm;xsPick=null;xsDraft.ok=false;renderXs();return}
+  const c=e.target.closest('[data-xcol]');if(c){xsDraft.col=c.dataset.xcol;renderXs();return}
+  if(e.target.closest('[data-xback]')){xsPick=null;xsDraft.ok=false;renderXs();return}
+  const pk=e.target.closest('[data-xpick]');if(pk){const sid=pk.dataset.xpick;if(ownerReal&&canSee(sid)){el.classList.add('hide');switchServer(sid);return}xsPick=sid;xsDraft.ok=false;renderXs();return}
+  if(e.target.closest('[data-xjoin]')){if(!xsDraft.ok)return;const sid=xsPick;setMine({svs:[...new Set([...joinedX(),sid])]});el.classList.add('hide');setTimeout(()=>{switchServer(sid);showBanner('🎉 You joined '+(allSrvs[sid]||{}).name+'!')},50);return}
+  if(e.target.closest('[data-xmake]')){const d=xsDraft;const name=d.name.trim().replace(/\s+/g,' ').slice(0,32);if(!d.ok||name.length<2)return;
+    if(BAD_EXACT.some(w=>name.toLowerCase().split(/[^a-z]+/).includes(w))){showBanner('Pick a friendlier server name.');return}
+    if(!db||localMode){showBanner('You need to be online to make a server.');return}
+    const sid=myId()+'_'+Math.random().toString(36).slice(2,8).padEnd(6,'0');const emo=[...String(d.emo||'').trim()].slice(0,2).join('');
+    const doc={name,emo,col:XS_COLS.includes(d.col)?d.col:'#5865f2',made:Date.now(),agreed:Date.now(),channels:X_CH,voice:[{id:'lounge'}],rules:X_RULES,bot:{on:true},ownerId:myId()};
+    const btn=e.target.closest('[data-xmake]');btn.disabled=true;btn.textContent='Making it…';
+    try{await db.doc('xs/'+sid).set(doc);allSrvs[sid]={...doc,_id:sid};setMine({svs:[...new Set([...joinedX(),sid])]});el.classList.add('hide');switchServer(sid);showBanner('🎉 '+name+' is ready! Invite friends: they press ＋ on the left and pick your server.')}
+    catch(err){btn.disabled=false;btn.textContent='Make my server';showBanner('Could not make the server: '+(err&&err.message||''))}}}
 function leaveSnm(){if(SNM)SNM.close();$('#snm').classList.add('hide');where='concord';renderMe();renderMembers();renderChans();pushPresence()}
 
 /* =================== ARCADE: Block Pond, Fruit Tides, Last Frog Hopping (arcade.js + one file each) =================== */
 let ARC1=null,arcKick=0;
 async function launchArc(id){
   if(!me){openSettings();return}if(isBanned(myId())||!ARCADE[id])return;
-  if(arcKick>Date.now()&&!isOwner){showBanner('👢 You were kicked out. Try again in '+Math.ceil((arcKick-Date.now())/1000)+' seconds.');return}
+  if(arcKick>Date.now()&&!siteBoss()){showBanner('👢 You were kicked out. Try again in '+Math.ceil((arcKick-Date.now())/1000)+' seconds.');return}
   if(!window.makeArcade||!window.ARC.games[id]){showBanner('🎮 '+GAMES[id]+' could not load. Check your connection and refresh.');return}
   app.classList.remove('shownav','showmem');$('#arc').classList.remove('hide');
   try{
     if(!window.THREE)await loadScript('vendor/three.min.js').catch(()=>loadScript('https://n38345159-dev.github.io/CONCORD/vendor/three.min.js'));
-    if(!ARC1)ARC1=makeArcade({root:$('#arc'),load:LS.get,save:LS.set,exit:leaveArc,peers:livePeers,me:()=>({id:myId(),cid,name:dn(me),av:me.av}),push:st=>{gstate=st;pushPresence()},boss:()=>isOwner,owner:()=>ownerReal,isBoss,isOwner:isOwnerId,tall:(id,av)=>!!av&&av.hat==='tall'&&isBoss(id),kicked:by=>{arcKick=Date.now()+60e3;showBanner('👢 '+(by||'The owner')+' kicked you out of the game. You can join again in 1 minute.')},
+    if(!ARC1)ARC1=makeArcade({root:$('#arc'),load:LS.get,save:LS.set,exit:leaveArc,peers:livePeers,me:()=>({id:myId(),cid,name:dn(me),av:me.av}),push:st=>{gstate=st;pushPresence()},boss:()=>siteBoss(),owner:()=>ownerReal,isBoss:siteIsBoss,isOwner:id=>!!id&&id===webOwner(),tall:(id,av)=>!!av&&av.hat==='tall'&&siteIsBoss(id),kicked:by=>{arcKick=Date.now()+60e3;showBanner('👢 '+(by||'The owner')+' kicked you out of the game. You can join again in 1 minute.')},
       okSay:t=>!(botCan('del')&&botTextReason(t)),chat:t=>{if(!canSend())return false;say={t:t.slice(0,160),ts:Date.now()};pushPresence();sendMsg(channels().find(c=>c.id==='bloxro-chat')?'bloxro-chat':channels()[0].id,t,true);return true}});
     gstate=null;where=id;ARC1.open(id);renderMe();renderMembers();renderChans();pushPresence();
   }catch(err){console.error(err);leaveArc();showBanner('🎮 '+GAMES[id]+' could not start. This device may not support 3D games.')}
@@ -2387,7 +2483,7 @@ function makeGame(){
   const debris=[];
   function die(){if(dead)return;dead=1.4;sfx('oof');meAv.visible=false;const P=meAv.userData.P;['head','torso','la','ra','ll','rl'].forEach(k=>{const src=P[k].children[0];const m=new T.Mesh(src.geometry,src.material);P[k].children[0].getWorldPosition(m.position);m.castShadow=true;scene.add(m);debris.push({m,v:new V((Math.random()-.5)*10,6+Math.random()*8,(Math.random()-.5)*10),r:new V(Math.random()*8,Math.random()*8,Math.random()*8)})})}
   function respawn(){debris.splice(0).forEach(d=>scene.remove(d.m));pl.pos.copy(spawn);pl.pos.y+=0.2;pl.vel.set(0,0,0);meAv.visible=true;dead=0}
-  const myWins=()=>Math.max(0,wins+(+((srv.winAdj||{})[myId()])||0));
+  const myWins=()=>Math.max(0,wins+(+((mSrv().winAdj||{})[myId()])||0));
   function goCourse(cid){course=cid;stage=0;won=false;const c=courses[cid].cps[0];spawn.set(c.x,c.y+HH,c.z);$('#winbtns').classList.add('hide');hudStage();respawn();if(cid!=='classic')toast(courses[cid].emoji+' '+courses[cid].name+' obby','Reach the golden FINISH!',2200)}
   function pubBx(){if(!me)return;const b=Object.keys(LS.get('beat',{})),w=LS.get('wins',0);if(me.bx&&me.bx.w===w&&me.bx.b.length===b.length)return;me.bx={w,b};saveProfile()}
   function reachCp2(cid,n){if(course!==cid||won)return;if(n>stage){stage=n;const c=courses[cid].cps[n];spawn.set(c.x,c.y+HH,c.z);sfx('cp');toast('Checkpoint '+n+'!','Respawns start here now',1600);hudStage()}}
@@ -2398,7 +2494,7 @@ function makeGame(){
   function toHub(){course='classic';restart()}
   $('#gFit').onclick=()=>{setLock(false);keys.clear();openSettings('blox')};
   $('#gReset').onclick=restart;$('#wAgain').onclick=restart;$('#wHub').onclick=toHub;$('#gHub').onclick=toHub;
-  function setFly(v){fly=v&&isOwner;$('#gFly').textContent=fly?'🕊 Flying':'🕊 Fly';$('#gFly').classList.toggle('on',fly);$('#game').classList.toggle('flying',fly);if(fly){pl.vel.y=0;toast('🕊 Fly mode','Space / ⬆ to go up · Shift / ⬇ to go down · F to stop',2600)}}
+  function setFly(v){fly=v&&siteBoss();$('#gFly').textContent=fly?'🕊 Flying':'🕊 Fly';$('#gFly').classList.toggle('on',fly);$('#game').classList.toggle('flying',fly);if(fly){pl.vel.y=0;toast('🕊 Fly mode','Space / ⬆ to go up · Shift / ⬇ to go down · F to stop',2600)}}
   $('#gFly').onclick=()=>setFly(!fly);
   function setLock(v){slock=!!v;$('#gLock').textContent=slock?'🔒 Shift lock':'🔓 Shift lock';$('#gLock').classList.toggle('on',slock);$('#game').classList.toggle('slock',slock);
     if(!isTouch){if(slock){try{view.requestPointerLock?.()}catch(_){}}else if(document.pointerLockElement===view)document.exitPointerLock?.()}}
@@ -2409,7 +2505,7 @@ function makeGame(){
   $('#gin').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#gin'))$('#game').classList.remove('chatopen')},150));
   new ResizeObserver(()=>$('#game').style.setProperty('--gtopH',$('#gtop').offsetHeight+'px')).observe($('#gtop'));
   const fu=$('#flyUp'),fd=$('#flyDn');[[fu,v=>flyU=v],[fd,v=>flyD=v]].forEach(([b,f])=>{b.addEventListener('pointerdown',e=>{e.preventDefault();f(true)});['pointerup','pointercancel','pointerleave'].forEach(k=>b.addEventListener(k,()=>f(false)))});
-  function hudStage(){const c=courses[course];$('#gStage').textContent=(course==='classic'?'':c.emoji+' ')+(won?'Finished!':'Stage '+stage+' / '+c.n);$('#gWins').textContent='Wins '+myWins();$('#gFly').style.display=isOwner?'':'none';if(!isOwner&&fly)setFly(false)}
+  function hudStage(){const c=courses[course];$('#gStage').textContent=(course==='classic'?'':c.emoji+' ')+(won?'Finished!':'Stage '+stage+' / '+c.n);$('#gWins').textContent='Wins '+myWins();$('#gFly').style.display=siteBoss()?'':'none';if(!siteBoss()&&fly)setFly(false)}
   let toastT=0;function toast(a,b,ms){const t=$('#toast');t.innerHTML=esc(a)+(b?'<small>'+esc(b)+'</small>':'');t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
   const conf=[];function confetti(){for(let i=0;i<120;i++){const m=new T.Mesh(new T.PlaneGeometry(0.25,0.25),new T.MeshBasicMaterial({color:RB[i%7],side:T.DoubleSide}));m.position.copy(pl.pos).add(new V(0,2,0));scene.add(m);conf.push({m,v:new V((Math.random()-.5)*16,8+Math.random()*12,(Math.random()-.5)*16),t:3})}}
 
@@ -2428,7 +2524,7 @@ function makeGame(){
   /* ---- input ---- */
   const keys=new Set();let jumpBuf=0,jumpHeld=false,joy=null;const camPtr=new Map();let pinch=0;
   const typingIn=()=>document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
-  addEventListener('keydown',e=>{if(!running||!$('#settings').classList.contains('hide'))return;if(e.key==='/'&&!typingIn()){e.preventDefault();$('#gin').focus();return}if(typingIn())return;keys.add(e.code);if(e.code==='KeyF'&&isOwner){setFly(!fly);return}if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!fly&&!e.repeat){setLock(!slock);return}if(e.code==='Space'){jumpBuf=0.15;jumpHeld=true;e.preventDefault()}});
+  addEventListener('keydown',e=>{if(!running||!$('#settings').classList.contains('hide'))return;if(e.key==='/'&&!typingIn()){e.preventDefault();$('#gin').focus();return}if(typingIn())return;keys.add(e.code);if(e.code==='KeyF'&&siteBoss()){setFly(!fly);return}if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!fly&&!e.repeat){setLock(!slock);return}if(e.code==='Space'){jumpBuf=0.15;jumpHeld=true;e.preventDefault()}});
   addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')jumpHeld=false});
   addEventListener('blur',()=>keys.clear());
   view.addEventListener('pointerdown',e=>{if(document.activeElement)document.activeElement.blur?.();try{view.setPointerCapture(e.pointerId)}catch(_){}const r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -2464,8 +2560,8 @@ function makeGame(){
     board();
   }
   function board(){const rows=[{n:dn(me),st:won?99:stage,w:myWins(),c:course,id:myId(),you:1},...[...remotes.values()].map(r=>({n:r.name,st:r.st,w:r.w,c:r.c,id:r.uid}))].sort((a,b)=>b.w-a.w||b.st-a.st);
-    $('#boardRows').innerHTML=rows.slice(0,8).map(r=>`<div class="r ${r.you?'you':''}"><span>${esc(r.n)}</span><span>${(courses[r.c]||courses.classic).emoji} ${r.st>=99?'★':'S'+r.st} · ${r.w}W${isOwner&&r.id?` <button class="wadj" data-wadj="${esc(r.id)}" data-d="-1" title="Remove a win">−</button><button class="wadj" data-wadj="${esc(r.id)}" data-d="1" title="Add a win">+</button>`:''}</span></div>`).join('')}
-  $('#boardRows').addEventListener('click',e=>{const b=e.target.closest('[data-wadj]');if(!b||!isOwner)return;adjWins(b.dataset.wadj,+b.dataset.d);const r=[...remotes.values()].find(x=>x.uid===b.dataset.wadj);if(r)r.w=Math.max(0,r.w+(+b.dataset.d));hudStage();board()});
+    $('#boardRows').innerHTML=rows.slice(0,8).map(r=>`<div class="r ${r.you?'you':''}"><span>${esc(r.n)}</span><span>${(courses[r.c]||courses.classic).emoji} ${r.st>=99?'★':'S'+r.st} · ${r.w}W${siteBoss()&&r.id?` <button class="wadj" data-wadj="${esc(r.id)}" data-d="-1" title="Remove a win">−</button><button class="wadj" data-wadj="${esc(r.id)}" data-d="1" title="Add a win">+</button>`:''}</span></div>`).join('')}
+  $('#boardRows').addEventListener('click',e=>{const b=e.target.closest('[data-wadj]');if(!b||!siteBoss())return;adjWins(b.dataset.wadj,+b.dataset.d);const r=[...remotes.values()].find(x=>x.uid===b.dataset.wadj);if(r)r.w=Math.max(0,r.w+(+b.dataset.d));hudStage();board()});
   function chatLog(){const l=cache['bloxro-chat'].filter(m=>!hiddenMsg(m)&&!(botCan('del')&&botVio('bloxro-chat',m))).slice(-6);$('#glog').innerHTML=l.map(m=>`<div><b>${esc(m.n)}:</b> ${esc(m.t||(m.gif?'[GIF]':''))}</div>`).join('')}
 
   /* ---- loop ---- */

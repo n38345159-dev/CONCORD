@@ -169,7 +169,7 @@
     m.set(ev.pubkey, { ev, body });
     if (ev.pubkey === PK) { const d = tagVal(ev, 'd'); lastCreated[d] = Math.max(lastCreated[d] || 0, ev.created_at); }
     if (!fromCache) persist(ev);
-    if (path === 'server/main' || path === 'server/co') notifyAll(); else notify(path);
+    if (path === 'server/main' || path === 'server/co' || path.startsWith('xsco/')) notifyAll(); else notify(path);
   }
   // who may write a document at this path
   function allowed(path, author, body, m, ev){
@@ -177,9 +177,13 @@
     const seg = path.split('/');
     if (seg[0] === 'profiles' || seg[0] === 'social' || seg[0] === 'dms' || seg[0] === 'mod' || seg[0] === 'approve' || seg[0] === 'emoji') return author === seg[1];
     if (path === 'server/co') return author === ownerPk;          // only the real owner picks co-owners
+    // servers people make: 'xs/<maker>_<code>' holds the server, 'xsco/<maker>_<code>' its co-owners.
+    // The maker and the site owner can change it (the site owner is in every server); co-owners can change the server too.
+    if (seg[0] === 'xs' && seg.length === 2) { const mk = sidMaker(seg[1]); return !!mk && (author === mk || author === ownerPk || isXCo(seg[1], author)); }
+    if (seg[0] === 'xsco' && seg.length === 2) { const mk = sidMaker(seg[1]); return !!mk && (author === mk || author === ownerPk); }
     if (seg[0] === 'server') return author === ownerPk || (isCo(author) && (!ev || ev.created_at < now() + 600));
     if (seg[0].startsWith('c-')) {
-      if (body.del && (author === ownerPk || canDelete(author))) return true;
+      if (body.del && (author === ownerPk || canDelete(author, path))) return true;
       if (!body.v || body.v.a !== author) return false;
       let first = null; for (const [a, x] of m) if (x.body.v && x.body.v.a === a && (!first || x.ev.created_at < first.ev.created_at)) first = x;
       return !first || first.ev.pubkey === author;
@@ -188,7 +192,11 @@
   }
   // co-owners: a list only the owner can write
   function isCo(pk){ if (!ownerPk || pk === ownerPk) return false; const c = resolve('server/co'); return !!c && Array.isArray(c.ids) && c.ids.includes(pk); }
-  function canDelete(pk){
+  const sidMaker = sid => { const m = /^([0-9a-f]{64})_[a-z0-9]{4,10}$/.exec(sid || ''); return m ? m[1] : null; };
+  function isXCo(sid, pk){ const c = resolve('xsco/' + sid); return !!c && Array.isArray(c.ids) && c.ids.includes(pk); }
+  function canDelete(pk, path){
+    const xm = /^c-x([0-9a-f]{64}_[a-z0-9]{4,10})-/.exec(path || '');
+    if (xm) { const sid = xm[1]; if (pk === sidMaker(sid) || isXCo(sid, pk)) return true; const xs = resolve('xs/' + sid); if (!xs) return false; const ids = (xs.members && xs.members[pk]) || []; return (xs.roles || []).some(r => ids.includes(r.id) && r.perms && r.perms.del); }
     if (isCo(pk)) return true;
     const srv = resolve('server/main'); if (!srv) return false;
     const ids = (srv.members && srv.members[pk]) || [];
