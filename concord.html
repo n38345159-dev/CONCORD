@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1e1f24);--side:light-dark(#f1f1f4,#17181c);--rail:light-dark(#e2e3e8,#0f1013);--ink:light-dark(#1b1c20,#ececf1);--mute:light-dark(#5c5e66,#9b9da7);--hov:light-dark(#e6e6ec,#25262c);--line:light-dark(#dcdde3,#2a2b31);--in:light-dark(#ebebf0,#2a2b31);--acc:#ff5a4e;--teal:#22a898;--blox:#2f7bff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+#dbgBox{overflow-anchor:none}.dbgsum{display:flex;flex-direction:column;gap:3px;margin:12px 0}.dbgsum b{font-size:22px}.dbgrow{background:var(--in);border-radius:10px;padding:10px 12px;margin-bottom:8px;overflow-wrap:anywhere}.dbgrow>b{display:flex;justify-content:space-between;gap:10px}.dbgrow em{font-style:normal;font-size:13px;white-space:nowrap}.dbgrow em::before{content:'●';margin-right:5px;color:#e5443a}.dbgrow.ok em::before{color:#2fbf71}.dbgrow.warn em::before{color:#e8a20c}.dbgrow p{margin:4px 0}.dbgrow small{color:var(--mute);font-size:13px}.dbglog{max-height:180px;overflow:auto;background:var(--in);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px;overflow-wrap:anywhere}.dbglog time{color:var(--mute)}
 #coPick{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--in);color:var(--ink);padding:0 10px;font:15px Inter}
 /* phones: tapping fast must never zoom. Games also block pinch, unless the page is already zoomed in, so you can always get back out. */
 :where(*){touch-action:manipulation}
@@ -302,7 +303,7 @@ html{overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:18px 20px 0}
 .shead h1{font-size:28px;line-height:1.05;flex:1}
 .tabs{display:flex;gap:4px;padding:12px 16px 0;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
-.tabs button{padding:10px 12px;border-radius:8px 8px 0 0;color:var(--mute);font-weight:600;white-space:nowrap;min-height:44px;border-bottom:3px solid transparent}
+.tabs button{flex:none;padding:10px 12px;border-radius:8px 8px 0 0;color:var(--mute);font-weight:600;white-space:nowrap;min-height:44px;border-bottom:3px solid transparent}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
 .sgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;padding:18px 20px;overflow-y:auto;flex:1}
 @media (max-width:700px){.sgrid{grid-template-columns:minmax(0,1fr)}#preview{order:-1}}
@@ -8497,20 +8498,25 @@ var NostrTools = (() => {
 
   /* ---------- relay pool ---------- */
   const subs = new Map(); let subN = 0;
-  const conns = RELAYS.map(url => ({ url, ws: null, open: false, wait: 1000, q: [] }));
+  const conns = RELAYS.map(url => ({ url, ws: null, open: false, wait: 1000, q: [], d: { st: 'connecting', since: Date.now(), tries: 0, opens: 0, drops: 0, got: 0 } }));
+  // notes for Settings → Debug. They only record what happened and never change how we connect.
+  const dlog = [], note = (c, t) => { dlog.push({ at: Date.now(), url: c.url, t }); if (dlog.length > 40) dlog.shift(); };
   function connect(c){
-    let ws; try { ws = new WebSocket(c.url); } catch (e) { return retry(c); }
+    const d = c.d; d.st = 'connecting'; d.since = Date.now(); d.tries++;
+    let ws; try { ws = new WebSocket(c.url); } catch (e) { d.st = 'down'; d.code = 0; d.took = 0; d.never = true; note(c, 'could not start'); return retry(c); }
     c.ws = ws;
-    ws.onopen = () => { c.open = true; c.wait = 1000; for (const [id, s] of subs) ws.send(JSON.stringify(['REQ', id, ...s.filters])); c.q.splice(0).forEach(m => ws.send(m)); };
+    ws.onopen = () => { d.ms = Date.now() - d.since; d.st = 'open'; d.since = Date.now(); d.opens++; d.msg = ''; note(c, 'connected in ' + d.ms + ' ms'); c.open = true; c.wait = 1000; for (const [id, s] of subs) ws.send(JSON.stringify(['REQ', id, ...s.filters])); c.q.splice(0).forEach(m => ws.send(m)); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      d.got++; const say = m[0] === 'NOTICE' ? m[1] : m[0] === 'CLOSED' ? m[2] : m[0] === 'OK' && m[2] === false ? m[3] : '';
+      if (say) { const t = String(say).slice(0, 160); if (t !== d.msg) note(c, 'server said: ' + t); d.msg = t; }
       const s = subs.get(m[1]); if (!s) return;
       if (m[0] === 'EVENT' && m[2]) s.onevent(m[2]);
       else if (m[0] === 'EOSE') s.eose(c.url);
     };
-    ws.onclose = () => { c.open = false; c.ws = null; retry(c); };
+    ws.onclose = e => { d.never = !c.open; d.took = Date.now() - d.since; d.code = e.code; d.reason = String(e.reason || '').slice(0, 160); if (c.open) d.drops++; d.st = 'down'; d.since = Date.now(); note(c, (d.never ? 'failed to connect' : 'disconnected') + ' (code ' + e.code + (d.reason ? ', ' + d.reason : '') + ')'); c.open = false; c.ws = null; retry(c); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
   }
-  function retry(c){ setTimeout(() => connect(c), c.wait); c.wait = Math.min(c.wait * 2, 30000); }
+  function retry(c){ c.d.next = Date.now() + c.wait; setTimeout(() => connect(c), c.wait); c.wait = Math.min(c.wait * 2, 30000); }
   function send(msg){ const s = JSON.stringify(msg); for (const c of conns) { if (c.open) { try { c.ws.send(s); } catch (_) {} } else if (c.q.length < 200) c.q.push(s); } }
   function subscribe(filters, onevent, oneose){
     const id = 'c' + (++subN); const seen = new Set(); let done = false;
@@ -8864,6 +8870,7 @@ var NostrTools = (() => {
   window.concordWeb = {
     total: RELAYS.length,
     relays: () => conns.filter(c => c.open).length,
+    debug: () => ({ list: conns.map(c => ({ url: c.url, ...c.d })), log: dlog.slice() }),
     imgUrl,
     owner: () => ownerPk,
     signal,
@@ -10118,7 +10125,7 @@ ARC.games.hop = function(K){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.2.0';
+const VERSION='4.2.1';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -10453,11 +10460,34 @@ function coBox(){if(!window.concordWeb)return '';const l=coIds.filter(id=>!isOwn
   return `<div class="rolebox"><div class="chrow" style="grid-template-columns:auto 1fr"><i class="rcol" style="background:${CO.color}"></i><b>👑 Co-owner</b></div><div class="hint">Can do what the owner can: server settings, bans, roles, and owner powers in every game. They can’t ban the owner. ${ownerReal?'':'Only the owner can pick co-owners.'}</div>
   ${l.map(id=>`<div class="frow">${avFor(prof(id)||normP({name:'Someone'}),'s')}<div class="fi"><b>${esc(dn(prof(id)||{display:'Someone'}))}</b></div>${ownerReal?`<div class="fa"><button type="button" class="sbtn red" data-corm="${esc(id)}">Remove</button></div>`:''}</div>`).join('')||'<div class="hint">Nobody yet.</div>'}
   ${ownerReal&&can.length?`<div class="chrow" style="grid-template-columns:1fr auto;margin-top:8px"><select id="coPick" aria-label="Pick a member">${can.map(([id,p])=>`<option value="${esc(id)}">${esc(dn(p))} (@${esc(p.username||'')})</option>`).join('')}</select><button type="button" class="sbtn go" id="coAdd">Make co-owner</button></div>`:''}</div>`}
-function renderTabs(){const t=[['account','My account'],['profile','Profile'],['blox','Bloxro outfit']];if(isOwner&&!firstRun)t.push(['server','Server settings']);$('#tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" role="tab">${l}</button>`).join('')}
+/* Settings → Debug: why it says 5/5, 4/5... (everyone can see it) */
+const dbgAgo=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
+const dbgName=u=>{try{return new URL(u).host}catch(e){return u}};
+function dbgWhy(r,up){const own=r.reason?' It said: “'+r.reason+'”.':'';
+  if(r.st==='open'&&r.msg)return 'Connected, but it complained: “'+r.msg+'”.';
+  if(r.st==='open'&&r.code===undefined)return 'Working fine.';
+  if(navigator.onLine===false)return 'Your device has no internet right now.';
+  if(r.st==='connecting'&&r.code===undefined)return 'Still trying to connect for the first time.';
+  let w;if(r.st==='open')up=0;
+  if(r.never)w=r.took>8000?'It never answered. That server is probably down or super busy.':'Couldn’t connect. That server may be down, or your wifi (like school wifi) or browser may be blocking it.';
+  else w=({1000:'The server closed the connection normally.',1001:'The server is restarting or going away.',1006:'The connection dropped suddenly. The server or your internet cut out.',1008:'The server kicked us for breaking one of its rules, like sending too much.',1009:'The server said a message was too big.',1011:'The server had an error.',1012:'The server is restarting.',1013:'The server is too busy.'})[r.code]||'The server closed the connection.';
+  return (r.st==='open'?'Working now. Last problem: ':'')+w+own+(up?' The others work, so your internet is OK.':'')}
+function dbgHtml(){const D=window.concordWeb.debug(),now=Date.now(),up=D.list.filter(r=>r.st==='open').length,n=D.list.length;
+  const sum=up===n?`All ${n} servers are connected. Everything is good!`:up?`${n-up} of the ${n} servers ${n-up===1?'isn’t':'aren’t'} connected. Chat still works, because it only needs 1.`:'No servers are connected, so messages can’t send or load right now.';
+  return `<div class="dbgsum"><b>${up}/${n} online</b><span>${sum}</span></div>${D.list.map(r=>{const ok=r.st==='open',c=ok?(r.msg?'warn':'ok'):r.st==='connecting'?'warn':'bad';
+    const x=[ok?'Connected for '+dbgAgo(now-r.since):r.st==='connecting'?'Trying now ('+dbgAgo(now-r.since)+')':'Down for '+dbgAgo(now-r.since)+(r.next?', tries again in '+dbgAgo(r.next-now):''),ok?r.ms+' ms to connect':'',r.tries+(r.tries===1?' try':' tries'),r.drops?r.drops+(r.drops===1?' drop':' drops'):'',!ok&&r.code!==undefined?'code '+r.code:''].filter(Boolean).join(' · ');
+    return `<div class="dbgrow ${c}"><b>${esc(dbgName(r.url))}<em>${ok?'Online':r.st==='connecting'?'Connecting':'Offline'}</em></b><p>${esc(dbgWhy(r,up))}</p><small>${esc(x)}</small></div>`}).join('')}
+  <label>What happened</label><div class="dbglog">${D.log.slice().reverse().map(l=>`<div><time>${new Date(l.at).toLocaleTimeString()}</time> <b>${esc(dbgName(l.url))}</b> ${esc(l.t)}</div>`).join('')||'Nothing yet.'}</div>`}
+function dbgText(){const D=window.concordWeb.debug(),now=Date.now(),up=D.list.filter(r=>r.st==='open').length;return ['Concord v'+VERSION+' · '+DEV.n+' · '+up+'/'+D.list.length+' online',...D.list.map(r=>dbgName(r.url)+': '+r.st+' for '+dbgAgo(now-r.since)+', tries '+r.tries+', drops '+r.drops+(r.code!==undefined?', last code '+r.code:'')+' - '+dbgWhy(r,up)),...D.log.map(l=>new Date(l.at).toLocaleTimeString()+' '+dbgName(l.url)+' '+l.t)].join('\n')}
+function dbgTick(){const b=$('#dbgBox');if(!b||tab!=='debug'||$('#settings').classList.contains('hide'))return;const l=b.querySelector('.dbglog'),y=l?l.scrollTop:0;b.innerHTML=dbgHtml();const m=b.querySelector('.dbglog');if(m)m.scrollTop=y;const c=$('#dbgCopy');if(c)c.dataset.copy=dbgText();renderVer()}
+setInterval(dbgTick,1000);
+function renderTabs(){const t=[['account','My account'],['profile','Profile'],['blox','Bloxro outfit']];if(isOwner&&!firstRun)t.push(['server','Server settings']);if(window.concordWeb)t.push(['debug','Debug']);$('#tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" role="tab">${l}</button>`).join('');const on=$('#tabs .on');if(on)$('#tabs').scrollLeft=on.offsetLeft-$('#tabs').offsetLeft-60}
 function sw(list,val,key,sq){return `<div class="sw ${sq?'sq':''}" data-key="${key}">${list.map(c=>`<button type="button" style="background:${c}" data-c="${c}" class="${val===c?'on':''}" aria-label="${key} ${c}"></button>`).join('')}</div>`}
 function renderSettings(){
   renderTabs();const d=draft;let h='';
-  if(tab==='account'){
+  $('#setSave').classList.toggle('hide',tab==='debug');
+  if(tab==='debug'){h=`<label>What does “${window.concordWeb.total}/${window.concordWeb.total} online” mean?</label><div class="hint" style="margin-top:0">The chat uses ${window.concordWeb.total} free servers run by other people. The number is how many <b>your</b> device is connected to, so your friends can see a different one.</div><div id="dbgBox">${dbgHtml()}</div><button type="button" class="sbtn" id="dbgCopy" data-copy="${esc(dbgText())}">Copy</button>`;
+  }else if(tab==='account'){
     h=`${firstRun&&window.concordWeb?'<div class="haveacct">👋 <b>Already have a Concord account</b> on another device or browser? <button type="button" class="sbtn go" id="goKey">Log in with your key</button><div class="hint" style="margin:4px 0 0">Don’t make a second account! Use your login key to get your old one back.</div></div>':''}<label>Theme</label><div class="stat themes">${THEMES.map(([k,l])=>`<button type="button" data-thm="${k}" class="${LS.get('theme','dark')===k?'on':''}">${l}</button>`).join('')}</div>
     <label>Get the app</label>${getAppHtml()}
     <label style="margin-top:12px">⌨️ Calculator shortcut</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="sbtn" id="hkSet" style="white-space:nowrap">⌨️ ${hkRec?'Press your keys…':esc(hkName(hkCalc()))}</button><button type="button" class="sbtn" id="hkReset">Reset</button></div><div class="hint" id="hkStat">Click the button, then press the keys you want (like Alt + K).</div>
@@ -10512,7 +10542,7 @@ function renderSettings(){
     <div class="hint">Give roles to people from their profile (tap their name). Role colours show on names.</div>`;
   }
   $('#tabBody').innerHTML=h;
-  $('#preview').innerHTML=tab==='server'?'':profileCard(myId(),d,true);
+  $('#preview').innerHTML=tab==='server'||tab==='debug'?'':profileCard(myId(),d,true);
 }
 let superShown='';
 function superBox(){const cw=window.concordWeb;if(!cw||!cw.superState)return '';const st=cw.superState();
@@ -10544,7 +10574,7 @@ function pActs(id,preview){if(preview||id==='helperbot3000')return '';if(id===my
 function openProfile(id){if(!id)return;const p=prof(id)||(()=>{const lp=livePeers().find(x=>x.s.id===id);return lp?normP({name:lp.s.name,color:lp.s.color}):null})();if(!p)return;$('#popout').dataset.pid=id;$('#popout').dataset.view='';$('#popout').innerHTML=profileCard(id,p,false);$('#popout').classList.remove('hide')}
 $('#popout').addEventListener('click',e=>{const pa=e.target.closest('[data-pact]');if(pa){const id=pa.parentElement.dataset.pid,k=pa.dataset.pact;if(k==='msg')openDm(id);else{if(k==='add')addFriend(id);else if(k==='block')block(id);else if(k==='unblock')unblock(id);else unfriend(id);openProfile(id)}return}if(e.target.closest('[data-editme]')){$('#popout').classList.add('hide');openSettings('profile');return}if(e.target.id==='popout')$('#popout').classList.add('hide')});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const v=c.dataset.copy;try{navigator.clipboard.writeText(v).then(()=>{c.textContent='Copied!';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Select & copy'})}catch(_){c.textContent='Select & copy'}});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderSettings()}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderSettings();for(let n=$('#setForm')||$('#preview').parentElement;n&&n.id!=='settings';n=n.parentElement)n.scrollTop=0}});
 $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fUser'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');draft.username=t.value}
   if(t.id==='fAskClose')LS.set('askClose',t.checked);

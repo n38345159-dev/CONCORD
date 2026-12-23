@@ -69,20 +69,25 @@
 
   /* ---------- relay pool ---------- */
   const subs = new Map(); let subN = 0;
-  const conns = RELAYS.map(url => ({ url, ws: null, open: false, wait: 1000, q: [] }));
+  const conns = RELAYS.map(url => ({ url, ws: null, open: false, wait: 1000, q: [], d: { st: 'connecting', since: Date.now(), tries: 0, opens: 0, drops: 0, got: 0 } }));
+  // notes for Settings → Debug. They only record what happened and never change how we connect.
+  const dlog = [], note = (c, t) => { dlog.push({ at: Date.now(), url: c.url, t }); if (dlog.length > 40) dlog.shift(); };
   function connect(c){
-    let ws; try { ws = new WebSocket(c.url); } catch (e) { return retry(c); }
+    const d = c.d; d.st = 'connecting'; d.since = Date.now(); d.tries++;
+    let ws; try { ws = new WebSocket(c.url); } catch (e) { d.st = 'down'; d.code = 0; d.took = 0; d.never = true; note(c, 'could not start'); return retry(c); }
     c.ws = ws;
-    ws.onopen = () => { c.open = true; c.wait = 1000; for (const [id, s] of subs) ws.send(JSON.stringify(['REQ', id, ...s.filters])); c.q.splice(0).forEach(m => ws.send(m)); };
+    ws.onopen = () => { d.ms = Date.now() - d.since; d.st = 'open'; d.since = Date.now(); d.opens++; d.msg = ''; note(c, 'connected in ' + d.ms + ' ms'); c.open = true; c.wait = 1000; for (const [id, s] of subs) ws.send(JSON.stringify(['REQ', id, ...s.filters])); c.q.splice(0).forEach(m => ws.send(m)); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      d.got++; const say = m[0] === 'NOTICE' ? m[1] : m[0] === 'CLOSED' ? m[2] : m[0] === 'OK' && m[2] === false ? m[3] : '';
+      if (say) { const t = String(say).slice(0, 160); if (t !== d.msg) note(c, 'server said: ' + t); d.msg = t; }
       const s = subs.get(m[1]); if (!s) return;
       if (m[0] === 'EVENT' && m[2]) s.onevent(m[2]);
       else if (m[0] === 'EOSE') s.eose(c.url);
     };
-    ws.onclose = () => { c.open = false; c.ws = null; retry(c); };
+    ws.onclose = e => { d.never = !c.open; d.took = Date.now() - d.since; d.code = e.code; d.reason = String(e.reason || '').slice(0, 160); if (c.open) d.drops++; d.st = 'down'; d.since = Date.now(); note(c, (d.never ? 'failed to connect' : 'disconnected') + ' (code ' + e.code + (d.reason ? ', ' + d.reason : '') + ')'); c.open = false; c.ws = null; retry(c); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
   }
-  function retry(c){ setTimeout(() => connect(c), c.wait); c.wait = Math.min(c.wait * 2, 30000); }
+  function retry(c){ c.d.next = Date.now() + c.wait; setTimeout(() => connect(c), c.wait); c.wait = Math.min(c.wait * 2, 30000); }
   function send(msg){ const s = JSON.stringify(msg); for (const c of conns) { if (c.open) { try { c.ws.send(s); } catch (_) {} } else if (c.q.length < 200) c.q.push(s); } }
   function subscribe(filters, onevent, oneose){
     const id = 'c' + (++subN); const seen = new Set(); let done = false;
@@ -436,6 +441,7 @@
   window.concordWeb = {
     total: RELAYS.length,
     relays: () => conns.filter(c => c.open).length,
+    debug: () => ({ list: conns.map(c => ({ url: c.url, ...c.d })), log: dlog.slice() }),
     imgUrl,
     owner: () => ownerPk,
     signal,
