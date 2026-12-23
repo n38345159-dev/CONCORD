@@ -583,18 +583,18 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=4.2.1"></script>
-<script src="snm.js?v=4.2.1"></script>
-<script src="arcade.js?v=4.2.1"></script>
-<script src="pond.js?v=4.2.1"></script>
-<script src="tides.js?v=4.2.1"></script>
-<script src="hop.js?v=4.2.1"></script>
+<script src="web-backend.js?v=4.3.0"></script>
+<script src="snm.js?v=4.3.0"></script>
+<script src="arcade.js?v=4.3.0"></script>
+<script src="pond.js?v=4.3.0"></script>
+<script src="tides.js?v=4.3.0"></script>
+<script src="hop.js?v=4.3.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.2.1';
+const VERSION='4.3.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -879,7 +879,7 @@ const app=$('#app');
    [id, name, icon, how to unlock]. No unlock rule = free for everyone.
    w: Bloxro wins · b: beat that obby · m: beat that Sunday Night Misery week */
 const COSM={
- hat:['Hats',[['','None','🚫'],['frog','Frog hat','🐸'],['cap','Backwards cap','🧢'],['beanie','Beanie','🧶'],['party','Party hat','🎉',{b:'baby'}],['phones','Headphones','🎧',{m:1}],['top','Top hat','🎩',{w:3}],['horns','Horns','😈',{b:'tricky'}],['wizard','Wizard hat','🧙',{w:7}],['halo','Halo','😇',{b:'medium'}],['crown','Gold crown','👑',{b:'hard'}]]],
+ hat:['Hats',[['','None','🚫'],['frog','Frog hat','🐸'],['cap','Backwards cap','🧢'],['beanie','Beanie','🧶'],['party','Party hat','🎉',{b:'baby'}],['phones','Headphones','🎧',{m:1}],['top','Top hat','🎩',{w:3}],['horns','Horns','😈',{b:'tricky'}],['wizard','Wizard hat','🧙',{w:7}],['halo','Halo','😇',{b:'medium'}],['crown','Gold crown','👑',{b:'hard'}],['tall','The Tallest Top Hat','🎩',{co:1}]]],
  face:['Faces',[['','Smile','🙂'],['happy','Big grin','😄'],['cool','Shades','😎'],['mad','Mad','😠'],['blush','Blush','😊'],['sleepy','Sleepy','😴',{m:1}],['wink','Wink','😉',{w:1}],['robot','Robot','🤖',{w:5}],['monday','Monday eyes','👿',{m:3}]]],
  tee:['Shirt designs',[['','Plain','🚫'],['f','Green F','🟩'],['stripe','Stripes','🦓'],['heart','Heart','💚'],['star','Star','⭐',{w:1}],['bolt','Lightning','⚡',{b:'easy'}],['grade','F grade','📄',{m:2}],['tux','Tuxedo','🤵',{w:5}]]],
  back:['Back',[['','None','🚫'],['pack','Backpack','🎒'],['lily','Lily pad','🍃'],['cape','Red cape','🦸',{w:2}],['jet','Jetpack','🚀',{b:'medium'}],['wings','Angel wings','🕊️',{w:10}],['dark','Shadow wings','🦇',{m:3}]]],
@@ -887,8 +887,10 @@ const COSM={
  pet:['Pets',[['','None','🚫'],['tadpole','Tadpole','💧'],['cube','Baby cube','🧊'],['ghost','Ghost','👻',{w:4}],['froglet','Froglet','🐸',{b:'easy'}],['clock','Lil Snooze','⏰',{m:1}],['dragon','Mini dragon','🐉',{w:15}]]]
 };
 const OBBY_N={baby:'Baby',easy:'Easy',medium:'Medium',tricky:'Tricky',hard:'Hard'},WEEK_N={1:'Snooze',2:'Homework',3:'No School Monday'};
-const cosReq=r=>r.w?r.w+' Bloxro win'+(r.w===1?'':'s'):r.b?'Beat the '+OBBY_N[r.b]+' obby':'Beat Misery week '+r.m+' ('+WEEK_N[r.m]+')';
-function cosOpen(r){if(!r||isOwner)return true;const x=bxOf(myId());if(r.w)return x.w+(+((srv.winAdj||{})[myId()])||0)>=r.w;if(r.b)return x.b.includes(r.b);return (LS.get('snm',{}).w||[]).includes(r.m)||!!(me&&me.snm&&me.snm.w.includes(r.m))}
+const cosReq=r=>r.co?'Owner and co-owners only':r.w?r.w+' Bloxro win'+(r.w===1?'':'s'):r.b?'Beat the '+OBBY_N[r.b]+' obby':'Beat Misery week '+r.m+' ('+WEEK_N[r.m]+')';
+/* the tall hat only shows on the owner and co-owners, even if someone edits their own outfit */
+const wearAv=(id,av)=>av&&av.hat==='tall'&&!isBoss(id)?{...av,hat:'top'}:av;
+function cosOpen(r){if(!r||isOwner)return true;if(r.co)return false;const x=bxOf(myId());if(r.w)return x.w+(+((srv.winAdj||{})[myId()])||0)>=r.w;if(r.b)return x.b.includes(r.b);return (LS.get('snm',{}).w||[]).includes(r.m)||!!(me&&me.snm&&me.snm.w.includes(r.m))}
 const hatC=a=>a.hc||'#2faa4a';
 const HATC=['#2faa4a','#ff3b3b','#2f7bff','#ffb21d','#8a5cff','#ff4fa3','#111318','#ffffff'];
 function cosHtml(d){const a=d.av;return `<p class="hint cosnote">${isOwner?'👑 You have owner powers, so everything is unlocked for you.':'Win Bloxro obbies and beat Sunday Night Misery weeks to unlock more.'}</p>`+Object.entries(COSM).map(([slot,[label,list]])=>`<label>${label}</label><div class="cos">${list.map(([id,n,i,r])=>{const ok=cosOpen(r);return `<button type="button" data-cos="${slot}" data-id="${id}" aria-pressed="${(a[slot]||'')===id}" ${ok?'':'disabled'}><i>${ok?i:'🔒'}</i><b>${n}</b>${ok?'':`<small>${cosReq(r)}</small>`}</button>`}).join('')}</div>${slot==='hat'&&['cap','beanie','party','wizard','phones'].includes(a.hat)?`<label>Hat color</label>${sw(HATC,hatC(a),'av.hc',1)}`:''}`).join('')}
@@ -903,7 +905,7 @@ const FACE_SVG={
  robot:'<rect x="35" y="16" width="7" height="6" fill="#19e3ff"/><rect x="48" y="16" width="7" height="6" fill="#19e3ff"/><path d="M37 28h16M41 26v4M45 26v4M49 26v4" stroke="#222" stroke-width="1.500"/>',
  monday:'<path d="M34 15l9 4-3 4zM56 15l-9 4 3 4z" fill="#1a0008"/><circle cx="39.500" cy="19.500" r="1.200" fill="#ff1f3d"/><circle cx="50.500" cy="19.500" r="1.200" fill="#ff1f3d"/><path d="M36 26h18l-3 4-3-4-3 4-3-4-3 4z" fill="#1a0008"/>'};
 const TEE_SVG={f:'<rect x="35" y="46" width="20" height="20" rx="5" fill="#2faa4a"/><path d="M42 62V50h8M42 56h6" stroke="#fff" stroke-width="3" fill="none"/>',stripe:'<path d="M24 45h42M24 55h42M24 65h42" stroke="#fff" stroke-width="4"/>',heart:'<path d="M45 66l-9-9a5.500 5.500 0 0 1 9-7 5.500 5.500 0 0 1 9 7z" fill="#5fd35a" stroke="#fff" stroke-width="1.500"/>',star:'<path d="M45 45l3.500 7.500 8 1-6 5.500 1.500 8-7-4-7 4 1.500-8-6-5.500 8-1z" fill="#ffd23f"/>',bolt:'<path d="M49 42L36 59h8l-4 14 14-18h-8z" fill="#ffd23f" stroke="#222"/>',grade:'<rect x="34" y="44" width="22" height="27" fill="#fff"/><text x="45" y="64" font-size="19" font-weight="800" text-anchor="middle" fill="#e5263a" font-family="Outfit">F</text>',tux:'<path d="M36 38h18l-9 20z" fill="#fff"/><path d="M39 42l6 3 6-3v7l-6-3-6 3z" fill="#e5263a"/><circle cx="45" cy="64" r="1.500" fill="#fff"/><circle cx="45" cy="70" r="1.500" fill="#fff"/>'};
-function hatSvg(a){const c=esc(hatC(a));return {frog:'<rect x="28" y="1" width="34" height="9" rx="3" fill="#5fd35a"/><circle cx="35" cy="-2" r="6" fill="#5fd35a"/><circle cx="55" cy="-2" r="6" fill="#5fd35a"/><circle cx="35" cy="-2" r="3" fill="#fff"/><circle cx="55" cy="-2" r="3" fill="#fff"/><circle cx="35" cy="-2" r="1.500" fill="#111"/><circle cx="55" cy="-2" r="1.500" fill="#111"/>',cap:`<path d="M28 11q0-12 17-12t17 12z" fill="${c}"/><rect x="24" y="8" width="16" height="4" rx="2" fill="${c}"/>`,beanie:`<path d="M28 11q0-14 17-14t17 14z" fill="${c}"/><rect x="27" y="7" width="36" height="6" rx="2" fill="#fff"/><circle cx="45" cy="-5" r="4" fill="#fff"/>`,party:`<path d="M34 9L45-16 56 9z" fill="${c}"/><circle cx="45" cy="-16" r="3.500" fill="#ffd23f"/>`,phones:`<path d="M28 20V14q0-11 17-11t17 11v6" stroke="#222" stroke-width="4" fill="none"/><rect x="24" y="15" width="8" height="13" rx="3" fill="${c}"/><rect x="58" y="15" width="8" height="13" rx="3" fill="${c}"/>`,top:'<rect x="24" y="5" width="42" height="4" fill="#16171c"/><rect x="32" y="-16" width="26" height="22" fill="#16171c"/><rect x="32" y="0" width="26" height="4" fill="#e5263a"/>',horns:'<path d="M31 9L26-6l12 14zM59 9l5-15-12 14z" fill="#e5263a"/>',wizard:`<rect x="22" y="5" width="46" height="4" fill="${c}"/><path d="M31 6L48-20 59 6z" fill="${c}"/><circle cx="44" cy="-2" r="2" fill="#ffd23f"/><circle cx="50" cy="2" r="1.500" fill="#ffd23f"/>`,halo:'<ellipse cx="45" cy="-5" rx="16" ry="4" stroke="#ffd23f" stroke-width="3" fill="none"/>',crown:'<path d="M30 9V-6l7 7 8-11 8 11 7-7V9z" fill="#ffd23f" stroke="#b88a00"/>'}[a.hat]||''}
+function hatSvg(a){const c=esc(hatC(a));return {frog:'<rect x="28" y="1" width="34" height="9" rx="3" fill="#5fd35a"/><circle cx="35" cy="-2" r="6" fill="#5fd35a"/><circle cx="55" cy="-2" r="6" fill="#5fd35a"/><circle cx="35" cy="-2" r="3" fill="#fff"/><circle cx="55" cy="-2" r="3" fill="#fff"/><circle cx="35" cy="-2" r="1.500" fill="#111"/><circle cx="55" cy="-2" r="1.500" fill="#111"/>',cap:`<path d="M28 11q0-12 17-12t17 12z" fill="${c}"/><rect x="24" y="8" width="16" height="4" rx="2" fill="${c}"/>`,beanie:`<path d="M28 11q0-14 17-14t17 14z" fill="${c}"/><rect x="27" y="7" width="36" height="6" rx="2" fill="#fff"/><circle cx="45" cy="-5" r="4" fill="#fff"/>`,party:`<path d="M34 9L45-16 56 9z" fill="${c}"/><circle cx="45" cy="-16" r="3.500" fill="#ffd23f"/>`,phones:`<path d="M28 20V14q0-11 17-11t17 11v6" stroke="#222" stroke-width="4" fill="none"/><rect x="24" y="15" width="8" height="13" rx="3" fill="${c}"/><rect x="58" y="15" width="8" height="13" rx="3" fill="${c}"/>`,top:'<rect x="24" y="5" width="42" height="4" fill="#16171c"/><rect x="32" y="-16" width="26" height="22" fill="#16171c"/><rect x="32" y="0" width="26" height="4" fill="#e5263a"/>',tall:'<rect x="22" y="5" width="46" height="4" fill="#16171c"/><path d="M32 6h26L64-4000H26z" fill="#16171c"/><path d="M32 0h26v5H32zM31-34h28v5H31zM31-68h28v5H31zM31-102h28v5H31z" fill="#e5263a"/>',horns:'<path d="M31 9L26-6l12 14zM59 9l5-15-12 14z" fill="#e5263a"/>',wizard:`<rect x="22" y="5" width="46" height="4" fill="${c}"/><path d="M31 6L48-20 59 6z" fill="${c}"/><circle cx="44" cy="-2" r="2" fill="#ffd23f"/><circle cx="50" cy="2" r="1.500" fill="#ffd23f"/>`,halo:'<ellipse cx="45" cy="-5" rx="16" ry="4" stroke="#ffd23f" stroke-width="3" fill="none"/>',crown:'<path d="M30 9V-6l7 7 8-11 8 11 7-7V9z" fill="#ffd23f" stroke="#b88a00"/>'}[a.hat]||''}
 const BACK_SVG={pack:'<rect x="19" y="40" width="52" height="34" rx="6" fill="#a5522a"/>',lily:'<ellipse cx="45" cy="56" rx="38" ry="26" fill="#2e8b3d"/>',cape:'<path d="M22 38h46l10 62H12z" fill="#d11f33"/>',jet:'<rect x="17" y="40" width="11" height="34" rx="5" fill="#9aa3af"/><rect x="62" y="40" width="11" height="34" rx="5" fill="#9aa3af"/><path d="M19 75l3.500 12L26 75zM64 75l3.500 12L71 75z" fill="#ff9f1c"/>',wings:'<path d="M26 44Q-4 24 2 70q10 6 24-2zM64 44q30-20 24 26-10 6-24-2z" fill="#fff" stroke="#c9ced6"/>',dark:'<path d="M26 44L-1 28l4 22-3 22 11-6 15 4zM64 44l27-16-4 22 3 22-11-6-15 4z" fill="#241129"/>'};
 const cosIcon=(slot,id)=>{const x=id&&COSM[slot][1].find(y=>y[0]===id);return x?x[2]:''};
 function avSvg(a){return `${BACK_SVG[a.back]||''}`+`<rect x="30" y="8" width="30" height="28" rx="4" fill="${esc(a.k)}"/>${FACE_SVG[a.face]||FACE_SVG['']}<rect x="24" y="38" width="42" height="38" rx="3" fill="${esc(a.s)}"/>${TEE_SVG[a.tee]||''}<rect x="8" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="67" y="38" width="15" height="38" rx="3" fill="${esc(a.k)}"/><rect x="24" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/><rect x="46" y="77" width="20" height="38" rx="3" fill="${esc(a.p)}"/>`+hatSvg(a)+`<text x="78" y="112" font-size="20">${cosIcon('pet',a.pet)}</text><text x="-6" y="116" font-size="17">${cosIcon('trail',a.trail)}</text>`}
@@ -978,7 +980,7 @@ function renderSettings(){
     <label>Status</label><div class="stat">${STATUSES.map(([k,l])=>`<button type="button" data-st="${k}" class="${d.status===k?'on':''}"><span class="sd ${k}"></span>${l}</button>`).join('')}</div>
     <label for="fCs">Custom status</label><input type="text" id="fCs" maxlength="60" value="${esc(d.cstat)}" placeholder="What’s happening?">`;
   }else if(tab==='blox'){
-    h=`<div class="avrow"><svg class="avbig" viewBox="-12 -26 114 150">${avSvg(d.av)}</svg><div style="flex:1"><label>Shirt</label>${sw(SHIRTS,d.av.s,'av.s',1)}<label>Pants</label>${sw(PANTS,d.av.p,'av.p',1)}<label>Skin</label>${sw(SKINS,d.av.k,'av.k',1)}</div></div>`+cosHtml(d);
+    h=`<div class="avrow"><svg class="avbig" viewBox="-12 -26 114 150"${d.av.hat==='tall'?' style="overflow:visible"':''}>${avSvg(d.av)}</svg><div style="flex:1"><label>Shirt</label>${sw(SHIRTS,d.av.s,'av.s',1)}<label>Pants</label>${sw(PANTS,d.av.p,'av.p',1)}<label>Skin</label>${sw(SKINS,d.av.k,'av.k',1)}</div></div>`+cosHtml(d);
   }else if(tab==='server'){
     h=`<label>Server icon</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="srv concord" style="overflow:hidden">${srvIcon(sdraft.icon)}</div>${assets?`<label class="sbtn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:600 14px Inter">Upload icon<input type="file" id="fIcon" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>`:''}${sdraft.icon?'<button type="button" class="sbtn red" id="fIconRm">Remove</button>':''}<span class="hint" id="iconStat" style="margin:0"></span></div>
     <label for="fSrv">Server name</label><input type="text" id="fSrv" maxlength="32" value="${esc(sdraft.name)}">
@@ -2079,7 +2081,7 @@ async function launchArc(id){
   app.classList.remove('shownav','showmem');$('#arc').classList.remove('hide');
   try{
     if(!window.THREE)await loadScript('vendor/three.min.js').catch(()=>loadScript('https://n38345159-dev.github.io/CONCORD/vendor/three.min.js'));
-    if(!ARC1)ARC1=makeArcade({root:$('#arc'),load:LS.get,save:LS.set,exit:leaveArc,peers:livePeers,me:()=>({id:myId(),cid,name:dn(me),av:me.av}),push:st=>{gstate=st;pushPresence()},boss:()=>isOwner,owner:()=>ownerReal,isBoss,isOwner:isOwnerId,kicked:by=>{arcKick=Date.now()+60e3;showBanner('👢 '+(by||'The owner')+' kicked you out of the game. You can join again in 1 minute.')},
+    if(!ARC1)ARC1=makeArcade({root:$('#arc'),load:LS.get,save:LS.set,exit:leaveArc,peers:livePeers,me:()=>({id:myId(),cid,name:dn(me),av:me.av}),push:st=>{gstate=st;pushPresence()},boss:()=>isOwner,owner:()=>ownerReal,isBoss,isOwner:isOwnerId,tall:(id,av)=>!!av&&av.hat==='tall'&&isBoss(id),kicked:by=>{arcKick=Date.now()+60e3;showBanner('👢 '+(by||'The owner')+' kicked you out of the game. You can join again in 1 minute.')},
       okSay:t=>!(botCan('del')&&botTextReason(t)),chat:t=>{if(!canSend())return false;say={t:t.slice(0,160),ts:Date.now()};pushPresence();sendMsg(channels().find(c=>c.id==='bloxro-chat')?'bloxro-chat':channels()[0].id,t,true);return true}});
     gstate=null;where=id;ARC1.open(id);renderMe();renderMembers();renderChans();pushPresence();
   }catch(err){console.error(err);leaveArc();showBanner('🎮 '+GAMES[id]+' could not start. This device may not support 3D games.')}
@@ -2242,6 +2244,9 @@ function makeGame(){
       party(){add(hd,Cn(.27,.7),hc,0,top+.35,0);add(hd,S(.09),'#ffd23f',0,top+.72,0)},
       phones(){add(hd,Tr(.4,.05),'#22242c',0,.34,0);for(const s of [-1,1])add(hd,Cy(.17,.17,.14),hc,s*.4,.3,0,{r:[0,0,Math.PI/2]})},
       top(){add(hd,Cy(.5,.5,.06),'#16171c',0,top+.02,0);add(hd,Cy(.32,.32,.55),'#16171c',0,top+.3,0);add(hd,Cy(.33,.33,.1),'#e5263a',0,top+.1,0)},
+      // 600 blocks tall: about as high as the game camera can draw. It ignores fog, so you can see it from anywhere.
+      tall(){const H=600,r=y=>.32+y/H*1.5;add(hd,Cy(.55,.55,.07),'#16171c',0,top+.02,0);const far=[add(hd,Cy(r(H),r(0),H),'#23252e',0,top+H/2,0)];for(let y=.1;y<H;y+=y<1?14:28)far.push(add(hd,Cy(r(y)+.02,r(y)+.02,y<1?.12:3),'#e5263a',0,top+y+(y<1?0:1.5),0));
+        far.push(add(hd,S(3),'#ffd23f',0,top+H+2,0,{glow:1}));for(const m of far){m.material.fog=false;m.castShadow=false}},
       horns(){for(const s of [-1,1])add(hd,Cn(.1,.42,10),'#e5263a',s*.26,top+.14,.08,{r:[0,0,-s*.35]})},
       wizard(){add(hd,Cy(.56,.56,.06),hc,0,top+.02,0);add(hd,Cn(.34,.95),hc,.03,top+.5,0,{r:[0,0,-.12]});add(hd,S(.06),'#ffd23f',.05,top+.35,.24,{glow:1});add(hd,S(.05),'#ffd23f',-.12,top+.2,.27,{glow:1})},
       halo(){A.halo=add(hd,Tr(.32,.05),'#ffe066',0,top+.34,0,{r:[Math.PI/2,0,0],glow:1})},
@@ -2288,7 +2293,7 @@ function makeGame(){
 
   /* ---- local player ---- */
   const HW=0.55,HH=1.3,SPEED=11,JUMP=17.5,GRAV=52;
-  let meAv=avatar(me.av);scene.add(meAv);
+  let meAv=avatar(wearAv(myId(),me.av));scene.add(meAv);
   let myTag=labelSprite(dn(me),'#0009','#fff',300,64,34);myTag.position.y=1.85;meAv.add(myTag);
   const pl={pos:new V(0,3,-1),vel:new V(),ground:null,face:0,phase:0,coyote:0};
   let stage=0,spawn=new V(0,0.4+HH,0),wins=LS.get('wins',0),won=false,dead=0,time=0,camYaw=Math.PI,camPitch=0.38,camDist=13,muted=LS.get('mute',false),slock=false,camTouch=0;
@@ -2369,9 +2374,9 @@ function makeGame(){
   function showBubble(r,s){const host=r?r.grp:meAv;const old=r?r.bubble:myBubble;if(old)host.remove(old);const b=labelSprite(s.t.length>40?s.t.slice(0,38)+'…':s.t,'#ffffff','#1b1c20',600,90,40);b.position.y=2.55;host.add(b);if(r){r.bubble=b;r.bts=Date.now()}else{myBubble=b;myBubbleTs=Date.now()}}
   function syncPeers(list){
     const live=new Set();
-    for(const p of list){if(p.s.where!=='bloxro'||!p.s.g||!p.s.av)continue;const id=p.s.cid;live.add(id);let r=remotes.get(id);const key=p.s.name+JSON.stringify(p.s.av);
+    for(const p of list){if(p.s.where!=='bloxro'||!p.s.g||!p.s.av)continue;const id=p.s.cid;live.add(id);let r=remotes.get(id);const av=wearAv(p.s.id,p.s.av),key=p.s.name+JSON.stringify(av);
       if(r&&r.key!==key){scene.remove(r.grp);r=null}
-      if(!r){const grp=avatar(p.s.av);const tag=labelSprite(p.s.name,'#0009','#fff',300,64,34);tag.position.y=1.85;grp.add(tag);grp.position.set(p.s.g.x,p.s.g.y,p.s.g.z);scene.add(grp);r={grp,key,tgt:new V(),r:0,phase:0,lastSay:0,bubble:null,bts:0};remotes.set(id,r)}
+      if(!r){const grp=avatar(av);const tag=labelSprite(p.s.name,'#0009','#fff',300,64,34);tag.position.y=1.85;grp.add(tag);grp.position.set(p.s.g.x,p.s.g.y,p.s.g.z);scene.add(grp);r={grp,key,tgt:new V(),r:0,phase:0,lastSay:0,bubble:null,bts:0};remotes.set(id,r)}
       r.tgt.set(p.s.g.x,p.s.g.y,p.s.g.z);r.r=p.s.g.r;r.a=p.s.g.a;r.air=p.s.g.j;r.dead=p.s.g.d;r.name=p.s.name;r.st=p.s.g.st||0;r.w=p.s.g.w||0;r.trail=p.s.av.trail;r.uid=p.s.id;r.c=p.s.g.c||'classic';
       if(p.s.say&&p.s.say.ts>r.lastSay&&Date.now()-p.s.say.ts<8000&&!(botCan('del')&&!botExempt(p.s.id)&&botTextReason(p.s.say.t))){r.lastSay=p.s.say.ts;showBubble(r,p.s.say)}
     }
@@ -2436,7 +2441,7 @@ function makeGame(){
     renderer.render(scene,camera);
   }
   const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});ro.observe(view);
-  function reskin(){scene.remove(meAv);meAv=avatar(me.av);myTag=labelSprite(dn(me),'#0009','#fff',300,64,34);myTag.position.y=1.85;meAv.add(myTag);scene.add(meAv);board()}
+  function reskin(){scene.remove(meAv);meAv=avatar(wearAv(myId(),me.av));myTag=labelSprite(dn(me),'#0009','#fff',300,64,34);myTag.position.y=1.85;meAv.add(myTag);scene.add(meAv);board()}
   hudStage();
   return{
     start(){if(running)return;running=true;try{pubBx()}catch(_){}last=performance.now();respawn();toast('Welcome to Bloxro!','Reach the golden tower at the end',2600);syncPeers(livePeers());chatLog();raf=requestAnimationFrame(frame)},
