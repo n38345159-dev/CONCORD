@@ -583,18 +583,18 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=4.3.0"></script>
-<script src="snm.js?v=4.3.0"></script>
-<script src="arcade.js?v=4.3.0"></script>
-<script src="pond.js?v=4.3.0"></script>
-<script src="tides.js?v=4.3.0"></script>
-<script src="hop.js?v=4.3.0"></script>
+<script src="web-backend.js?v=4.3.1"></script>
+<script src="snm.js?v=4.3.1"></script>
+<script src="arcade.js?v=4.3.1"></script>
+<script src="pond.js?v=4.3.1"></script>
+<script src="tides.js?v=4.3.1"></script>
+<script src="hop.js?v=4.3.1"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.3.0';
+const VERSION='4.3.1';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -774,7 +774,7 @@ function stageCtx(){
   if(mode==='dm'&&V.call&&V.call.peer===dmWith&&V.call.state==='on')return {k:'dm',id:dmWith};
   return null}
 let stageSig='';
-function tile(id,big){const p=id===BOT?BOTP:prof(id)||normP({name:'Someone'});const st=peerState(id);
+function tile(id,big){const p=id===BOT?BOTP:prof(id)||anonP(id);const st=peerState(id);
   return `<div class="tile ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${st.ss?'<span class="live">LIVE</span>':''}${avFor(p,'tav')}<div class="tname">${st.vd?'🙉 ':st.vm?'🔇 ':''}${esc(dn(p))}</div></div>`}
 function renderStage(force){
   const el=$('#stage'),c=stageCtx();$('#main').classList.toggle('vfull',!!(c&&c.full));
@@ -786,25 +786,25 @@ function renderStage(force){
   if(!force&&sigNow===stageSig){const t=$('#stgTime');if(t&&V.call)t.textContent=tsec(Date.now()-V.call.t0);return}
   stageSig=sigNow;el.classList.remove('hide');el.classList.toggle('full',!!c.full);el.classList.toggle('sharing',sharers.length>0);
   const g=c.k==='g'?groups()[c.id]:null;
-  const title=c.k==='vc'?'🔊 '+esc(c.id):c.k==='g'?'📞 '+esc(groupName(g)):'📞 '+esc(dn(prof(c.id)||normP({name:'Someone'})));
+  const title=c.k==='vc'?'🔊 '+esc(c.id):c.k==='g'?'📞 '+esc(groupName(g)):'📞 '+esc(dn(prof(c.id)||anonP(c.id)));
   const sub=c.k==='dm'?`In call · <span id="stgTime">${tsec(Date.now()-V.call.t0)}</span>`:joined?(users.length>1&&!connCount()?'🟡 Connecting…':'🟢 Voice connected')+' · '+users.length+' here':users.length?users.length+' in the call':'Nobody’s here yet';
   const bar=joined?`<button class="vbtn ${V.muted?'off':''}" id="vMute" title="${V.muted?'Unmute':'Mute'}">${V.muted?'🔇':'🎤'}</button><button class="vbtn ${V.deaf?'off':''}" id="vDeaf" title="${V.deaf?'Undeafen':'Deafen'}">${V.deaf?'🙉':'🎧'}</button><button class="vbtn share ${V.screen?'on':''}" id="vShare" title="${V.screen?'Stop sharing your screen':esc(shareWhy()||'Share your screen')}" aria-label="${V.screen?'Stop sharing':'Share screen'}" ${!V.screen&&shareWhy()?'aria-disabled="true"':''}>🖥️</button><button class="vbtn ${V.showSet?'on':''}" id="vSet" title="Voice settings">⚙️</button><button class="vbtn hang" id="vLeave" title="${c.k==='dm'?'Hang up':'Disconnect'}">📵</button>`
     :voiceWhy()?`<div class="vwhy">${esc(voiceWhy())}</div>`:`<button class="vjoin" id="vJoin">${c.k==='g'?'📞 Join call':'🔊 Join Voice'}</button>`;
   const set=joined&&V.showSet?`<div class="vset"><label>🎤 Microphone<select id="vMic">${(V.devs.length?V.devs:[{deviceId:'',label:'Default'}]).map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===V.micId?'selected':''}>${esc(d.label||'Microphone '+(i+1))}</option>`).join('')}</select></label><label>🔊 Volume<input type="range" id="vVol" min="0" max="1" step="0.05" value="${V.vol}"></label></div>`:'';
-  const scr=sharers.map(id=>{const mine=id===myId();const p=mine?me:prof(id)||normP({name:'Someone'});const x=V.pcs[id];const live=mine||x&&x.vid&&!x.vid.getVideoTracks()[0].muted;
+  const scr=sharers.map(id=>{const mine=id===myId();const p=mine?me:prof(id)||anonP(id);const x=V.pcs[id];const live=mine||x&&x.vid&&!x.vid.getVideoTracks()[0].muted;
     return `<div class="scr ${mine?'mine':''}"><video data-ss="${esc(id)}" autoplay playsinline muted></video>${live?'':'<div class="swait">Loading screen…</div>'}<div class="slabel">🖥️ ${mine?'You’re sharing your screen':esc(dn(p))+'’s screen'}</div>${mine?'':'<button type="button" class="sfs" data-sfs="'+esc(id)+'" title="Full screen" aria-label="Full screen">⛶</button>'}</div>`}).join('');
   el.innerHTML=`<div class="stg-top"><b>${title}</b><small>${sub}</small></div>${scr?`<div class="screens">${scr}</div>`:''}<div class="tiles ${users.length>4?'many':''}">${users.length?users.map(id=>tile(id)).join(''):`<div class="vempty">${c.k==='vc'?'🔊':'📞'}<p>${joined?'Waiting for others to join…':'No one is in here yet.'}</p></div>`}</div>${set}<div class="stg-bar">${bar}</div>`;
   el.querySelectorAll('video[data-ss]').forEach(v=>{const id=v.dataset.ss;const src=id===myId()?V.screen:V.pcs[id]&&V.pcs[id].vid;if(src&&v.srcObject!==src){v.srcObject=src;v.play().catch(()=>{})}})}
 function renderVoice(){
   const vp=$('#vpanel'),c=V.call;const on=!!(V.vc||V.gc||c&&c.state==='on');
   vp.classList.toggle('hide',!on);
-  if(on){const n=connCount(),where=V.vc?'🔊 '+esc(V.vc)+' · '+esc(srv.name):V.gc?'📞 '+esc(groupName(groups()[V.gc])):'📞 '+esc(dn(prof(c.peer)||normP({name:'Someone'})))+' · '+tsec(Date.now()-c.t0);
+  if(on){const n=connCount(),where=V.vc?'🔊 '+esc(V.vc)+' · '+esc(srv.name):V.gc?'📞 '+esc(groupName(groups()[V.gc])):'📞 '+esc(dn(prof(c.peer)||anonP(c.peer)))+' · '+tsec(Date.now()-c.t0);
     const solo=(V.vc?vcUsers(V.vc):V.gc?roomUsers('g',V.gc):[1,2]).length<2;
     vp.innerHTML=`<button class="vst" id="vGo" title="Open voice"><b>${n||solo?'🟢 Voice connected':'🟡 Connecting…'}</b><small>${where}</small></button><button class="ib ${V.muted?'red':''}" id="vMute" title="${V.muted?'Unmute':'Mute'}">${V.muted?'🔇':'🎤'}</button><button class="ib ${V.deaf?'red':''}" id="vDeaf" title="${V.deaf?'Undeafen':'Deafen'}">${V.deaf?'🙉':'🎧'}</button><button class="ib red" id="vLeave" title="Disconnect">📵</button>`}
   const cb=$('#callbox'),gr=V.gring;
-  if(c&&(c.state==='in'||c.state==='out')){const p=prof(c.peer)||normP({name:'Someone'});cb.classList.remove('hide');
+  if(c&&(c.state==='in'||c.state==='out')){const p=prof(c.peer)||anonP(c.peer);cb.classList.remove('hide');
     cb.innerHTML=`<div class="cav ringing" data-vu="${esc(c.peer)}">${avFor(p)}</div><div class="cinfo"><b>${esc(dn(p))}</b><small>${c.state==='in'?'📞 is calling you…':'Calling…'}</small></div><div class="cacts">${c.state==='in'?'<button class="sbtn go" id="cAcc">Accept</button><button class="sbtn red" id="cDec">Decline</button>':'<button class="sbtn red" id="cEnd">Cancel</button>'}</div>`}
-  else if(gr&&V.gc!==gr.gk&&groups()[gr.gk]){const g=groups()[gr.gk],p=prof(gr.from)||normP({name:'Someone'});cb.classList.remove('hide');
+  else if(gr&&V.gc!==gr.gk&&groups()[gr.gk]){const g=groups()[gr.gk],p=prof(gr.from)||anonP(gr.from);cb.classList.remove('hide');
     cb.innerHTML=`<div class="cav ringing">${grpIcon(g)}</div><div class="cinfo"><b>${esc(groupName(g))}</b><small>📞 ${esc(dn(p))} started a group call</small></div><div class="cacts"><button class="sbtn go" id="gAcc">Join</button><button class="sbtn red" id="gDec">Ignore</button></div>`}
   else cb.classList.add('hide');
   const callBtn=$('#callBtn');if(callBtn){const show=dmReady()&&(mode==='dm'&&dmWith&&canDm(dmWith)||mode==='group'&&grpWith&&!!groups()[grpWith]);callBtn.classList.toggle('hide',!show);callBtn.classList.toggle('dim',!!voiceWhy());callBtn.title=voiceWhy()||(mode==='group'?'Start group call':'Start voice call')}
@@ -851,6 +851,8 @@ function normP(p){p=p||{};const n=p.username||p.name||'';return {username:n,disp
 function cleanSnm(x){const s={};for(const [k,v] of Object.entries(x.s&&typeof x.s==='object'?x.s:{}).slice(0,60))if(/^[a-z0-9]+-[enh]$/.test(k)&&+v>0)s[k]=Math.min(999999,Math.round(+v));return {s,w:Array.isArray(x.w)?[...new Set(x.w.filter(n=>[0,1,2,3,4].includes(n)))]:[]}}
 let me=LS.get('me',null);if(me)me=normP(me);
 const profiles={};let profilesReady=false;
+/* someone we have no profile for: still show the owner as the owner, never "Someone" */
+const anonP=(id,n)=>normP({name:n||(isOwnerId(id)?(srv.ownerName||'Owner'):'Someone')});
 const prof=id=>id==='helperbot3000'?refreshBotP():profiles[id]||(id===myId()||id===cid?me:null);
 function fnv(s){let h=0xcbf29ce484222325n;for(const ch of String(s)){h^=BigInt(ch.codePointAt(0));h=(h*0x100000001b3n)&0xffffffffffffffffn}return (h%900000000000000000n+100000000000000000n).toString()}
 const webOwner=()=>{try{return window.concordWeb&&window.concordWeb.owner&&window.concordWeb.owner()||null}catch(e){return null}};
@@ -929,7 +931,7 @@ function openSettings(t){
 }
 function coBox(){if(!window.concordWeb)return '';const l=coIds.filter(id=>!isOwnerId(id));const can=Object.entries(profiles).filter(([id])=>id!==myId()&&!isOwnerId(id)&&!l.includes(id)&&!isBanned(id)).sort((a,b)=>dn(a[1]).localeCompare(dn(b[1])));
   return `<div class="rolebox"><div class="chrow" style="grid-template-columns:auto 1fr"><i class="rcol" style="background:${CO.color}"></i><b>👑 Co-owner</b></div><div class="hint">Can do what the owner can: server settings, bans, roles, and owner powers in every game. They can’t ban the owner. ${ownerReal?'':'Only the owner can pick co-owners.'}</div>
-  ${l.map(id=>`<div class="frow">${avFor(prof(id)||normP({name:'Someone'}),'s')}<div class="fi"><b>${esc(dn(prof(id)||{display:'Someone'}))}</b></div>${ownerReal?`<div class="fa"><button type="button" class="sbtn red" data-corm="${esc(id)}">Remove</button></div>`:''}</div>`).join('')||'<div class="hint">Nobody yet.</div>'}
+  ${l.map(id=>`<div class="frow">${avFor(prof(id)||anonP(id),'s')}<div class="fi"><b>${esc(dn(prof(id)||{display:'Someone'}))}</b></div>${ownerReal?`<div class="fa"><button type="button" class="sbtn red" data-corm="${esc(id)}">Remove</button></div>`:''}</div>`).join('')||'<div class="hint">Nobody yet.</div>'}
   ${ownerReal&&can.length?`<div class="chrow" style="grid-template-columns:1fr auto;margin-top:8px"><select id="coPick" aria-label="Pick a member">${can.map(([id,p])=>`<option value="${esc(id)}">${esc(dn(p))} (@${esc(p.username||'')})</option>`).join('')}</select><button type="button" class="sbtn go" id="coAdd">Make co-owner</button></div>`:''}</div>`}
 /* Settings → Debug: why it says 5/5, 4/5... (everyone can see it) */
 const dbgAgo=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
@@ -963,7 +965,7 @@ function renderSettings(){
     <label>Get the app</label>${getAppHtml()}
     <label style="margin-top:12px">⌨️ Calculator shortcut</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="sbtn" id="hkSet" style="white-space:nowrap">⌨️ ${hkRec?'Press your keys…':esc(hkName(hkCalc()))}</button><button type="button" class="sbtn" id="hkReset">Reset</button></div><div class="hint" id="hkStat">Click the button, then press the keys you want (like Alt + K).</div>
     <label class="perm" style="margin-top:12px"><input type="checkbox" id="fAskClose" ${LS.get('askClose',true)?'checked':''}> Ask “are you sure?” before closing the tab</label>
-    <label>Privacy</label><label class="perm"><input type="checkbox" id="fDmf" ${(typeof d.dmf==='boolean'?d.dmf:isOwner)?'checked':''}> 🔒 Only friends can DM me</label><div class="hint">When this is on, people have to be your friend before they can message you. When it’s off, anyone can message you.</div>${!firstRun&&dmReady()?`<label>Blocked users</label>${mySoc().blk.filter(i=>!isOwnerId(i)).length?`<div class="blist">${mySoc().blk.filter(i=>!isOwnerId(i)).map(id=>{const p=prof(id)||normP({name:'Someone'});return `<div class="frow">${avFor(p,'s')}<div class="fi"><b>${esc(dn(p))}</b><small>@${esc(p.username)}</small></div><div class="fa"><button type="button" class="sbtn" data-unblk="${esc(id)}">Unblock</button></div></div>`}).join('')}</div>`:'<div class="hint" style="margin-top:0">You haven’t blocked anyone. To block someone, click their name and hit 🚫 Block.</div>'}`:''}
+    <label>Privacy</label><label class="perm"><input type="checkbox" id="fDmf" ${(typeof d.dmf==='boolean'?d.dmf:isOwner)?'checked':''}> 🔒 Only friends can DM me</label><div class="hint">When this is on, people have to be your friend before they can message you. When it’s off, anyone can message you.</div>${!firstRun&&dmReady()?`<label>Blocked users</label>${mySoc().blk.filter(i=>!isOwnerId(i)).length?`<div class="blist">${mySoc().blk.filter(i=>!isOwnerId(i)).map(id=>{const p=prof(id)||anonP(id);return `<div class="frow">${avFor(p,'s')}<div class="fi"><b>${esc(dn(p))}</b><small>@${esc(p.username)}</small></div><div class="fa"><button type="button" class="sbtn" data-unblk="${esc(id)}">Unblock</button></div></div>`}).join('')}</div>`:'<div class="hint" style="margin-top:0">You haven’t blocked anyone. To block someone, click their name and hit 🚫 Block.</div>'}`:''}
     <label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div><div class="norealname" id="nrn1">🚫 No real names allowed! Use a nickname.</div>
     <label for="fDisp">Display name</label><input type="text" id="fDisp" maxlength="32" value="${esc(d.display)}" placeholder="What people see in chat"><div class="norealname" id="nrn2">🚫 No real names allowed! Use a nickname.</div>${firstRun&&rulesList().length?`<label>${esc(srv.name)} rules</label><ol class="rules sm">${rulesList().map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="hint">By joining, you agree to follow these rules.</div>`:''}
     <label>Your Concord ID</label><div class="idbox"><code>${fnv(myId())}</code><button type="button" class="sbtn" data-copy="${fnv(myId())}">Copy ID</button></div>
@@ -1146,7 +1148,7 @@ function renderServerNav(){
   $('#chans').innerHTML=(rulesList().length?`<button class="ch" id="rulesBtn"><span class="hash">📜</span>rules</button>`:'')+`<div class="cat">Text channels</div>`+channels().map(c=>{
     const list=cache[c.id]||[],last=list[list.length-1],un=c.id!==cur&&last&&last.ts>(seen[c.id]||0)&&!isMine(last);
     const ments=c.id!==cur&&me?list.filter(m=>m.ts>(seen[c.id]||0)&&!isMine(m)&&mentions(m.t,m.a)).length:0;
-    return `<button class="ch ${c.id===cur&&!vview?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(voiceChs().length?`<div class="cat">Voice channels</div>`+voiceChs().map(v=>{const us=vcUsers(v.id);return `<button class="ch vch ${(mode==='server'&&vview===v.id)||V.vc===v.id?'on':''}" data-vc="${esc(v.id)}" title="${esc(voiceWhy()||'Join voice')}"><span class="hash">🔊</span>${esc(v.id)}${noVoice()?'<span class="novc" title="Voice doesn’t work on Chromebooks">🔇</span>':''}</button>`+(us.length?`<div class="vusers">${us.map(id=>{const p=prof(id)||normP({name:'Someone'});return `<button class="vu ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'xs')}<span>${esc(dn(p))}</span></button>`}).join('')}</div>`:'')}).join(''):'')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
+    return `<button class="ch ${c.id===cur&&!vview?'on':''} ${un?'unread':''}" data-ch="${esc(c.id)}"><span class="hash">#</span>${esc(c.id)}${ments?`<span class="badge">${ments}</span>`:un?'<span class="dot"></span>':''}</button>`}).join('')+(voiceChs().length?`<div class="cat">Voice channels</div>`+voiceChs().map(v=>{const us=vcUsers(v.id);return `<button class="ch vch ${(mode==='server'&&vview===v.id)||V.vc===v.id?'on':''}" data-vc="${esc(v.id)}" title="${esc(voiceWhy()||'Join voice')}"><span class="hash">🔊</span>${esc(v.id)}${noVoice()?'<span class="novc" title="Voice doesn’t work on Chromebooks">🔇</span>':''}</button>`+(us.length?`<div class="vusers">${us.map(id=>{const p=prof(id)||anonP(id);return `<button class="vu ${V.spk[id]?'spk':''}" data-vu="${esc(id)}" data-prof="${esc(id)}">${avFor(p,'xs')}<span>${esc(dn(p))}</span></button>`}).join('')}</div>`:'')}).join(''):'')+(me&&hasPerm(myId(),'approve')?(()=>{const n=pendingImgs().length;return `<div class="cat">Moderation</div><button class="ch" id="apprBtn"><span class="hash">🖼</span>Image approvals${n?`<span class="badge">${n}</span>`:''}</button>`})():'')
   +`<div class="cat">Games</div><div class="gamecard"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#7fd0ff"/><rect y="66" width="240" height="26" fill="#4caf50"/><rect x="18" y="52" width="26" height="14" fill="#ff5a4e"/><rect x="60" y="40" width="26" height="12" fill="#ffb21d"/><rect x="102" y="28" width="26" height="12" fill="#3ccf6e"/><rect x="146" y="40" width="40" height="8" fill="#ff2a2a"/><rect x="200" y="14" width="22" height="52" fill="#ffd23f"/><rect x="63" y="22" width="9" height="9" fill="#ffd7b0"/><rect x="62" y="31" width="11" height="9" fill="#2f7bff"/></svg><div class="gc"><b>Bloxro</b><small>${bp.length?bp.length+' playing now':'Multiplayer obby · nobody in yet'}</small><div class="gplayers">${bp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-play="1">Play Bloxro</button></div></div>`
   +`<div class="gamecard sn"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><rect width="240" height="92" fill="#2b2a5e"/><circle cx="120" cy="40" r="30" fill="#fff3c4"/><rect y="72" width="240" height="20" fill="#1a1026"/><g stroke="#1a1026" stroke-width="2.5"><circle cx="58" cy="44" r="21" fill="#ff4757"/><circle cx="58" cy="44" r="15" fill="#fff7e6"/><circle cx="44" cy="24" r="7" fill="#ffd23f"/><circle cx="72" cy="24" r="7" fill="#ffd23f"/><ellipse cx="184" cy="50" rx="25" ry="18" fill="#5fd35a"/><circle cx="171" cy="35" r="8" fill="#fff"/><circle cx="197" cy="35" r="8" fill="#fff"/></g><circle cx="52" cy="41" r="3" fill="#1a1026"/><circle cx="64" cy="41" r="3" fill="#1a1026"/><ellipse cx="58" cy="51" rx="6" ry="4" fill="#4a0f2a"/><circle cx="169" cy="36" r="3.5" fill="#1a1026"/><circle cx="195" cy="36" r="3.5" fill="#1a1026"/><ellipse cx="184" cy="56" rx="10" ry="6" fill="#4a0f2a"/><path d="M108 84l6-8 6 8zM122 76l6 8 6-8z" fill="#7cf25c"/></svg><div class="gc"><b>Sunday Night Misery</b><small>${sp.length?sp.length+' playing now':'Rhythm battles · 11 songs'}</small><div class="gplayers">${sp.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-playsnm="1">Play</button></div></div>`+Object.keys(ARCADE).map(k=>arcCard(k,livePeers().filter(p=>p.s.where===k))).join('');
   document.querySelectorAll('[data-arcn]').forEach(e=>{const n=livePeers().filter(p=>p.s.where===e.dataset.arcn).length;e.textContent=n;e.classList.toggle('hide',!n)});
@@ -1278,7 +1280,7 @@ const apprDocs={};
 function imgStatus(ref){let best=null;for(const [actor,d] of Object.entries(apprDocs)){const a=d&&d.imgs&&d.imgs[ref];if(!a||typeof a.ts!=='number'||!hasPerm(actor,'approve'))continue;if(!best||a.ts>best.ts)best=a}return best?best.s:null}
 function picOk(p,f){const ref=p&&p[f];if(!ref)return false;const id=p._id;if(!id||id===myId()||hasPerm(id,'approve'))return true;return imgStatus(ref)===1}
 function pendNote(p){const out=[];for(const [f,l] of [['pic','profile picture'],['bpic','banner']]){const ref=p[f];if(!ref||hasPerm(myId(),'approve'))continue;const st=imgStatus(ref);if(st===null)out.push('🕓 Your '+l+' is waiting for approval. Only you can see it for now.');else if(st===0)out.push('❌ Your '+l+' was not approved. Nobody else can see it.')}return out.length?`<div class="sec pend">${out.map(esc).join('<br>')}</div>`:''}
-function pendingImgs(){const out=[];for(const e of emojiState().pend)out.push({id:e.by,f:'emo',ref:e.r,p:prof(e.by)||normP({name:'Someone'}),n:e.n});for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}for(const r of reports())out.push({id:r.rep.from,f:'rep',ref:r.rep.img.u,k:r.rep.img.k,p:prof(r.rep.from)||normP({name:'Someone'}),by:r.a,rid:r.id,t:r.rep.t});for(const [ch,l] of Object.entries(cache))for(const m of l||[]){if(!m.img||typeof m.img.u!=='string'||hasPerm(m.a,'approve')||isBanned(m.a)||imgStatus(m.img.u)!==null)continue;out.push({id:m.a,f:'att',ref:m.img.u,k:m.img.k,nm:m.img.nm,p:prof(m.a)||normP({name:m.n||'Someone'}),n:ch})}return out}
+function pendingImgs(){const out=[];for(const e of emojiState().pend)out.push({id:e.by,f:'emo',ref:e.r,p:prof(e.by)||anonP(e.by),n:e.n});for(const [id,p] of Object.entries(profiles)){if(hasPerm(id,'approve')||isBanned(id))continue;for(const f of ['pic','bpic']){const ref=p[f];if(ref&&imgStatus(ref)===null)out.push({id,f,ref,p})}}for(const r of reports())out.push({id:r.rep.from,f:'rep',ref:r.rep.img.u,k:r.rep.img.k,p:prof(r.rep.from)||anonP(r.rep.from),by:r.a,rid:r.id,t:r.rep.t});for(const [ch,l] of Object.entries(cache))for(const m of l||[]){if(!m.img||typeof m.img.u!=='string'||hasPerm(m.a,'approve')||isBanned(m.a)||imgStatus(m.img.u)!==null)continue;out.push({id:m.a,f:'att',ref:m.img.u,k:m.img.k,nm:m.img.nm,p:prof(m.a)||normP({name:m.n||'Someone'}),n:ch})}return out}
 async function setImg(ref,ok){const mine=apprDocs[myId()]||{imgs:{}};const imgs={...(mine.imgs||{})};imgs[ref]={s:ok?1:0,ts:Date.now()};
   const keep=Object.entries(imgs).sort((a,b)=>b[1].ts-a[1].ts).slice(0,300);const doc={imgs:Object.fromEntries(keep)};apprDocs[myId()]=doc;onAppr();
   if(db&&!localMode){try{await db.doc('approve/'+myId()).set(doc)}catch(e){showBanner('Could not save that approval: '+(e&&e.message||''))}}}
@@ -1356,7 +1358,7 @@ const botVio=(ch,m)=>botScan().vio.get(ch+'/'+m.id)||null;
 const hashOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const durName=ms=>ms>=24*3600e3?'1 day':ms>=3600e3?'1 hour':'5 minutes';
 function botNote(ch,m,r){
-  const u=prof(m.a)||normP({name:m.n});const c=strikeCount(m.a,m.ts),lim=botCfg().limit;const p=botPunFor(m.a,m.ts);
+  const u=prof(m.a)||anonP(m.a,m.n);const c=strikeCount(m.a,m.ts),lim=botCfg().limit;const p=botPunFor(m.a,m.ts);
   let t=(botCan('del')?'Removed a message from ':'⚠️ Hey ')+'<b>@'+esc(u.username||dn(u))+'</b>: '+esc(r)+'.';
   if(canPunish(m.a)&&(botCan('timeout')||botCan('ban')))t+=' ⚠️ Strike '+c+'/'+lim;
   if(botPowerless())t+=' <i>(I can’t remove messages or give timeouts until the owner gives me a role with those powers.)</i>';
@@ -1409,7 +1411,7 @@ function bloxroNow(){const l=livePeers().filter(p=>p.s.where==='bloxro').map(p=>
 function botFun(m,low,name){
   const tw=trivia().win[m.id];if(tw)return '✅ <b>'+name+'</b> got it! The answer was <b>'+esc(tw.q[1][0][0].toUpperCase()+tw.q[1][0].slice(1))+'</b>. +1 point ('+tw.n+' total). Type <b>!top</b> for the leaderboard.';
   if(/^!trivia\b/.test(low)){const q=TRIVIA[hashOf(m.id)%TRIVIA.length];return '🧠 <b>Trivia!</b> '+esc(q[0])+'<br><small>First to type the answer in the next 90 seconds wins a point.</small>'}
-  if(/^!top\b/.test(low)){const e=Object.entries(trivia().pts).sort((a,b)=>b[1]-a[1]).slice(0,5);return e.length?'🏆 <b>Trivia leaderboard</b><br>'+e.map(([id,n],i)=>['🥇','🥈','🥉','4.','5.'][i]+' '+esc(dn(prof(id)||normP({name:'Someone'})))+' — '+n).join('<br>'):'🏆 No trivia points yet. Type <b>!trivia</b> to start!'}
+  if(/^!top\b/.test(low)){const e=Object.entries(trivia().pts).sort((a,b)=>b[1]-a[1]).slice(0,5);return e.length?'🏆 <b>Trivia leaderboard</b><br>'+e.map(([id,n],i)=>['🥇','🥈','🥉','4.','5.'][i]+' '+esc(dn(prof(id)||anonP(id)))+' — '+n).join('<br>'):'🏆 No trivia points yet. Type <b>!trivia</b> to start!'}
   if(/^!(roll|dice)\b/.test(low)){const n=Math.max(2,Math.min(1000,parseInt(low.split(/\s+/)[1])||6));return '🎲 '+name+' rolled a <b>'+(1+hashOf(m.id+'r')%n)+'</b> (1–'+n+')'}
   if(/^!(coin|coinflip|flip)\b/.test(low))return '🪙 '+name+' flipped… <b>'+(hashOf(m.id+'c')%2?'Heads':'Tails')+'</b>!';
   if(/^!8ball\b/.test(low))return low.length<8?'🎱 Ask me a question, like <b>!8ball will I win?</b>':'🎱 '+EIGHT[hashOf(m.id+'8')%EIGHT.length];
@@ -1420,7 +1422,7 @@ function botFun(m,low,name){
   return null}
 const JOKES=['Why did the robot go on vacation? To recharge its batteries! 🔋','What do you call a pirate robot? Arrrr2-D2! 🏴‍☠️','Why was the computer cold? It left its Windows open! 🪟','How do robots eat guacamole? With computer chips! 🥑','Why did the obby player bring a ladder? To reach the next stage! 🪜'];
 function botReply(m){
-  if(!botCfg().on)return null;const t=String(m.t||'').trim(),low=t.toLowerCase(),u=prof(m.a)||normP({name:m.n}),name=esc(dn(u));
+  if(!botCfg().on)return null;const t=String(m.t||'').trim(),low=t.toLowerCase(),u=prof(m.a)||anonP(m.a,m.n),name=esc(dn(u));
   const rules=()=>{const r=rulesList();return r.length?'📜 <b>'+esc(srv.name)+' rules</b><br>'+r.map((x,i)=>(i+1)+'. '+esc(x)).join('<br>'):'The owner hasn’t written any rules yet.'};
   const help='Here’s what I can do:<br><b>!rules</b> — server rules · <b>!strikes</b> — your strikes<br><b>!joke</b> — a joke · <b>!8ball</b> question — ask the magic 8-ball<br><b>!roll</b> (or !roll 20) — roll a dice · <b>!coinflip</b> — heads or tails<br><b>!rps rock</b> — rock paper scissors vs me<br><b>!trivia</b> — a trivia question · <b>!top</b> — trivia leaderboard<br><b>!math 12*7</b> — do math · <b>!bloxro</b> — who’s playing Bloxro<br><b>!misery</b> — Sunday Night Misery leaderboard<br>Or say <b>@helper</b> and talk to me!';
   const fun=botFun(m,low,name);if(fun)return fun;
@@ -1467,7 +1469,7 @@ async function aiPost(ch,re,text){if((cache[ch]||[]).some(x=>x.ai&&x.re===re))re
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
   try{await db.doc('c-'+ch+'/'+m.id).set(m)}catch(e){showBanner('🤖 Could not post Claude’s reply.')}}
 async function aiRun(ch,m){
-  const who=dn(prof(m.a)||normP({name:m.n}));
+  const who=dn(prof(m.a)||anonP(m.a,m.n));
   if(aiCount()>=aiCap()){aiPost(ch,m.id,`😴 I’ve answered ${aiCap()} questions today, so I’m taking a nap. Ask me again tomorrow!`);return}
   const list=(cache[ch]||[]).filter(x=>x.ts<=m.ts&&!hiddenMsg(x)).slice(-12);
   const lines=list.map(x=>(x.ai?'Claude':dn(prof(x.a)||normP({name:x.n})))+': '+String(x.t||'').slice(0,500)+(x.img?' [attached a '+kindWord(x.img)+']':'')+(x.gif?' [sent a GIF]':'')).join('\n');
@@ -1656,7 +1658,7 @@ function renderFeed(jump){
     if(bv&&botCan('del')){html+=botMsgHtml(botNote(cur,m,bv));prev=null;continue}
     if(iBlocked(m.a)&&!showBlk.has(m.id)){html+=`<div class="msg blkd" data-unhide="${esc(m.id)}">🚫 Blocked message — click to show</div>`;prev=null;continue}
     const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3;
-    const mine=isMine(m),p=prof(m.a)||normP({name:m.n,color:m.c});
+    const mine=isMine(m),p=prof(m.a)||normP({name:m.n||anonP(m.a).username,color:m.c});
     const canDel=mine||isOwner||hasPerm(myId(),'del');
     const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':isOwner?'Delete (owner)':'Delete (mod)'}</button></div>`:'';
     const gt=m.g?'<span class="gametag">BLOXRO</span>':'';
@@ -1768,6 +1770,8 @@ async function initDb(){
   db.collection('profiles').onSnapshot(snap=>{
     Object.keys(profiles).forEach(k=>delete profiles[k]);
     snap.docs.forEach(d=>{const np=normP(d.data());np._id=d.id;profiles[d.id]=np});
+    /* owner with the super key: save the profile again once, signed, so everyone sees the owner's real name */
+    try{if(isOwner&&me&&uid&&window.concordWeb&&concordWeb.superState&&concordWeb.superState()==='on'&&!LS.get('pqProf',false)){LS.set('pqProf',true);setTimeout(()=>saveProfile(),1500)}}catch(_){}
     const fresh=!(snap.metadata&&snap.metadata.fromCache);
     if(uid&&profiles[uid]){me=profiles[uid];LS.set('me',me);if(fresh&&Date.now()-(me.seen||0)>12*3600e3&&!isBanned(myId())){me={...me,seen:Date.now()};saveProfile()}if($('#settings').classList.contains('hide')||!firstRun){renderMe()}if(firstRun){$('#settings').classList.add('hide');firstRun=false}}
     else if(fresh&&!profilesReady){if(me&&uid)saveProfile();else if(!me)openSettings()}
@@ -1798,7 +1802,7 @@ function livePeers(){
   return out;
 }
 function renderMembers(){
-  if(mode==='group'&&groups()[grpWith]){const g=groups()[grpWith];$('#members').innerHTML=`<div class="cat">Members — ${g.mem.length}</div>`+g.mem.map(id=>{const p=prof(id)||normP({name:'Someone'}),st=statusOf(id);return `<button class="mem ${st==='offline'?'off':''}" data-prof="${esc(id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b style="color:${esc(p.color)}">${esc(dn(p))}${id===g.cr?' 👑':''}${id===myId()?'<span class="you">you</span>':''}</b><small>${roomUsers('g',g.gk).includes(id)?'<span style="color:#23a55a">📞 In the call</span>':esc('@'+p.username)}</small></div></button>`}).join('');return}
+  if(mode==='group'&&groups()[grpWith]){const g=groups()[grpWith];$('#members').innerHTML=`<div class="cat">Members — ${g.mem.length}</div>`+g.mem.map(id=>{const p=prof(id)||anonP(id),st=statusOf(id);return `<button class="mem ${st==='offline'?'off':''}" data-prof="${esc(id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b style="color:${esc(p.color)}">${esc(dn(p))}${id===g.cr?' 👑':''}${id===myId()?'<span class="you">you</span>':''}</b><small>${roomUsers('g',g.gk).includes(id)?'<span style="color:#23a55a">📞 In the call</span>':esc('@'+p.username)}</small></div></button>`}).join('');return}
   const lp=livePeers().filter(p=>p.s.status!=='invisible'||inGame(p.s.where));
   const rows=[];
   if(me)rows.push({id:myId(),s:presenceObj(),you:true});
@@ -1873,7 +1877,7 @@ const unreadDm=id=>inOf(id).filter(m=>!m.g&&m.ts>(dmSeen[id]||0)).length;
 function markDmSeen(){if(mode!=='dm'||!dmWith)return;const l=inOf(dmWith).filter(m=>!m.g);const last=l.length?Math.max(...l.map(m=>m.ts)):0;if(last>(dmSeen[dmWith]||0)){dmSeen[dmWith]=last;LS.set('dmSeen',dmSeen)}}
 function onDm(id){gVer++;if(mode==='group'){renderFeed();if(document.visibilityState==='visible')markGrpSeen()}if(mode==='dm'&&dmWith===id){renderFeed();if(document.visibilityState==='visible')markDmSeen()}renderChans()}
 async function sendDm(to,text,extra){text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend())return;if(!canDm(to)){showBanner(iBlocked(to)?'You blocked this person. Unblock them to send messages.':'This person only accepts DMs from friends. Send them a friend request first!');return}if(!dmReady()){showBanner('Sign in on claude.ai to send DMs.');return}
-  const m={id:Date.now().toString(36)+rid().slice(0,4),a:uid,to,t:text,ts:Date.now(),...(extra||{})};
+  const m={id:Date.now().toString(36)+rid().slice(0,4),a:uid,n:me?dn(me):'',to,t:text,ts:Date.now(),...(extra||{})};
   try{await db.doc('dms/'+uid+'/m/'+m.id).set(m)}catch(e){showBanner('DM did not send: ask the owner to share Concord with you as a contributor.')}}
 async function editDm(m,text){text=text.trim().slice(0,1000);if(!text||!canSend())return;try{await db.doc('dms/'+uid+'/m/'+m.id).update({t:text,e:Date.now()})}catch(e){showBanner('Could not edit that DM.')}}
 async function delDm(id){try{await db.doc('dms/'+uid+'/m/'+id).delete()}catch(e){showBanner('Could not delete that DM.')}}
@@ -1888,13 +1892,13 @@ function setHeader(){
   else if(serverMode){const c=channels().find(x=>x.id===cur)||{topic:''};h.innerHTML=`<span>#</span><b>${esc(cur)}</b>`;$('#topic').textContent=(slowOf(cur)?'🐢 Slowmode '+slowFmt(slowOf(cur))+(c.topic?' · ':''):'')+(c.topic||'');ta.placeholder='Message #'+cur}
   else if(mode==='friends'){h.innerHTML='<b>Friends</b>'}
   else if(mode==='group'){const g=groups()[grpWith];h.innerHTML=`${grpIcon(g)}<b>${esc(groupName(g))}</b><small class="gmc">${g?g.mem.length:0} members</small>`;ta.placeholder='Message '+groupName(g)}
-  else{const p=prof(dmWith)||normP({name:'Someone'});h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
+  else{const p=prof(dmWith)||anonP(dmWith);h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
   try{applyPunish()}catch(_){}
   try{renderVoice()}catch(_){}
 }
 $('#grpBtn').onclick=()=>openGroupEditor(grpWith);
 $('#hTitle').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
-function dmRow(id,extra){const p=prof(id)||normP({name:'Someone'});const un=unreadDm(id);const st=statusOf(id);
+function dmRow(id,extra){const p=prof(id)||anonP(id);const un=unreadDm(id);const st=statusOf(id);
   return `<button class="ch dmrow ${mode==='dm'&&dmWith===id?'on':''} ${un?'unread':''}" data-dm="${esc(id)}">${avFor(p,'s',st)}<span class="dmn"><b>${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b>${extra?`<small>${extra}</small>`:''}</span>${un?`<span class="badge">${un}</span>`:''}</button>`}
 function renderDmNav(){
   $('#srvName').textContent='Direct messages';
@@ -1913,7 +1917,7 @@ function renderDmNav(){
 function renderFriends(){
   const f=$('#feed');const inc=incomingReqs(),out=outgoingReqs(),fr=friendIds();
   const tabs=[['online','Online'],['all','All'],['pending','Pending'+(inc.length?` (${inc.length})`:'')],['add','Add friend']];
-  const row=(id,acts,sub)=>{const p=prof(id)||normP({name:'Someone'});return `<div class="frow">${`<span data-prof="${esc(id)}" style="cursor:pointer">${avFor(p,'',statusOf(id))}</span>`}<div class="fi" data-prof="${esc(id)}"><b>${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b><small>${sub||'@'+esc(p.username)}</small></div><div class="fa">${acts}</div></div>`};
+  const row=(id,acts,sub)=>{const p=prof(id)||anonP(id);return `<div class="frow">${`<span data-prof="${esc(id)}" style="cursor:pointer">${avFor(p,'',statusOf(id))}</span>`}<div class="fi" data-prof="${esc(id)}"><b>${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b><small>${sub||'@'+esc(p.username)}</small></div><div class="fa">${acts}</div></div>`};
   const B=(act,id,label,cls='')=>`<button class="sbtn ${cls}" data-fr="${act}" data-id="${esc(id)}">${label}</button>`;
   let body='';
   if(!dmReady())body='<p class="frhint">Friends work when Concord is opened on claude.ai while you’re signed in.</p>';
@@ -1925,12 +1929,12 @@ function renderFriends(){
 }
 function renderDmFeed(jump){
   const f=$('#feed'),atBottom=jump||f.scrollHeight-f.scrollTop-f.clientHeight<120;
-  const p=prof(dmWith)||normP({name:'Someone'}),own=isOwnerId(dmWith);
+  const p=prof(dmWith)||anonP(dmWith),own=isOwnerId(dmWith);
   let html=`<div class="intro">${avFor(p,'big2')}<h1>${esc(dn(p))}${own?' '+CROWN.replace('class="crown"','class="crown" style="width:28px;height:28px"'):''}</h1><p><b>@${esc(p.username)}</b>${own?' · <span class="ownchip">Server owner</span>':''}</p><p>This is the beginning of your direct message history with ${esc(dn(p))}.</p><div class="dmnote">${window.concordWeb?'DMs are end-to-end encrypted: only you and '+esc(dn(p))+' can read them. Still, don’t share passwords or private info.':'DMs aren’t encrypted. The server owner can read them, and so could anyone in Concord with tech know-how. Don’t share passwords or private info.'}</div></div>`;
   let prev=null,lastDay='';
   for(const m of convo(dmWith)){
     const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
-    const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||normP({name:'Someone'});
+    const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||anonP(m.a,m.n);
     const tools=mine?`<div class="tools"><button data-edit="${esc(m.id)}">Edit</button><button data-del="${esc(m.id)}">Delete</button></div>`:'';
     html+=`<div class="msg ${first?'first':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${dmImgHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
@@ -1967,12 +1971,12 @@ function groups(){if(gMemo.v===gVer&&gMemo.me===myId())return gMemo.r;
     const ms=(msgs[gk]||[]).filter(m=>mem.includes(m.a)&&!iBlocked(m.a)&&!hiddenMsg(m)).sort((a,b)=>a.ts-b.ts);
     r[gk]={gk,cr,name:String(d.gn||'').trim().slice(0,40),mem,msgs:ms,ts:Math.max(d.ts,ms.length?ms[ms.length-1].ts:0)}}
   gMemo.v=gVer;gMemo.me=myId();gMemo.r=r;return r}
-function groupName(g){if(!g)return 'Group';if(g.name)return g.name;const n=g.mem.filter(x=>x!==myId()).map(x=>dn(prof(x)||normP({name:'Someone'})));return n.length?n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3):''):'Just you'}
+function groupName(g){if(!g)return 'Group';if(g.name)return g.name;const n=g.mem.filter(x=>x!==myId()).map(x=>dn(prof(x)||anonP(x)));return n.length?n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3):''):'Just you'}
 function grpIcon(g,sz){const o=(g?g.mem:[]).filter(x=>x!==myId()).slice(0,2);return `<span class="gicon ${sz||''}">${o.map(x=>avFor(prof(x)||normP({name:'?'}),'xs')).join('')||'👥'}</span>`}
 const unreadGrp=gk=>{const g=groups()[gk];return g?g.msgs.filter(m=>m.a!==myId()&&m.ts>(dmSeen['g:'+gk]||0)).length:0};
 function markGrpSeen(){if(mode!=='group'||!grpWith)return;const g=groups()[grpWith];if(!g)return;const l=g.msgs.filter(m=>m.a!==myId());const last=l.length?l[l.length-1].ts:0;if(last>(dmSeen['g:'+grpWith]||0)){dmSeen['g:'+grpWith]=last;LS.set('dmSeen',dmSeen)}}
 async function fanOut(to,base){const bid=Date.now().toString(36)+rid().slice(0,4),ts=Date.now();
-  await Promise.all(to.filter(x=>x&&x!==myId()).map((x,i)=>db.doc('dms/'+uid+'/m/'+bid+'_'+i).set({...base,id:bid+'_'+i,bid,a:uid,to:x,ts}).catch(()=>{})));return bid}
+  await Promise.all(to.filter(x=>x&&x!==myId()).map((x,i)=>db.doc('dms/'+uid+'/m/'+bid+'_'+i).set({...base,id:bid+'_'+i,bid,a:uid,n:me?dn(me):'',to:x,ts}).catch(()=>{})));return bid}
 async function createGroup(name,mem){if(!dmReady())return;mem=[...new Set([myId(),...mem])].slice(0,GMAX);if(mem.length<2){showBanner('Pick at least one friend.');return}
   const gk=myId()+'.'+rid();await fanOut(mem,{g:gk,k:'def',gn:String(name||'').trim().slice(0,40),gm:mem});return gk}
 async function saveGroupDef(gk,name,mem){const g=groups()[gk];if(!g||g.cr!==myId())return;mem=[...new Set([myId(),...mem])].slice(0,GMAX);await fanOut([...new Set([...g.mem,...mem])],{g:gk,k:'def',gn:String(name||'').trim().slice(0,40),gm:mem})}
@@ -1990,7 +1994,7 @@ function renderGroupFeed(jump){
   let html=`<div class="intro"><div class="gbig">${grpIcon(g,'big')}</div><h1>${esc(groupName(g))}</h1><p>${g.mem.map(x=>'<b data-prof="'+esc(x)+'" style="cursor:pointer">@'+esc((prof(x)||{}).username||'someone')+'</b>').join(', ')}</p><p>This is the beginning of your group chat. Hit 📞 at the top to start a group call.</p><div class="dmnote">Group messages are end-to-end encrypted: only the people in this group can read them.</div></div>`;
   let prev=null,lastDay='';
   for(const m of g.msgs){const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
-    const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||normP({name:'Someone'});
+    const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||anonP(m.a,m.n);
     const tools=mine?`<div class="tools"><button data-del="${esc(m.id)}">Delete</button></div>`:'';
     html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${dmImgHtml(m)}</div></div>${tools}</div>`;prev=m}
   f.innerHTML=html;if(atBottom)f.scrollTop=f.scrollHeight}
@@ -2001,9 +2005,9 @@ function openGroupEditor(gk){const g=gk?groups()[gk]:null;if(gk&&!g)return;const
   pop.innerHTML=`<div class="pcard gcard"><div class="gch"><h2>${g?'Group settings':'New group chat'}</h2><button class="ib" data-gclose="1" aria-label="Close">✕</button></div>
   ${mine?`<label class="glab">Group name (optional)</label><input type="text" id="gName" maxlength="40" value="${esc(g?g.name:'')}" placeholder="Bloxro squad">
   <label class="glab">${g?'Members':'Add friends'} <small id="gCnt">${sel.size+1}/${GMAX}</small></label>
-  <div class="gpick">${cand.length?cand.map(id=>{const p=prof(id)||normP({name:'Someone'});return `<label class="gpi"><input type="checkbox" data-gpick="${esc(id)}" ${sel.has(id)?'checked':''}>${avFor(p,'s')}<span><b>${esc(dn(p))}</b><small>@${esc(p.username)}</small></span></label>`}).join(''):'<p class="frhint">Add some friends first. Group chats are friends only.</p>'}</div>
+  <div class="gpick">${cand.length?cand.map(id=>{const p=prof(id)||anonP(id);return `<label class="gpi"><input type="checkbox" data-gpick="${esc(id)}" ${sel.has(id)?'checked':''}>${avFor(p,'s')}<span><b>${esc(dn(p))}</b><small>@${esc(p.username)}</small></span></label>`}).join(''):'<p class="frhint">Add some friends first. Group chats are friends only.</p>'}</div>
   <div class="gacts">${g?'<button class="sbtn red" data-gleave="1">Leave group</button>':''}<button class="primary" data-gsave="${esc(gk||'')}">${g?'Save':'Create group'}</button></div>`
-  :`<p class="frhint">Members:</p><div class="gpick">${g.mem.map(id=>{const p=prof(id)||normP({name:'Someone'});return `<div class="gpi">${avFor(p,'s')}<span><b>${esc(dn(p))}${id===g.cr?' (made the group)':''}</b><small>@${esc(p.username)}</small></span></div>`}).join('')}</div><p class="frhint">Only the person who made the group can rename it or add people.</p><div class="gacts"><button class="sbtn red" data-gleave="1">Leave group</button></div>`}</div>`;
+  :`<p class="frhint">Members:</p><div class="gpick">${g.mem.map(id=>{const p=prof(id)||anonP(id);return `<div class="gpi">${avFor(p,'s')}<span><b>${esc(dn(p))}${id===g.cr?' (made the group)':''}</b><small>@${esc(p.username)}</small></span></div>`}).join('')}</div><p class="frhint">Only the person who made the group can rename it or add people.</p><div class="gacts"><button class="sbtn red" data-gleave="1">Leave group</button></div>`}</div>`;
   pop.dataset.gk=gk||'';pop.classList.remove('hide')}
 $('#popout').addEventListener('change',e=>{const c=e.target.closest('[data-gpick]');if(!c)return;const n=$('#popout').querySelectorAll('[data-gpick]:checked').length;if(n+1>GMAX){c.checked=false;showBanner('Groups can have up to '+GMAX+' people.');return}const el=$('#gCnt');if(el)el.textContent=(n+1)+'/'+GMAX});
 $('#popout').addEventListener('click',async e=>{const pop=$('#popout');if(pop.dataset.view!=='grp')return;

@@ -93,8 +93,8 @@ window.makeArcade = function(host){
   /* ---------- hud ---------- */
   let toastT = 0; const toast = (a, b = '', ms = 2200) => { const e = q('.a-toast'); e.innerHTML = `<b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}`; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); };
   function feed(text, cls = ''){ const d = document.createElement('div'); d.className = cls; d.textContent = text; const f = q('.a-feed'); f.append(d); while (f.children.length > 6) f.firstChild.remove(); setTimeout(() => d.remove(), 7000); }
-  let panelFn = null; function openPanel(html, fn){ panel.innerHTML = `<button class="a-x" data-close="1" aria-label="Close">✕</button>` + html; panel.classList.remove('hide'); panelFn = fn; inp.fire = inp.alt = false; inp.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
-  const closePanel = () => { panel.classList.add('hide'); panelFn = null; showClick(); };
+  let panelFn = null; function openPanel(html, fn){ panel.innerHTML = `<button class="a-x" data-close="1" aria-label="Close">✕</button>` + html; panel.classList.remove('hide'); panelFn = fn; inp.fire = inp.alt = false; inp.keys.clear(); resetTouch(); if (document.pointerLockElement) document.exitPointerLock(); }
+  const closePanel = () => { panel.classList.add('hide'); panelFn = null; inp.keys.clear(); resetTouch(); const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); if (window.scrollY || window.scrollX) window.scrollTo(0, 0); showClick(); };
   panel.addEventListener('click', e => { if (e.target.closest('[data-close]')) return closePanel(); const b = e.target.closest('[data-p]'); if (b && panelFn) panelFn(b.dataset.p, b.dataset.v, b); });
   const showClick = () => { clickEl.style.display = !isTouch && !nolock && on && !document.pointerLockElement && panel.classList.contains('hide') && !(K && K.noClick) ? '' : 'none'; };
   const hurtFx = () => { const h = q('.a-hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); sfx('hurt'); };
@@ -106,10 +106,12 @@ window.makeArcade = function(host){
   document.addEventListener('pointerlockerror', () => { if (on) { nolock = true; showClick(); } });
   clickEl.onclick = lock;
   let drag = null, stick = null; const stEl = q('.a-stick');
+  // forget any finger that was on the joystick or camera, so a lost 'finger up' can never leave you stuck
+  function resetTouch(){ stick = null; drag = null; inp.sx = inp.sy = 0; inp.tj = false; stEl.classList.remove('on'); if (stEl.firstElementChild) stEl.firstElementChild.style.transform = ''; }
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => { if (!on) return; e.preventDefault(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
     if (e.pointerType === 'mouse') { if (busy()) return; if (!nolock && !document.pointerLockElement) { lock(); return; } if (e.button === 0) { inp.fire = true; game.tap && game.tap(0); } if (e.button === 2) { inp.alt = true; game.tap && game.tap(2); } if (nolock) drag = { id:e.pointerId, x:e.clientX, y:e.clientY }; return; }
-    try { cv.setPointerCapture(e.pointerId); } catch (_) {} const r = cv.getBoundingClientRect(); if (e.clientX - r.left < r.width * .42 && !stick) { stick = { id:e.pointerId, x:e.clientX, y:e.clientY }; stEl.style.left = e.clientX - r.left + 'px'; stEl.style.top = e.clientY - r.top + 'px'; stEl.classList.add('on'); } else if (!drag) drag = { id:e.pointerId, x:e.clientX, y:e.clientY }; });
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {} const r = cv.getBoundingClientRect(); if (e.clientX - r.left < r.width * .42 && (!stick || stick.id !== e.pointerId)) { stick = { id:e.pointerId, x:e.clientX, y:e.clientY }; stEl.style.left = e.clientX - r.left + 'px'; stEl.style.top = e.clientY - r.top + 'px'; stEl.classList.add('on'); } else if (!stick || stick.id !== e.pointerId) drag = { id:e.pointerId, x:e.clientX, y:e.clientY }; });
   addEventListener('pointermove', e => { if (!on) return; if (document.pointerLockElement === cv) { if (!busy()) look(e.movementX, e.movementY, .0023); return; }
     if (stick && e.pointerId === stick.id) { let x = (e.clientX - stick.x) / 46, y = (e.clientY - stick.y) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } inp.sx = x; inp.sy = -y; stEl.firstElementChild.style.transform = `translate(${x * 38}px,${y * 38}px)`; } else if (drag && e.pointerId === drag.id) { look(e.clientX - drag.x, e.clientY - drag.y, isTouch ? .0062 : .0045); drag.x = e.clientX; drag.y = e.clientY; } });
   const up = e => { if (stick && e.pointerId === stick.id) { stick = null; inp.sx = inp.sy = 0; stEl.classList.remove('on'); stEl.firstElementChild.style.transform = ''; } if (drag && e.pointerId === drag.id) drag = null; if (e.pointerType === 'mouse') { if (e.button === 0) inp.fire = false; if (e.button === 2) inp.alt = false; } };

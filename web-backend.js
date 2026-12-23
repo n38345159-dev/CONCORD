@@ -121,7 +121,7 @@
   // does this event pass the owner's super-key rule?
   function ownerGate(ev, path){
     if (!pqPub || ev.pubkey !== ownerPk) return true;
-    if ((path.startsWith('c-') || path.startsWith('dms/')) && ev.created_at < pqSince) return true;   // older messages stay
+    if ((path.startsWith('c-') || path.startsWith('dms/') || path.startsWith('profiles/') || path.startsWith('social/')) && ev.created_at < pqSince) return true;   // older messages, profile and friends stay (a newer signed save always wins)
     return pqValid(ev, pqPub);
   }
   function pickPq(){
