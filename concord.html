@@ -9546,11 +9546,11 @@ window.makeSNM = function(host){
       g.save(); g.translate(x + w / 2, y + hh / 2); g.rotate([-1, 2, 0, 1][l] * Math.PI / 2); const k = Math.min(hh, w) / 125; g.scale(k, k); arrowPath(g); g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore(); }
   }
   function drawWorld(dt){
-    const beat = P ? P.beat : 60 / MENU.bpm, pos = P ? P.pos : rawPos(), ph = ((pos / beat) % 1 + 1) % 1, pulse = P && P.paused ? 0 : Math.pow(1 - ph, 3), act = actors;
+    const beat = P ? P.beat : 60 / MENU.bpm, pos = P ? P.pos : rawPos(), ph = ((pos / beat) % 1 + 1) % 1, pulse = P && P.paused ? 0 : Math.pow(1 - ph, 3), ph2 = ((pos / (beat * 2)) % 1 + 1) % 1, bop2 = P && P.paused ? 0 : Math.pow(1 - ph2, 2) * .8, act = actors;   // characters bounce every other beat, softer (Concord)
     let tx = 0; if (P && !P.over) { const o = actors.opp.until > clock, m = actors.me.until > clock; tx = o === m ? 0 : m ? 90 : -90; } cam.x += (tx - cam.x) * Math.min(1, dt * 3); cam.bump *= Math.pow(.004, dt);
     const base = tall ? .74 : Math.max(1, W / 1500), z = base * (1 + cam.bump * .022); g.save(); g.translate(W / 2, tall ? (H - padH()) * .52 : H / 2 + 36 - padH() * .62); g.scale(z, z); g.translate(-cam.x, 0);
     STAGE[P ? P.song.stage : screen === 'talk' ? talk.stage : 'bedroom'](g, clock, pulse); speakers(g, pulse);
-    if (act) { for (const a of [act.gf, act.opp, act.me]) if (a) { if (!(P && P.paused)) actorTick(a, dt, clock, pulse); actorDraw(g, a, clock); } }
+    if (act) { for (const a of [act.gf, act.opp, act.me]) if (a) { if (!(P && P.paused)) actorTick(a, dt, clock, bop2); actorDraw(g, a, clock); } }
     if (P && P.throw && act) { P.throw.t += dt; const k = P.throw.t / .32; if (k < 1) { g.save(); g.translate(act.me.x - 60 - k * 560, FLOOR - 170 - Math.sin(k * Math.PI) * 90); g.rotate(-k * 9); blob(g, 0, 0, 30, 30, '#e5263a', 5); blob(g, -9, -10, 8, 6, '#fff8', 0); g.restore(); } else { P.throw = null; act.opp.sq = .3; } }
     g.restore();
   }
@@ -10686,7 +10686,7 @@ ARC.games.hollow = function(K){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.7.0';
+const VERSION='4.7.1';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;

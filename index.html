@@ -652,20 +652,20 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=4.7.0"></script>
-<script src="snm.js?v=4.7.0"></script>
-<script src="arcade.js?v=4.7.0"></script>
-<script src="pond.js?v=4.7.0"></script>
-<script src="tides.js?v=4.7.0"></script>
-<script src="hop.js?v=4.7.0"></script>
-<script src="hollow.js?v=4.7.0"></script>
-<script src="rng.js?v=4.7.0"></script>
+<script src="web-backend.js?v=4.7.1"></script>
+<script src="snm.js?v=4.7.1"></script>
+<script src="arcade.js?v=4.7.1"></script>
+<script src="pond.js?v=4.7.1"></script>
+<script src="tides.js?v=4.7.1"></script>
+<script src="hop.js?v=4.7.1"></script>
+<script src="hollow.js?v=4.7.1"></script>
+<script src="rng.js?v=4.7.1"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.7.0';
+const VERSION='4.7.1';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
