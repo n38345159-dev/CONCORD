@@ -43,6 +43,8 @@ If the button gives an error, use Option B. It does the same thing.
 
 That's it! 🎉
 
+> **Tip:** if a build fails with “root directory not found”, check **Settings → Builds → Production branch** is `claude/eager-cannon-or329r`. **Retry build** re-runs the old build, so a new build only starts when new code is pushed to that branch.
+
 ---
 
 ## What everyone else does
