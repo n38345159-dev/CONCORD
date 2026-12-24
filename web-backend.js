@@ -454,6 +454,8 @@
     owner: () => ownerPk,
     signal,
     key: () => N.nip19.nsecEncode(SK),
+    /* signs a request for the notification helper (push/), so it knows it's really you */
+    signPush: (type, content) => sign({ kind: 27235, created_at: Math.floor(Date.now() / 1000), tags: [['t', type]], content: JSON.stringify(content) }),
     superKey: () => (PK === ownerPk && myPq() && !ownerLocked()) ? makeOwnerKeyText(SK, unhex(pqSeedHex)) : Promise.resolve(null),
     superState: () => PK !== ownerPk ? 'none' : !pqPub ? 'off' : ownerLocked() ? 'locked' : 'on',
     setupSuperKey,

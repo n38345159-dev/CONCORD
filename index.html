@@ -708,20 +708,20 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=5.5.0"></script>
-<script src="snm.js?v=5.5.0"></script>
-<script src="arcade.js?v=5.5.0"></script>
-<script src="pond.js?v=5.5.0"></script>
-<script src="tides.js?v=5.5.0"></script>
-<script src="hop.js?v=5.5.0"></script>
-<script src="hollow.js?v=5.5.0"></script>
-<script src="rng.js?v=5.5.0"></script>
+<script src="web-backend.js?v=5.6.0"></script>
+<script src="snm.js?v=5.6.0"></script>
+<script src="arcade.js?v=5.6.0"></script>
+<script src="pond.js?v=5.6.0"></script>
+<script src="tides.js?v=5.6.0"></script>
+<script src="hop.js?v=5.6.0"></script>
+<script src="hollow.js?v=5.6.0"></script>
+<script src="rng.js?v=5.6.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='5.5.0';
+const VERSION='5.6.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -1114,13 +1114,13 @@ function sw(list,val,key,sq){return `<div class="sw ${sq?'sq':''}" data-key="${k
 function renderSettings(){
   renderTabs();const d=draft;let h='';
   $('#setSave').classList.toggle('hide',tab==='debug'||tab==='shop');
-  if(tab==='owner'){h=`<div class="hint" style="margin-top:0">👑 These settings change Concord for <b>everyone</b>, on every server.</div><label>🔔 Notifications</label><div class="rolebox"><label class="swrow" style="margin-top:0!important"><span class="switch"><input type="checkbox" id="oNfAny" ${mSrv().nfAny?'checked':''}><i></i></span><span><b>Notifications on every device</b><small>Normally only Chromebooks get the *bing* and the popup. Turn this on and everyone gets them on every device: iPads, phones and computers too. People can still switch them off for themselves in My account.</small></span></label></div><div class="hint" id="oStat"></div>`}else if(tab==='shop'){h=shopHtml();
+  if(tab==='owner'){h=`<div class="hint" style="margin-top:0">👑 These settings change Concord for <b>everyone</b>, on every server.</div><label>🔔 Notifications</label><div class="rolebox"><label class="swrow" style="margin-top:0!important"><span class="switch"><input type="checkbox" id="oNfAny" ${mSrv().nfAny?'checked':''}><i></i></span><span><b>Notifications on every device</b><small>Normally only Chromebooks get the *bing* and the popup. Turn this on and everyone gets them on every device: iPads, phones and computers too. People can still switch them off for themselves in My account.</small></span></label></div><label>📬 Notifications when Concord is closed</label><div class="rolebox"><div class="hint" style="margin-top:0">Paste the link of your <b>Cloudflare notification helper</b> here (it looks like <code>https://concord-push.yourname.workers.dev</code>). Then everyone who allows notifications gets them even when Concord is closed, like Discord. How to make one: open <b>push/README.md</b> in the Concord GitHub repo.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="oPush" placeholder="https://concord-push.yourname.workers.dev" value="${esc(mSrv().push||'')}" style="flex:1;min-width:220px" autocomplete="off" spellcheck="false"><button type="button" class="sbtn go" id="oPushSave">Save</button><button type="button" class="sbtn" id="oPushTest">🔌 Test the link</button></div><div class="hint" id="oPushStat"></div></div><div class="hint" id="oStat"></div>`}else if(tab==='shop'){h=shopHtml();
   }else if(tab==='debug'){h=`<label>What does “${window.concordWeb.total}/${window.concordWeb.total} online” mean?</label><div class="hint" style="margin-top:0">The chat uses ${window.concordWeb.total} free servers run by other people. The number is how many <b>your</b> device is connected to, so your friends can see a different one.</div><div id="dbgBox">${dbgHtml()}</div><button type="button" class="sbtn" id="dbgCopy" data-copy="${esc(dbgText())}">Copy</button>`;
   }else if(tab==='account'){
     h=`${firstRun&&window.concordWeb?'<div class="haveacct">👋 <b>Already have a Concord account</b> on another device or browser? <button type="button" class="sbtn go" id="goKey">Log in with your key</button><div class="hint" style="margin:4px 0 0">Don’t make a second account! Use your login key to get your old one back.</div></div>':''}<label>Theme</label><div class="stat themes">${THEMES.map(([k,l])=>`<button type="button" data-thm="${k}" class="${LS.get('theme','dark')===k?'on':''}">${l}</button>`).join('')}</div>
     <label>Get the app</label>${getAppHtml()}
     <label style="margin-top:12px">⌨️ Calculator shortcut</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="sbtn" id="hkSet" style="white-space:nowrap">⌨️ ${hkRec?'Press your keys…':esc(hkName(hkCalc()))}</button><button type="button" class="sbtn" id="hkReset">Reset</button></div><div class="hint" id="hkStat">Click the button, then press the keys you want (like Alt + K).</div>
-    ${nfDev()?`<label style="margin-top:12px">🔔 Notifications</label><label class="perm"><input type="checkbox" id="fNfOn" ${LS.get('nfOn',true)?'checked':''}> Show a popup with a <b>*bing*</b> when you get a DM or someone @mentions you</label><label class="perm"><input type="checkbox" id="fNfSnd" ${LS.get('nfSnd',true)?'checked':''}> Play the *bing* sound</label><label class="perm"><input type="checkbox" id="fNfAll" ${LS.get('nfAll',false)?'checked':''}> Also for every new message in channels</label><label class="perm"><input type="checkbox" id="fNfSys" ${LS.get('nfSys',true)?'checked':''}> Real notifications too (the kind your device shows, even when you’re in another tab or app)</label><label class="perm"><input type="checkbox" id="fNfSysA" ${LS.get('nfSysA',false)?'checked':''}> Show real notifications even while I’m looking at Concord</label><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="sbtn" id="nfTest">🔔 Test it</button>${sysNfState()==='ask'?'<button type="button" class="sbtn go" id="nfPerm">🔔 Turn on real notifications</button>':''}</div><div class="hint" id="nfSysHint">${sysNfHint()}</div><div class="hint">Your count badges on channels (<b>#</b> and the red numbers) stay the same.</div>`:''}
+    ${nfDev()?`<label style="margin-top:12px">🔔 Notifications</label><label class="perm"><input type="checkbox" id="fNfOn" ${LS.get('nfOn',true)?'checked':''}> <span>Show a popup with a <b>*bing*</b> when you get a DM or someone @mentions you</span></label><label class="perm"><input type="checkbox" id="fNfSnd" ${LS.get('nfSnd',true)?'checked':''}> Play the *bing* sound</label><label class="perm"><input type="checkbox" id="fNfAll" ${LS.get('nfAll',false)?'checked':''}> Also for every new message in channels</label><label class="perm"><input type="checkbox" id="fNfSys" ${LS.get('nfSys',true)?'checked':''}> Real notifications too (the kind your device shows, even when you’re in another tab or app)</label><label class="perm"><input type="checkbox" id="fNfSysA" ${LS.get('nfSysA',false)?'checked':''}> Show real notifications even while I’m looking at Concord</label>${pushUrl()?`<label class="perm"><input type="checkbox" id="fNfPush" ${LS.get('nfPush',true)?'checked':''}> <span>📬 Get notifications even when Concord is <b>closed</b> (like Discord)</span></label><div class="hint" id="pushStat" style="margin-top:0">${pushActive()?'✅ This device gets notifications when Concord is closed.':pushSupported()?'Turn on real notifications to get them when Concord is closed.':'This browser can’t get notifications when Concord is closed.'}</div>`:''}<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="sbtn" id="nfTest">🔔 Test it</button>${sysNfState()==='ask'?'<button type="button" class="sbtn go" id="nfPerm">🔔 Turn on real notifications</button>':''}</div><div class="hint" id="nfSysHint">${sysNfHint()}</div><div class="hint">Your count badges on channels (<b>#</b> and the red numbers) stay the same.</div>`:''}
     <label class="perm" style="margin-top:12px"><input type="checkbox" id="fAskClose" ${LS.get('askClose',true)?'checked':''}> Ask “are you sure?” before closing the tab</label>
     <label>Privacy</label><label class="perm"><input type="checkbox" id="fDmf" ${(typeof d.dmf==='boolean'?d.dmf:isOwner)?'checked':''}> 🔒 Only friends can DM me</label><div class="hint">When this is on, people have to be your friend before they can message you. When it’s off, anyone can message you.</div>${!firstRun&&dmReady()?`<label>Blocked users</label>${mySoc().blk.filter(i=>!isOwnerId(i)).length?`<div class="blist">${mySoc().blk.filter(i=>!isOwnerId(i)).map(id=>{const p=prof(id)||anonP(id);return `<div class="frow">${avFor(p,'s')}<div class="fi"><b>${esc(dn(p))}</b><small>@${esc(p.username)}</small></div><div class="fa"><button type="button" class="sbtn" data-unblk="${esc(id)}">Unblock</button></div></div>`}).join('')}</div>`:'<div class="hint" style="margin-top:0">You haven’t blocked anyone. To block someone, click their name and hit 🚫 Block.</div>'}`:''}
     <label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div><div class="norealname" id="nrn1">🚫 No real names allowed! Use a nickname.</div>
@@ -1211,7 +1211,7 @@ $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fUser'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');draft.username=t.value}
   if(t.id==='fAskClose')LS.set('askClose',t.checked);
   if(t.id==='oNfAny'&&siteBoss()){const v=t.checked;mainSrv={...mSrv(),nfAny:v};if(curSrv==='main')srv=mainSrv;const st=$('#oStat');if(db&&!localMode)db.doc('server/main').update({nfAny:v}).then(()=>{if(st)st.textContent=v?'✅ Notifications are on for every device now.':'✅ Back to Chromebooks only.'}).catch(e=>{if(st)st.textContent='Could not save: '+(e&&e.message||'')});else if(st)st.textContent='Saved on this device (offline).'}
-  if(t.id==='fNfOn')LS.set('nfOn',t.checked);if(t.id==='fNfSys')LS.set('nfSys',t.checked);if(t.id==='fNfSysA')LS.set('nfSysA',t.checked);if(t.id==='fNfSnd')LS.set('nfSnd',t.checked);if(t.id==='fNfAll')LS.set('nfAll',t.checked);
+  if(t.id==='fNfOn'){LS.set('nfOn',t.checked);pushSetup()}if(t.id==='fNfSys'){LS.set('nfSys',t.checked);pushSetup()}if(t.id==='fNfPush'){LS.set('nfPush',t.checked);const st=$('#pushStat');if(st)st.textContent='Working…';pushSetup(true).then(r=>{const s2=$('#pushStat');if(s2)s2.textContent=r==='on'?'✅ This device gets notifications when Concord is closed.':r==='off'?'Off for this device.':'⚠️ Couldn’t turn it on ('+r.replace(/^error: /,'')+')'})}if(t.id==='fNfSysA')LS.set('nfSysA',t.checked);if(t.id==='fNfSnd')LS.set('nfSnd',t.checked);if(t.id==='fNfAll')LS.set('nfAll',t.checked);
   if(t.id==='fUser'||t.id==='fDisp'){const n=$(t.id==='fUser'?'#nrn1':'#nrn2');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
   if(t.id==='fDisp')draft.display=t.value;if(t.id==='fPro')draft.pronouns=t.value;if(t.id==='fCs')draft.cstat=t.value;
   if(t.id==='fBio'){draft.bio=t.value;$('#bioN').textContent=t.value.length}
@@ -1268,6 +1268,10 @@ $('#tabBody').addEventListener('change',async e=>{const t=e.target;if(!t.files||
   try{draft[k[0]]=await uploadImg(f,k[1],k[2],0,pc=>{const el=$(k[3]);if(el)el.textContent='Uploading… '+pc+'%'});renderSettings();$(k[3]).textContent='Uploaded — hit Save'}
   catch(err){$(k[3]).textContent=(err&&err.message)||'Upload failed'}});
 $('#tabBody').addEventListener('click',async e=>{if(e.target.id!=='fBanCrop')return;const u=picUrl(draft.bpic);if(!u)return;const st=$('#banStat');try{st.textContent='Loading…';const bl=await (await fetch(u)).blob();if(bl.type==='image/gif'){st.textContent='GIF banners can’t be cropped (they would stop moving). Upload a cropped GIF instead.';return}st.textContent='';const f=await cropImg(bl,340/96,'Crop your banner');if(!f)return;st.textContent='Uploading…';draft.bpic=await uploadImg(f,600,240,0,pc=>{const el=$('#banStat');if(el)el.textContent='Uploading… '+pc+'%'});renderSettings();$('#banStat').textContent='Cropped — hit Save'}catch(err){st.textContent='Couldn’t crop that picture. Try uploading it again.'}});
+$('#tabBody').addEventListener('click',async e=>{const id=e.target.id;if(id!=='oPushSave'&&id!=='oPushTest')return;if(!siteBoss())return;const st=$('#oPushStat'),raw=String($('#oPush').value||'').trim().replace(/\/+$/,'');
+  if(raw&&!/^(https:\/\/[^\s/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/[^\s]*)?$/.test(raw)){st.textContent='⚠️ That doesn’t look like a link. It should start with https://';return}
+  if(id==='oPushTest'){if(!raw){st.textContent='Paste the helper’s link first.';return}st.textContent='Checking…';try{const j=await (await fetch(raw+'/vapid')).json();st.textContent=j&&j.key?'✅ The helper is working! Now hit Save.':'⚠️ That link answered, but it isn’t the Concord helper.'}catch(err){st.textContent='⚠️ Couldn’t reach that link. Check you copied all of it.'}return}
+  mainSrv={...mSrv(),push:raw};if(curSrv==='main')srv=mainSrv;if(db&&!localMode)db.doc('server/main').update({push:raw}).then(()=>{st.textContent=raw?'✅ Saved! Everyone who allows notifications will now get them even when Concord is closed.':'✅ Removed.';pushSetup(true)}).catch(err=>{st.textContent='Could not save: '+(err&&err.message||'')});else st.textContent='Saved on this device (offline).'});
 $('#setX').onclick=()=>{if(!firstRun)$('#settings').classList.add('hide')};
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings'&&!firstRun)$('#settings').classList.add('hide')});
 $('#setSave').onclick=async()=>{
@@ -1324,7 +1328,7 @@ function switchCh(id){if(!channels().find(c=>c.id===id))id=channels()[0].id;cur=
 function markSeen(){const l=cache[cur]||[];seen[sk(cur)]=l.length?l[l.length-1].ts:Date.now();LS.set('seen',seen)}
 const CONCORD_LOGO=$('#homeBtn').innerHTML;
 function srvIcon(icon){const u=picUrl(icon);return u?`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`:CONCORD_LOGO}
-function applySrv(){try{if(G)G.refresh()}catch(_){}$('#homeBtn').innerHTML=srvIcon(mSrv().icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=mSrv().name;renderRailSrvs();syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
+function applySrv(){clearTimeout(window.__pushT);window.__pushT=setTimeout(()=>{if(pushUrl())pushSetup()},4000);try{if(G)G.refresh()}catch(_){}$('#homeBtn').innerHTML=srvIcon(mSrv().icon);$('#homeBtn').style.overflow='hidden';$('#homeBtn').title=mSrv().name;renderRailSrvs();syncSubs();if(!channels().find(c=>c.id===cur))switchCh(channels()[0].id);else setHeader();if(typeof syncDmSubs==='function')syncDmSubs();renderChans();renderFeed();renderMembers()}
 
 /* ---------- roles & moderation ---------- */
 const SLOWS=[[0,'Off'],[5,'5s'],[10,'10s'],[30,'30s'],[60,'1m'],[300,'5m'],[900,'15m'],[3600,'1h']];
@@ -1356,7 +1360,7 @@ function shopHtml(){const sec=LS.get('tkSec',0)||0,left=Math.ceil((TK_EVERY-sec)
     return `<div class="bitem ${on?'on':''}">${avFor({...me,bd:id})}<b>${esc(b.n)}${b.a?' ✨':''}</b><small>${own?(siteBoss()&&!(me.bdo||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+b.p}</small>${own?`<button type="button" class="sbtn ${on?'':'go'}" data-beq="${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-bbuy="${id}" ${myTk()<b.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`+Object.entries(SHOPS).map(([c,S])=>{const cur=me[c]||'';const prev=id=>c==='nm'?`<div class="nmprev"><span class="${id?'nmx nm-'+id:''}" style="color:${esc(me.color||'#fff')}">${esc(dn(me))}</span></div>`:c==='dc'?`<div class="dprev">${avFor(me)}${decoHtml(id)}</div>`:c==='th'?`<div class="tprev ${id?'th-'+id:''}" style="${id?'':'background:'+esc(me.banner)}"></div>`:c==='np'?`<div class="npprev"><div class="mem${id?' npl th-'+id:''}">${avFor(me,'s','online')}<div><b class="${nmCls(me)}" style="color:${esc(me.color||'#fff')}">${esc(dn(me))}</b></div></div></div>`:`<div class="fxprev">${id?esc([...FX[id].e][0]):'🚫'}</div>`;
     return `<label>${S.t}</label><div class="hint" style="margin-top:0">${S.h}${siteBoss()?' 👑 Free for you.':''}</div><div class="bshop"><div class="bitem ${!cur?'on':''}">${prev('')}<b>None</b><small>Free</small><button type="button" class="sbtn" data-seq="${c}:">${!cur?'✓ Using':'Use'}</button></div>${Object.entries(S.d).map(([id,x])=>{const own=ownsS(c,id),on=cur===id;
       return `<div class="bitem ${on?'on':''}" data-sitem="${c}:${id}">${prev(id)}<b>${esc(x.n)}${x.a?' ✨':''}</b><small>${own?(siteBoss()&&!(me[c+'o']||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+x.p}</small>${c==='fx'?`<button type="button" class="sbtn" data-stry="${id}">▶ Try</button>`:''}${own?`<button type="button" class="sbtn ${on?'':'go'}" data-seq="${c}:${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-sbuy="${c}:${id}" ${myTk()<x.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`}).join('')}
-$('#tabBody').addEventListener('click',e=>{if(e.target.id==='nfTest'){const was=LS.get('nfOn',true),wa=LS.get('nfSysA',false);LS.set('nfOn',true);LS.set('nfSysA',true);notify('Concord','🔔 This is what a notification looks like!',me,null);LS.set('nfOn',was);LS.set('nfSysA',wa);return}if(e.target.id==='nfPerm'){askSysNf().then(()=>renderSettings());return}
+$('#tabBody').addEventListener('click',e=>{if(e.target.id==='nfTest'){const was=LS.get('nfOn',true),wa=LS.get('nfSysA',false);LS.set('nfOn',true);LS.set('nfSysA',true);notify('Concord','🔔 This is what a notification looks like!',me,null);LS.set('nfOn',was);LS.set('nfSysA',wa);return}if(e.target.id==='nfPerm'){askSysNf().then(()=>pushSetup(true)).then(()=>renderSettings());return}
   const t=e.target.closest('[data-stry]');if(t){playFx(t.closest('.bitem'),t.dataset.stry);return}
   const sb=e.target.closest('[data-sbuy]');if(sb){const [c,id]=sb.dataset.sbuy.split(':'),S=SHOPS[c],x=S&&S.d[id];if(!x||ownsS(c,id))return;if(myTk()<x.p){showBanner('Not enough tokens yet. Keep playing!');return}
     if(!confirm('Buy '+x.n+' for '+x.p+' tokens?'))return;setMine({tk:myTk()-x.p,[c+'o']:[...new Set([...(me[c+'o']||[]),id])],[c]:id});showBanner('🎉 You got '+x.n+'!');if(c==='fx')setTimeout(()=>{const el=document.querySelector(`[data-sitem="fx:${id}"]`);if(el)playFx(el,id)},100);return}
@@ -1908,7 +1912,7 @@ async function sendMsg(ch,text,fromGame,extra){
   text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend()||!slowOk(ch))return;if(!cache[ch])cache[ch]=[];
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:myId(),n:dn(me),c:me.color,t:text,ts:Date.now(),...(extra||{})};if(fromGame)m.g=1;
   if(localMode||!db){cache[ch].push(m);saveLocal();onData(ch);return}
-  try{await db.doc(chPath(ch)+'/'+m.id).set(m)}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
+  try{await db.doc(chPath(ch)+'/'+m.id).set(m);if(!fromGame){const to=mentionedIds(text);if(to.length)pushNotify(to,'@ '+dn(me)+' in #'+ch,String(text||'📷 sent a picture').slice(0,140),'ch:'+curSrv+':'+ch,'m'+m.id)}}catch(err){showBanner('Message did not send: '+(err&&err.message||'no permission to post here. Ask the owner to share Concord with you as a contributor.'))}
 }
 async function editMsg(ch,m,text){text=text.trim().slice(0,1000);if(!text||!canSend())return;
   if(localMode||!db){m.t=text;m.e=Date.now();saveLocal();onData(ch);return}
@@ -1967,26 +1971,51 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 function sysNfState(){if(!sysNfOk())return isIOS()&&!standalone()?'ios':'no';return Notification.permission==='granted'?'on':Notification.permission==='denied'?'blocked':'ask'}
 function sysNfHint(){const s=sysNfState();return s==='on'?'✅ Real notifications are on for this device.':s==='blocked'?'🚫 Real notifications are blocked for Concord. Turn them on in your browser’s site settings (the 🔒 next to the web address), then reload.':s==='ios'?'📱 On iPad or iPhone, real notifications only work when Concord is on your Home Screen: tap <b>Share</b> → <b>Add to Home Screen</b>, open Concord from there, then come back here and tap “Turn on real notifications”.':s==='ask'?'Tap <b>Turn on real notifications</b> and choose <b>Allow</b>.':'This browser can’t show real notifications. The popups inside Concord still work.'}
 function askSysNf(){try{const r=Notification.requestPermission();return Promise.resolve(r).catch(()=>{})}catch(_){return Promise.resolve()}}
-async function sysNotify(title,body,p,go){if(sysNfState()!=='on'||!LS.get('nfSys',true))return;const away=document.visibilityState!=='visible'||!document.hasFocus();if(!away&&!LS.get('nfSysA',false))return;
+async function sysNotify(title,body,p,go,tag){if(sysNfState()!=='on'||!LS.get('nfSys',true))return;const away=document.visibilityState!=='visible'||!document.hasFocus();if(!away&&!LS.get('nfSysA',false))return;
   const key='g'+(++nfGoN);if(go){nfGo.set(key,go);if(nfGo.size>40)nfGo.delete(nfGo.keys().next().value)}
-  const opt={body,tag:'concord-'+title,renotify:true,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{go:key},silent:nfSnd()&&!away};
+  const opt={body,tag:tag||'concord-'+title,renotify:!tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{go:key},silent:nfSnd()&&!away};
   try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,opt);return}}catch(_){}
   try{const n=new Notification(title,opt);n.onclick=()=>{try{window.focus()}catch(_){}n.close();const f=nfGo.get(key);if(f)f()}}catch(_){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.nfgo){const f=nfGo.get(d.nfgo);if(f){nfGo.delete(d.nfgo);try{f()}catch(_){}}}});
-function notify(title,body,p,go){if(!nfOn())return;bing();
+/* 📬 notifications when Concord is CLOSED: the owner's helper (see push/ in the repo) sends real push notifications, like Discord. */
+const pushUrl=()=>{const u=String((mSrv()||{}).push||'').trim().replace(/\/+$/,'');return /^(https:\/\/[^\s/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/[^\s]*)?$/.test(u)?u:''};
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&!!(window.concordWeb&&window.concordWeb.signPush);
+const pushWanted=()=>nfOn()&&LS.get('nfPush',true)&&LS.get('nfSys',true);
+const pushActive=()=>{const r=LS.get('pushReg',null);return !!(r&&r.u===pushUrl()&&sysNfState()==='on'&&pushWanted())};
+async function pushPost(path,type,content){const u=pushUrl();if(!u)throw new Error('No helper link set');const ev=window.concordWeb.signPush(type,content);const res=await fetch(u+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ev})});const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error||('helper said '+res.status));return j}
+const u8=b=>{b=String(b).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const s=atob(b),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o};
+const b64url=buf=>{let s='';for(const x of new Uint8Array(buf))s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let pushBusy=null;
+function pushSetup(force){if(pushBusy)return pushBusy;pushBusy=(async()=>{try{
+  const u=pushUrl();if(!u||!pushSupported())return 'off';
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!pushWanted()||sysNfState()!=='on'){if(sub&&LS.get('pushReg',null)){try{await pushPost('/unsub','concord-push-unsub',{endpoint:sub.endpoint})}catch(_){}try{await sub.unsubscribe()}catch(_){}}LS.set('pushReg',null);return 'off'}
+  const ck=LS.get('pushKey',null);let key=ck&&ck.u===u?ck.key:'';if(!key||force){key=(await (await fetch(u+'/vapid')).json()).key;if(!key)throw new Error('helper gave no key');LS.set('pushKey',{u,key})}
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(!k||b64url(k)!==key){try{await sub.unsubscribe()}catch(_){}sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+  const j=sub.toJSON(),old=LS.get('pushReg',null);
+  if(force||!old||old.u!==u||old.e!==j.endpoint||old.me!==myId()||Date.now()-old.at>3*86400000){await pushPost('/sub','concord-push-sub',{sub:{endpoint:j.endpoint,keys:j.keys}});LS.set('pushReg',{u,e:j.endpoint,me:myId(),at:Date.now()})}
+  return 'on'}catch(e){LS.set('pushReg',null);return 'error: '+((e&&e.message)||e)}finally{setTimeout(()=>{pushBusy=null},0)}})();return pushBusy}
+/* who did I @mention? (only real @names, not roles or @everyone) */
+function mentionedIds(t){const out=new Set();if(!t||t.indexOf('@')<0)return [];for(const [id,p] of Object.entries(profiles||{})){if(id===myId()||!p)continue;for(const nm of [p.username,p.display]){if(!nm)continue;const q=String(nm).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(new RegExp('@'+q+'(?![\\w.-])','i').test(t)){out.add(id);break}}if(out.size>=25)break}return [...out].filter(x=>/^[0-9a-f]{64}$/.test(x))}
+function pushNotify(to,t,b,g,tag){try{if(!pushUrl()||!pushSupported()||!to||!to.length)return;pushPost('/notify','concord-push-notify',{to:to.slice(0,25),t,b,g,tag}).catch(()=>{})}catch(_){}}
+function goNf(g){g=String(g||'');try{if(g.startsWith('dm:'))openDm(g.slice(3));else if(g.startsWith('grp:'))openGroup(g.slice(4));else if(g.startsWith('ch:')){const [,sid,ch]=g.match(/^ch:([^:]*):(.*)$/)||[];if(sid&&sid!==curSrv)switchServer(sid);if(ch)switchCh(ch)}}catch(_){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.nfg)goNf(d.nfg)});
+if(/^#nf=/.test(location.hash)){const g=decodeURIComponent(location.hash.slice(4));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>goNf(g),3500)}
+function notify(title,body,p,go,tag){if(!nfOn())return;bing();
   let box=document.getElementById('nfbox');if(!box){box=document.createElement('div');box.id='nfbox';box.setAttribute('aria-live','polite');document.body.appendChild(box)}
   const el=document.createElement('div');el.className='nfpop';el.innerHTML=`${p?avFor(p,'s'):'<div class="av s">🔔</div>'}<div class="nft"><b>${esc(title)}</b><span>${esc(body)}</span></div><button type="button" class="nfx" aria-label="Close">✕</button>`;
   el.onclick=e=>{el.remove();if(!e.target.closest('.nfx')&&go)go()};box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},6000);
-  if(sysNfState()==='ask'&&LS.get('nfSys',true)&&!LS.get('nfAsked',false)){const pb=document.createElement('button');pb.type='button';pb.className='nfask';pb.textContent='🔔 Turn on real notifications';pb.onclick=ev=>{ev.stopPropagation();LS.set('nfAsked',true);askSysNf().then(()=>{el.remove();if(sysNfState()==='on')sysNotify('Concord','✅ Real notifications are on!',null,null)})};el.querySelector('.nft').appendChild(pb)}
-  sysNotify(title,body,p,go)}
+  if(sysNfState()==='ask'&&LS.get('nfSys',true)&&!LS.get('nfAsked',false)){const pb=document.createElement('button');pb.type='button';pb.className='nfask';pb.textContent='🔔 Turn on real notifications';pb.onclick=ev=>{ev.stopPropagation();LS.set('nfAsked',true);askSysNf().then(()=>{el.remove();if(sysNfState()==='on'){sysNotify('Concord','✅ Real notifications are on!',null,null);pushSetup(true)}})};el.querySelector('.nft').appendChild(pb)}
+  sysNotify(title,body,p,go,tag)}
 function nfChan(ch){if(!nfOn()||!me)return;const l=cache[ch]||[];const since=Math.max(nfBoot,nfLast[ch]||0);let top=since;
   for(const m of l){if(!m||!(m.ts>since))continue;top=Math.max(top,m.ts);if(isMine(m)||m.a==='helperbot3000')continue;const looking=ch===cur&&mode==='server'&&document.visibilityState==='visible';if(looking)continue;
-    if(!nfAll()&&!mentions(m.t,m.a))continue;const p=prof(m.a)||normP({name:m.n||'Someone'});notify((mentions(m.t,m.a)?'@ ':'')+dn(p)+' in #'+ch,String(m.t||(m.img?'📷 sent a picture':'sent something')).slice(0,140),p,()=>{if(mode!=='server')switchCh(ch);else switchCh(ch)})}
+    if(!nfAll()&&!mentions(m.t,m.a))continue;const p=prof(m.a)||normP({name:m.n||'Someone'});notify((mentions(m.t,m.a)?'@ ':'')+dn(p)+' in #'+ch,String(m.t||(m.img?'📷 sent a picture':'sent something')).slice(0,140),p,()=>{if(mode!=='server')switchCh(ch);else switchCh(ch)},'m'+m.id)}
   nfLast[ch]=top}
 function nfDm(id){if(!nfOn())return;const k='dm:'+id,since=Math.max(nfBoot,nfLast[k]||0);let top=since,got=null;
   for(const m of (inOf(id)||[])){if(!(m.ts>since))continue;top=Math.max(top,m.ts);got=m}nfLast[k]=top;if(!got)return;
   const looking=(got.g?mode==='group':mode==='dm'&&dmWith===id)&&document.visibilityState==='visible';if(looking)return;const p=prof(id)||anonP(id);
-  notify(got.g?'New group message':dn(p),got.g?dn(p)+' sent a message in a group chat':'💬 sent you a message',p,()=>{if(!got.g)openDm(id)})}
+  notify(got.g?'New group message':dn(p),got.g?dn(p)+' sent a message in a group chat':'💬 sent you a message',p,()=>{if(got.g)openGroup(got.g);else openDm(id)},got.g?'grp'+got.g:'m'+got.id)}
 function onData(ch){
   try{nfChan(ch)}catch(_){}
   (cache[ch]||[]).sort((a,b)=>a.ts-b.ts);try{aiScan(ch)}catch(_){}
@@ -2140,7 +2169,7 @@ function markDmSeen(){if(mode!=='dm'||!dmWith)return;const l=inOf(dmWith).filter
 function onDm(id){gVer++;try{nfDm(id)}catch(_){}if(mode==='group'){renderFeed();if(document.visibilityState==='visible')markGrpSeen()}if(mode==='dm'&&dmWith===id){renderFeed();if(document.visibilityState==='visible')markDmSeen()}renderChans()}
 async function sendDm(to,text,extra){text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend())return;if(!canDm(to)){showBanner(iBlocked(to)?'You blocked this person. Unblock them to send messages.':'This person only accepts DMs from friends. Send them a friend request first!');return}if(!dmReady()){showBanner('Sign in on claude.ai to send DMs.');return}
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:uid,n:me?dn(me):'',to,t:text,ts:Date.now(),...(extra||{})};
-  try{await db.doc('dms/'+uid+'/m/'+m.id).set(m)}catch(e){showBanner('DM did not send: ask the owner to share Concord with you as a contributor.')}}
+  try{await db.doc('dms/'+uid+'/m/'+m.id).set(m);pushNotify([to],dn(me),'💬 sent you a message','dm:'+uid,'m'+m.id)}catch(e){showBanner('DM did not send: ask the owner to share Concord with you as a contributor.')}}
 async function editDm(m,text){text=text.trim().slice(0,1000);if(!text||!canSend())return;try{await db.doc('dms/'+uid+'/m/'+m.id).update({t:text,e:Date.now()})}catch(e){showBanner('Could not edit that DM.')}}
 async function delDm(id){try{await db.doc('dms/'+uid+'/m/'+id).delete()}catch(e){showBanner('Could not delete that DM.')}}
 function openDm(id){if(!canDm(id)){openProfile(id);return}mode='dm';dmWith=id;LS.set('mode',mode);LS.set('dmWith',id);cancelEdit();app.classList.remove('shownav');$('#popout').classList.add('hide');markDmSeen();refreshAll(true)}
@@ -2244,7 +2273,7 @@ async function createGroup(name,mem){if(!dmReady())return;mem=[...new Set([myId(
 async function saveGroupDef(gk,name,mem){const g=groups()[gk];if(!g||g.cr!==myId())return;mem=[...new Set([myId(),...mem])].slice(0,GMAX);await fanOut([...new Set([...g.mem,...mem])],{g:gk,k:'def',gn:String(name||'').trim().slice(0,40),gm:mem})}
 async function leaveGroup(gk){const g=groups()[gk];if(!g)return;if(V.gc===gk)leaveRoom();await fanOut(g.mem,{g:gk,k:'leave'});if(mode==='group'&&grpWith===gk)openFriends()}
 async function sendGroup(gk,text,extra){text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend())return;const g=groups()[gk];if(!g)return;
-  if(g.mem.length<2){showBanner('Everyone else left this group.');return}await fanOut(g.mem,{g:gk,t:text,...(extra||{})})}
+  if(g.mem.length<2){showBanner('Everyone else left this group.');return}await fanOut(g.mem,{g:gk,t:text,...(extra||{})});pushNotify(g.mem.filter(x=>x!==myId()),'New group message',dn(me)+' sent a message in a group chat','grp:'+gk,'grp'+gk)}
 function delGroupMsg(id){const m=dmOut.find(x=>x.id===id);if(!m)return;dmOut.filter(x=>x.bid&&x.bid===m.bid).forEach(x=>delDm(x.id))}
 function openGroup(gk){mode='group';grpWith=gk;LS.set('grpWith',gk);vview='';cancelEdit();app.classList.remove('shownav');$('#popout').classList.add('hide');markGrpSeen();refreshAll(true);renderMembers()}
 function grpRow(g){const un=unreadGrp(g.gk),live=roomUsers('g',g.gk).length,l=g.msgs[g.msgs.length-1];

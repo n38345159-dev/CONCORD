@@ -1,0 +1,10 @@
+{
+  // Concord's notification helper. Deploy it with the "Deploy to Cloudflare" button in push/README.md.
+  "name": "concord-push",
+  "main": "src/index.js",
+  "compatibility_date": "2025-06-01",
+  "durable_objects": {
+    "bindings": [{ "name": "PUSH", "class_name": "PushStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PushStore"] }]
+}
