@@ -11023,7 +11023,7 @@ ARC.games.hollow = function(K){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='5.3.0';
+const VERSION='5.3.1';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -12425,7 +12425,7 @@ function setHeader(){
   else if(serverMode){const c=channels().find(x=>x.id===cur)||{topic:''};h.innerHTML=`<span>#</span><b>${esc(cur)}</b>`;$('#topic').textContent=(slowOf(cur)?'🐢 Slowmode '+slowFmt(slowOf(cur))+(c.topic?' · ':''):'')+(c.topic||'');ta.placeholder='Message #'+cur}
   else if(mode==='friends'){h.innerHTML='<b>Friends</b>'}
   else if(mode==='group'){const g=groups()[grpWith];h.innerHTML=`${grpIcon(g)}<b>${esc(groupName(g))}</b><small class="gmc">${g?g.mem.length:0} members</small>`;ta.placeholder='Message '+groupName(g)}
-  else{const p=prof(dmWith)||anonP(dmWith);h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
+  else{const p=prof(dmWith)||anonP(dmWith);h.innerHTML=`<span style="display:inline-flex;cursor:pointer" data-prof="${esc(dmWith)}">${avFor(p,'xs')}</span><b style="cursor:pointer;color:${esc(p.color||'inherit')}" class="${nmCls(p)}" data-prof="${esc(dmWith)}">${esc(dn(p))}</b>${isOwnerId(dmWith)?CROWN+'<span class="ownchip">Server owner</span>':''}`;ta.placeholder='Message @'+(p.username||dn(p))}
   try{applyPunish()}catch(_){}
   try{renderVoice()}catch(_){}
 }
@@ -12463,13 +12463,13 @@ function renderFriends(){
 function renderDmFeed(jump){
   const f=$('#feed'),atBottom=jump||f.scrollHeight-f.scrollTop-f.clientHeight<120;
   const p=prof(dmWith)||anonP(dmWith),own=isOwnerId(dmWith);
-  let html=`<div class="intro">${avFor(p,'big2')}<h1>${esc(dn(p))}${own?' '+CROWN.replace('class="crown"','class="crown" style="width:28px;height:28px"'):''}</h1><p><b>@${esc(p.username)}</b>${own?' · <span class="ownchip">Server owner</span>':''}</p><p>This is the beginning of your direct message history with ${esc(dn(p))}.</p><div class="dmnote">${window.concordWeb?'DMs are end-to-end encrypted: only you and '+esc(dn(p))+' can read them. Still, don’t share passwords or private info.':'DMs aren’t encrypted. The server owner can read them, and so could anyone in Concord with tech know-how. Don’t share passwords or private info.'}</div></div>`;
+  let html=`<div class="intro">${avFor(p,'big2')}<h1><span class="${nmCls(p)}" style="color:${p.nm?esc(p.color||'inherit'):'inherit'}">${esc(dn(p))}</span>${own?' '+CROWN.replace('class="crown"','class="crown" style="width:28px;height:28px"'):''}</h1><p><b>@${esc(p.username)}</b>${own?' · <span class="ownchip">Server owner</span>':''}</p><p>This is the beginning of your direct message history with ${esc(dn(p))}.</p><div class="dmnote">${window.concordWeb?'DMs are end-to-end encrypted: only you and '+esc(dn(p))+' can read them. Still, don’t share passwords or private info.':'DMs aren’t encrypted. The server owner can read them, and so could anyone in Concord with tech know-how. Don’t share passwords or private info.'}</div></div>`;
   let prev=null,lastDay='';
   for(const m of convo(dmWith)){
     const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
     const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||anonP(m.a,m.n);
     const tools=mine?`<div class="tools"><button data-edit="${esc(m.id)}">Edit</button><button data-del="${esc(m.id)}">Delete</button></div>`:'';
-    html+=`<div class="msg ${first?'first':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${dmImgHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    html+=`<div class="msg ${first?'first':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm${nmCls(ap)}" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${dmImgHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
   }
   f.innerHTML=html;if(atBottom)f.scrollTop=f.scrollHeight;
@@ -12529,7 +12529,7 @@ function renderGroupFeed(jump){
   for(const m of g.msgs){const day=dfmt(m.ts);if(day!==lastDay){html+=`<div class="daysep">${esc(day)}</div>`;lastDay=day;prev=null}
     const first=!prev||prev.a!==m.a||m.ts-prev.ts>5*60e3,mine=m.a===uid,ap=prof(m.a)||anonP(m.a,m.n);
     const tools=mine?`<div class="tools"><button data-del="${esc(m.id)}">Delete</button></div>`:'';
-    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${dmImgHtml(m)}</div></div>${tools}</div>`;prev=m}
+    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(ap)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm${nmCls(ap)}" data-prof="${esc(m.a)}" style="color:${esc(ap.color)}">${esc(dn(ap))}</span>${isOwnerId(m.a)?CROWN+' ':''}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${dmImgHtml(m)}</div></div>${tools}</div>`;prev=m}
   f.innerHTML=html;if(atBottom)f.scrollTop=f.scrollHeight}
 function openGroupEditor(gk){const g=gk?groups()[gk]:null;if(gk&&!g)return;const mine=!g||g.cr===myId();
   const fr=friendIds();const cand=[...new Set([...(g?g.mem.filter(x=>x!==myId()):[]),...fr])];
