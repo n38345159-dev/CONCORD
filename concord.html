@@ -11035,7 +11035,7 @@ ARC.games.hollow = function(K){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='5.9.1';
+const VERSION='5.9.2';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -12319,7 +12319,11 @@ function askSysNf(){try{const r=Notification.requestPermission();return Promise.
 async function sysNotify(title,body,p,go,tag,rp){if(sysNfState()!=='on'||!LS.get('nfSys',true))return;const away=document.visibilityState!=='visible'||!document.hasFocus();if(!away&&!LS.get('nfSysA',false))return;
   const key='g'+(++nfGoN);if(go){nfGo.set(key,go);if(nfGo.size>40)nfGo.delete(nfGo.keys().next().value)}
   const opt={body,tag:tag||'concord-'+title,renotify:!tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{go:key,nfg:rp||''},silent:nfSnd()&&!away};if(rp)opt.actions=[{action:'reply',title:'↩ Reply'}];
-  try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,opt);return}}catch(_){}
+  try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){const reg=await navigator.serviceWorker.ready;
+    /* only ONE notification per message: the helper (closed-app push) may send the same one */
+    if(tag){const look=async()=>(await reg.getNotifications({tag}))[0];let ex=await look();if(!ex&&pushActive()){await new Promise(z=>setTimeout(z,2500));ex=await look()}
+      if(ex){if(ex.body===body&&ex.title===title)return;opt.silent=true;opt.renotify=false}}   // replace it quietly with the one that shows the text
+    await reg.showNotification(title,opt);return}}catch(_){}
   try{delete opt.actions;const n=new Notification(title,opt);n.onclick=()=>{try{window.focus()}catch(_){}n.close();const f=nfGo.get(key);if(f)f()}}catch(_){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.nfgo){const f=nfGo.get(d.nfgo);if(f){nfGo.delete(d.nfgo);try{f()}catch(_){}}}});
 /* 📬 notifications when Concord is CLOSED: the owner's helper (see push/ in the repo) sends real push notifications, like Discord. */
@@ -12362,6 +12366,7 @@ function useMyRing(f,inp){const done=m=>{showBanner(m);inp.value=''};if(f.size>1
     a.onerror=()=>done('That file isn’t a sound Concord can play. Try an MP3.');a.src=url};rd.readAsDataURL(f)}
 /* 📰 What's new — add a new entry at the TOP for every update (new / fix / gone) */
 const CHANGELOG=[
+ {v:'5.9.2',d:'Dec 24, 2026',t:'No more double notifications',i:[['fix','🔔 You only get ONE notification per message now (before, some messages showed up twice).'],['fix','💬 If one of the two said “sent you a message”, the one that shows the real text wins.']]},
  {v:'5.9.1',d:'Dec 24, 2026',t:'Notifications show the message',i:[['fix','💬 Notifications now show what people actually said, not just “sent you a message”.'],['fix','👥 Group chat notifications show the group name and who said what.'],['new','📬 Don’t want your DM text in notifications when Concord is closed? Turn it off in Settings → My account → Privacy.']]},
  {v:'5.9.0',d:'Dec 24, 2026',t:'The “What’s new” menu',i:[['new','📰 This menu! Every time Concord updates, it pops up and tells you what’s new, what got fixed and what got removed.'],['new','You can open it again any time: Settings → My account → 📰 What’s new.']]},
  {v:'5.8.0',d:'Dec 24, 2026',t:'Calls, ringtones and bans',i:[['new','📞 You get a real notification when someone calls you or starts a group call, even when Concord is closed.'],['new','📞 Missed-call notifications.'],['new','🎶 Pick your own ringtone (8 built in), or use your own sound file. Settings → My account → 📞 Ringtone.'],['new','⛔ The owner and Concord co-owners have a new “Perm ban from Concord” button. It bans someone from every server and DM.'],['fix','🔨 The normal Ban button now only bans people from that one server.'],['fix','🖼 In the main Concord server, only the owner and Concord co-owners can approve pictures, videos and sounds.']]},
