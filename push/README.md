@@ -61,7 +61,7 @@ You get a notification for **DMs**, **group chats** and when someone **@mentions
 
 ## Is it safe?
 
-- **DMs stay private.** The helper never sees what a DM says. The notification just says "💬 sent you a message".
+- **Message text is never saved.** Notifications show what the message says, so the text passes through the helper on its way to the device, but the helper doesn't store or log it. Anyone can turn this off for their own DMs in Settings → My account → Privacy, and then their DMs just say "💬 sent you a message".
 - **No fake notifications.** Every request is signed with the sender's Concord key, so nobody can pretend to be someone else or sign up someone else's device.
 - **No spam.** Each person can send at most 20 notifications a minute.
 - **No secrets to copy.** The helper makes its own keys the first time it runs and keeps them in its own storage.
