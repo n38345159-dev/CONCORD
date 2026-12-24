@@ -132,6 +132,21 @@ html{overflow:hidden}
 .av[data-bd=galaxy]::before{background:conic-gradient(#2a0a5e,#7a3cff,#ff6bd6,#1b1446,#40c4ff,#2a0a5e);animation:bdspin 6s linear infinite;filter:drop-shadow(0 0 5px #9b6bff)}
 .av[data-bd=void]::before{background:conic-gradient(#000,#3b0066,#000,#00ffd0,#000);animation:bdspin 2.6s linear infinite reverse;filter:drop-shadow(0 0 5px #00ffd0)}
 @keyframes bdspin{to{transform:rotate(360deg)}}
+#nfbox{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 28px));pointer-events:none}.nfpop{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--side,#2b2d31);color:var(--ink,#fff);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px #0008;border-left:4px solid #5865f2;cursor:pointer;animation:nfin .35s cubic-bezier(.2,1.4,.4,1)}.nfpop.out{opacity:0;transform:translateX(30px);transition:.35s}.nfpop .av{flex:none}.nft{flex:1;min-width:0;display:flex;flex-direction:column}.nft b{font-size:14px}.nft span{font-size:13px;color:var(--mute,#aaa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfx{background:none;border:0;color:var(--mute,#aaa);font-size:14px;cursor:pointer;padding:4px}@keyframes nfin{from{opacity:0;transform:translateX(60px) scale(.9)}}
+.pcard.thc .pbody{background:linear-gradient(#0000,#0007 40%,#000a);position:relative}.pcard.thc .pav{border-color:#0009}.pcard.thc h2,.pcard.thc .un,.pcard.thc .cs{text-shadow:0 2px 6px #000}.pcard.thc .sec{background:#000a}
+.nmx{display:inline-block}.nm-cherry{color:#ff4d6d!important}.nm-ocean{color:#3ab0ff!important}.nm-lime{color:#9dff3a!important}.nm-gold{color:#ffd23f!important}.nm-bubble{color:#ff8ad8!important}
+.nm-neon{color:#fff!important;text-shadow:0 0 4px #0ff,0 0 10px #0ff,0 0 18px #08f}.nm-ghost{color:#e8f0ff!important;text-shadow:0 0 8px #bcd4ff;opacity:.85;animation:nmghost 3s ease-in-out infinite}@keyframes nmghost{50%{opacity:.45}}
+.nm-bold{font-family:Bungee,Fredoka,sans-serif!important;color:#ffd23f!important;letter-spacing:.5px;font-weight:400!important}
+.nm-sunset,.nm-mint,.nm-ice,.nm-fire,.nm-toxic,.nm-galaxy,.nm-rainbow,.nm-royal{-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+.nm-sunset{background:linear-gradient(90deg,#ff5e62,#ffb347,#ffd86b)}.nm-mint{background:linear-gradient(90deg,#3cf0b4,#9effe0,#3ab0ff)}.nm-ice{background:linear-gradient(90deg,#fff,#9fe8ff,#3ab0ff,#fff);background-size:300% 100%;animation:nmslide 3s linear infinite;filter:drop-shadow(0 0 3px #9fe8ff)}
+.nm-fire{background:linear-gradient(0deg,#ff3d00,#ffb300,#fff3a0);background-size:100% 200%;animation:nmfire .8s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #ff5a00)}@keyframes nmfire{to{background-position:0 100%}}
+.nm-toxic{background:linear-gradient(90deg,#9dff3a,#3aff8a,#d4ff3a,#9dff3a);background-size:300% 100%;animation:nmslide 2s linear infinite;filter:drop-shadow(0 0 4px #7fff3a)}
+.nm-galaxy{background:linear-gradient(90deg,#a35cff,#ff5ccf,#40c4ff,#a35cff);background-size:300% 100%;animation:nmslide 4s linear infinite;filter:drop-shadow(0 0 3px #a35cff)}
+.nm-rainbow{background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta,red);background-size:300% 100%;animation:nmslide 2.5s linear infinite}@keyframes nmslide{to{background-position:300% 0}}
+.nm-royal{background:linear-gradient(90deg,#b8860b,#ffd700,#fff4b0,#ffd700,#b8860b);background-size:300% 100%;animation:nmslide 3s linear infinite;filter:drop-shadow(0 0 3px #ffd700)}
+.nm-bounce{color:#7fd7ff!important;animation:nmbounce 1s ease-in-out infinite}@keyframes nmbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.nm-glitch{color:#fff!important;text-shadow:2px 0 #ff0050,-2px 0 #00f0ff;animation:nmglitch 1.4s steps(2) infinite}@keyframes nmglitch{0%{text-shadow:2px 0 #ff0050,-2px 0 #00f0ff}25%{text-shadow:-2px 1px #ff0050,2px -1px #00f0ff;transform:translateX(1px)}50%{text-shadow:1px -1px #ff0050,-1px 1px #00f0ff}75%{transform:translateX(-1px)}}
+.nmprev{height:56px;display:flex;align-items:center;justify-content:center;font:700 18px Fredoka,sans-serif;max-width:100%;overflow:hidden}
 .av[data-bd=bronze]{--bdg:linear-gradient(135deg,#f0c49a,#9a5a2a 50%,#e0a878 65%,#6e3a16)}.av[data-bd=rose]{--bdg:linear-gradient(135deg,#ffe1d6,#d9898a 45%,#ffd0c4 60%,#a85a62)}.av[data-bd=amethyst]{--bdg:linear-gradient(135deg,#e6c8ff,#8a3fd6 50%,#4a1a80)}.av[data-bd=mint]{--bdg:linear-gradient(135deg,#d8fff0,#4fd6a8 50%,#1f8a6a)}
 .av[data-bd=sunset]::before{background:conic-gradient(#ff5e62,#ff9966,#ffd86b,#ff9966,#ff5e62);animation:bdspin 4s linear infinite}.av[data-bd=ocean]::before{background:conic-gradient(#00c6ff,#0072ff,#00e0c6,#0072ff,#00c6ff);animation:bdspin 4s linear infinite}
 .av[data-bd=candy]::before{background:repeating-conic-gradient(#ff2d55 0 20deg,#fff 20deg 40deg);animation:bdspin 3s linear infinite}.av[data-bd=lava]::before{background:conic-gradient(#3a0000,#ff3d00,#ffb300,#ff3d00,#3a0000);animation:bdspin 2s linear infinite;filter:drop-shadow(0 0 5px #ff5a00)}
@@ -687,20 +702,20 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=5.0.0"></script>
-<script src="snm.js?v=5.0.0"></script>
-<script src="arcade.js?v=5.0.0"></script>
-<script src="pond.js?v=5.0.0"></script>
-<script src="tides.js?v=5.0.0"></script>
-<script src="hop.js?v=5.0.0"></script>
-<script src="hollow.js?v=5.0.0"></script>
-<script src="rng.js?v=5.0.0"></script>
+<script src="web-backend.js?v=5.1.0"></script>
+<script src="snm.js?v=5.1.0"></script>
+<script src="arcade.js?v=5.1.0"></script>
+<script src="pond.js?v=5.1.0"></script>
+<script src="tides.js?v=5.1.0"></script>
+<script src="hop.js?v=5.1.0"></script>
+<script src="hollow.js?v=5.1.0"></script>
+<script src="rng.js?v=5.1.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='5.0.0';
+const VERSION='5.1.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -958,7 +973,9 @@ const BORDERS={silver:{n:'Silver',p:10},gold:{n:'Gold',p:25},ruby:{n:'Ruby',p:25
 const FX={confetti:{n:'Confetti',p:20,e:'🎉🎊',k:'fall'},hearts:{n:'Hearts',p:30,e:'💖💕💗',k:'rise'},sparkle:{n:'Sparkles',p:30,e:'✨⭐',k:'burst'},snow:{n:'Snowfall',p:40,e:'❄️❅',k:'fall'},bubbles:{n:'Bubbles',p:40,e:'🫧',k:'rise'},stars:{n:'Shooting Stars',p:60,e:'🌠⭐',k:'shoot'},leaves:{n:'Autumn Leaves',p:60,e:'🍂🍁',k:'fall'},fire:{n:'Fire Burst',p:90,e:'🔥',k:'burst'},money:{n:'Money Rain',p:100,e:'💸💰🪙',k:'fall'},ghosts:{n:'Ghosts',p:110,e:'👻',k:'rise'},lightning:{n:'Lightning',p:150,e:'⚡',k:'flash'},rainbow:{n:'Rainbow Burst',p:180,e:'🌈🦄✨',k:'burst'},fireworks:{n:'Fireworks',p:220,e:'🎆🎇✨',k:'burst'},galaxy:{n:'Galaxy Warp',p:300,e:'🌌🪐⭐💫',k:'spin'},frogs:{n:'Frog Storm',p:350,e:'🐸',k:'fall'}};
 const DECO={halo:{n:'Halo',p:30},ears:{n:'Cat Ears',p:30},horns:{n:'Devil Horns',p:40},flowers:{n:'Flower Crown',p:50},sparkles:{n:'Twinkles',p:50},stars:{n:'Orbit Stars',p:70},hearts:{n:'Love Orbit',p:70},butterfly:{n:'Butterflies',p:90},snow:{n:'Snow Globe',p:90},wings:{n:'Angel Wings',p:150},batwings:{n:'Bat Wings',p:150},bolt:{n:'Lightning Aura',p:180},fire:{n:'Fire Aura',p:200},planet:{n:'Planet Ring',p:260},frog:{n:'Frog Buddy',p:120}};
 const CTHEMES={sunset:{n:'Sunset',p:20},ocean:{n:'Ocean',p:20},forest:{n:'Forest',p:20},candy:{n:'Candy',p:30},night:{n:'Starry Night',p:50},aurora:{n:'Aurora',p:80,a:1},lava:{n:'Lava Lamp',p:90,a:1},rainbow:{n:'Rainbow',p:110,a:1},galaxy:{n:'Galaxy',p:150,a:1},matrix:{n:'Code Rain',p:160,a:1}};
-const SHOPS={fx:{t:'✨ Profile click animations',h:'Plays a big animation when someone opens your profile.',d:FX},dc:{t:'🎀 Decorations',h:'Things around your picture on your profile card.',d:DECO},th:{t:"🌅 Card themes",h:'A background for the top of your profile card. Animated ones move!',d:CTHEMES}};
+const NAMES={cherry:{n:'Cherry',p:15},ocean:{n:'Ocean',p:15},lime:{n:'Lime',p:15},gold:{n:'Gold',p:25},bubble:{n:'Bubblegum',p:25},neon:{n:'Neon Glow',p:50},ghost:{n:'Ghostly',p:50},bold:{n:'Arcade',p:60},sunset:{n:'Sunset',p:70},mint:{n:'Mint Fresh',p:70},ice:{n:'Ice Cold',p:90,a:1},fire:{n:'On Fire',p:120,a:1},toxic:{n:'Toxic',p:120,a:1},bounce:{n:'Bouncy',p:140,a:1},galaxy:{n:'Galaxy',p:180,a:1},rainbow:{n:'Rainbow',p:220,a:1},glitch:{n:'Glitch',p:260,a:1},royal:{n:'Royal Gold',p:320,a:1}};
+const nmCls=p=>p&&p.nm&&NAMES[p.nm]?' nmx nm-'+p.nm:'';
+const SHOPS={nm:{t:'🔤 Name styles',h:'Changes how your name looks in chat, the members list, DMs and your profile.',d:NAMES},fx:{t:'✨ Profile click animations',h:'Plays a big animation when someone opens your profile.',d:FX},dc:{t:'🎀 Decorations',h:'Things around your picture on your profile card.',d:DECO},th:{t:"🌅 Card themes",h:'A background for the dark part of your profile card, behind your name. Animated ones move!',d:CTHEMES}};
 function decoHtml(id){if(!id||!DECO[id])return '';const o=(e,n,cls)=>Array.from({length:n},(_,i)=>`<i class="${cls||'orb'}" style="--i:${i};--n:${n}">${e[i%e.length]}</i>`).join('');
  const inner={halo:'<b class="halo"></b>',ears:'<b class="ear l"></b><b class="ear r"></b>',horns:'<b class="horn l"></b><b class="horn r"></b>',flowers:o(['🌸','🌼','🌺','🌼','🌸'],5,'crown'),sparkles:o(['✨'],6,'tw'),stars:'<span class="spin">'+o(['⭐'],3)+'</span>',hearts:'<span class="spin">'+o(['💕','💖'],4)+'</span>',butterfly:'<span class="spin slow">'+o(['🦋'],3)+'</span>',snow:'<span class="spin slow">'+o(['❄️'],5)+'</span>',wings:'<i class="wing l">🪽</i><i class="wing r">🪽</i>',batwings:'<i class="wing l bat">🦇</i><i class="wing r bat">🦇</i>',bolt:'<b class="aura bolt"></b>'+o(['⚡'],4,'tw'),fire:'<b class="aura fire"></b>'+o(['🔥'],5,'flame'),planet:'<b class="pring"></b><span class="spin">'+o(['🪐'],1)+'</span>',frog:'<i class="buddy">🐸</i>'}[id];
  return `<div class="dco dc-${id}" aria-hidden="true">${inner}</div>`}
@@ -1096,6 +1113,7 @@ function renderSettings(){
     h=`${firstRun&&window.concordWeb?'<div class="haveacct">👋 <b>Already have a Concord account</b> on another device or browser? <button type="button" class="sbtn go" id="goKey">Log in with your key</button><div class="hint" style="margin:4px 0 0">Don’t make a second account! Use your login key to get your old one back.</div></div>':''}<label>Theme</label><div class="stat themes">${THEMES.map(([k,l])=>`<button type="button" data-thm="${k}" class="${LS.get('theme','dark')===k?'on':''}">${l}</button>`).join('')}</div>
     <label>Get the app</label>${getAppHtml()}
     <label style="margin-top:12px">⌨️ Calculator shortcut</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="sbtn" id="hkSet" style="white-space:nowrap">⌨️ ${hkRec?'Press your keys…':esc(hkName(hkCalc()))}</button><button type="button" class="sbtn" id="hkReset">Reset</button></div><div class="hint" id="hkStat">Click the button, then press the keys you want (like Alt + K).</div>
+    ${isCB()?`<label style="margin-top:12px">🔔 Notifications</label><label class="perm"><input type="checkbox" id="fNfOn" ${LS.get('nfOn',true)?'checked':''}> Show a popup with a <b>*bing*</b> when you get a DM or someone @mentions you</label><label class="perm"><input type="checkbox" id="fNfSnd" ${LS.get('nfSnd',true)?'checked':''}> Play the *bing* sound</label><label class="perm"><input type="checkbox" id="fNfAll" ${LS.get('nfAll',false)?'checked':''}> Also for every new message in channels</label><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="sbtn" id="nfTest">🔔 Test it</button>${'Notification' in window&&Notification.permission!=='granted'?'<button type="button" class="sbtn go" id="nfPerm">Allow popups when Concord is in the background</button>':''}</div><div class="hint">Your count badges on channels (<b>#</b> and the red numbers) stay the same.</div>`:''}
     <label class="perm" style="margin-top:12px"><input type="checkbox" id="fAskClose" ${LS.get('askClose',true)?'checked':''}> Ask “are you sure?” before closing the tab</label>
     <label>Privacy</label><label class="perm"><input type="checkbox" id="fDmf" ${(typeof d.dmf==='boolean'?d.dmf:isOwner)?'checked':''}> 🔒 Only friends can DM me</label><div class="hint">When this is on, people have to be your friend before they can message you. When it’s off, anyone can message you.</div>${!firstRun&&dmReady()?`<label>Blocked users</label>${mySoc().blk.filter(i=>!isOwnerId(i)).length?`<div class="blist">${mySoc().blk.filter(i=>!isOwnerId(i)).map(id=>{const p=prof(id)||anonP(id);return `<div class="frow">${avFor(p,'s')}<div class="fi"><b>${esc(dn(p))}</b><small>@${esc(p.username)}</small></div><div class="fa"><button type="button" class="sbtn" data-unblk="${esc(id)}">Unblock</button></div></div>`}).join('')}</div>`:'<div class="hint" style="margin-top:0">You haven’t blocked anyone. To block someone, click their name and hit 🚫 Block.</div>'}`:''}
     <label for="fUser">Username</label><div class="handle"><span>@</span><input type="text" id="fUser" maxlength="20" value="${esc(d.username)}" placeholder="blockmaster" autocapitalize="off" spellcheck="false"></div><div class="hint">Lowercase letters, numbers, _ and . — must be unique.</div><div class="norealname" id="nrn1">🚫 No real names allowed! Use a nickname.</div>
@@ -1165,8 +1183,8 @@ function profileCard(id,p,preview){
   const st=preview?(p.status==='invisible'?'invisible':p.status):statusOf(id);
   const owner=isOwnerId(id)||(preview&&ownerReal);
   const lp=livePeers().find(x=>x.s.id===id);const pw=id===myId()?where:lp&&lp.s.where,playing=inGame(pw);
-  return `<div class="pcard"><div class="ban ${p.th?'th-'+esc(p.th):''}" style="${p.th?'':`background:${esc(p.banner)}${p.bpic&&picOk(p,'bpic')&&picUrl(p.bpic)?` url('${picUrl(p.bpic)}') center/cover`:''}`}"></div><div class="pav">${avFor(p,'',st)}${decoHtml(p.dc)}</div>${(()=>{const bl=preview?[]:badgesOf(id);return owner||bl.length?`<div class="pbadges">${owner?`<span data-bdg="__own" title="Server owner">${CROWN}</span>`:''}${bl.map(b=>`<span data-bdg="${esc(b.id)}" title="${esc(b.n)}${b.d?' — '+esc(b.d):''}">${bIcon(b)}</span>`).join('')}</div>`:''})()}
-  <div class="pbody"><h2>${esc(dn(p))}${owner?CROWN:''}</h2><div class="un">@${esc(p.username||'username')}${p.pronouns?' · '+esc(p.pronouns):''}</div>${p.cstat?`<div class="cs">${esc(p.cstat)}</div>`:''}
+  return `<div class="pcard ${p.th?'thc th-'+esc(p.th):''}"><div class="ban" style="background:${esc(p.banner)}${p.bpic&&picOk(p,'bpic')&&picUrl(p.bpic)?` url('${picUrl(p.bpic)}') center/cover`:''}"></div><div class="pav">${avFor(p,'',st)}${decoHtml(p.dc)}</div>${(()=>{const bl=preview?[]:badgesOf(id);return owner||bl.length?`<div class="pbadges">${owner?`<span data-bdg="__own" title="Server owner">${CROWN}</span>`:''}${bl.map(b=>`<span data-bdg="${esc(b.id)}" title="${esc(b.n)}${b.d?' — '+esc(b.d):''}">${bIcon(b)}</span>`).join('')}</div>`:''})()}
+  <div class="pbody"><h2><span class="${nmCls(p)}">${esc(dn(p))}</span>${owner?CROWN:''}</h2><div class="un">@${esc(p.username||'username')}${p.pronouns?' · '+esc(p.pronouns):''}</div>${p.cstat?`<div class="cs">${esc(p.cstat)}</div>`:''}
   ${(id===myId()||preview)?pendNote(p):''}
   ${playing?'<div class="sec"><h3>Playing</h3><p>'+(pw==='snm'?'<b>Sunday Night Misery</b> — in a rap battle':pw==='bloxro'?'<b>Bloxro</b> — running the obby':'<b>'+esc(GAMES[pw])+'</b>')+'</p></div>':''}
   ${(()=>{const A=window.RNG_AURAS,r=p.rng;if(!A||!r||!r.n)return '';const f=x=>A.find(a=>a[0]===x);const e=f(r.e),b=f(r.b);return `<div class="sec"><h3>🎲 Lucky Rolls</h3><p>${e?`Wearing <b style="color:${e[3]}">${e[4]} ${esc(e[1])}</b> · `:''}${b?`Best: <b style="color:${b[3]}">${b[4]} ${esc(b[1])}</b> (1 in ${b[2].toLocaleString('en-US')})`:''} · ${r.n.toLocaleString('en-US')} rolls</p></div>`})()}
@@ -1184,6 +1202,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');i
 $('#tabBody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='fUser'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');draft.username=t.value}
   if(t.id==='fAskClose')LS.set('askClose',t.checked);
+  if(t.id==='fNfOn')LS.set('nfOn',t.checked);if(t.id==='fNfSnd')LS.set('nfSnd',t.checked);if(t.id==='fNfAll')LS.set('nfAll',t.checked);
   if(t.id==='fUser'||t.id==='fDisp'){const n=$(t.id==='fUser'?'#nrn1':'#nrn2');n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}
   if(t.id==='fDisp')draft.display=t.value;if(t.id==='fPro')draft.pronouns=t.value;if(t.id==='fCs')draft.cstat=t.value;
   if(t.id==='fBio'){draft.bio=t.value;$('#bioN').textContent=t.value.length}
@@ -1323,10 +1342,11 @@ function shopHtml(){const sec=LS.get('tkSec',0)||0,left=Math.ceil((TK_EVERY-sec)
   return `<div class="shophead"><div><small>Your tokens</small><br><b>🪙 ${myTk()}</b></div><div style="flex:1"><div class="hint" style="margin:0 0 6px">Play any game for 5 minutes to get <b>${TK_GIVE} tokens</b>. Next ones in about ${left} min of playing.</div><div class="bar"><i id="tkBar" style="width:${Math.round(sec/TK_EVERY*100)}%"></i></div></div></div>
   <label>🖼 Profile picture borders</label><div class="hint" style="margin-top:0">They show around your picture everywhere: chat, members list and your profile.${siteBoss()?' 👑 You’re the owner, so they’re all free.':''}</div>
   <div class="bshop"><div class="bitem ${!me.bd?'on':''}">${avFor({...me,bd:''})}<b>No border</b><small>Free</small><button type="button" class="sbtn" data-beq="">${!me.bd?'✓ Using':'Use'}</button></div>${Object.entries(BORDERS).map(([id,b])=>{const own=ownsBd(id),on=me.bd===id;
-    return `<div class="bitem ${on?'on':''}">${avFor({...me,bd:id})}<b>${esc(b.n)}${b.a?' ✨':''}</b><small>${own?(siteBoss()&&!(me.bdo||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+b.p}</small>${own?`<button type="button" class="sbtn ${on?'':'go'}" data-beq="${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-bbuy="${id}" ${myTk()<b.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`+Object.entries(SHOPS).map(([c,S])=>{const cur=me[c]||'';const prev=id=>c==='dc'?`<div class="dprev">${avFor(me)}${decoHtml(id)}</div>`:c==='th'?`<div class="tprev ${id?'th-'+id:''}" style="${id?'':'background:'+esc(me.banner)}"></div>`:`<div class="fxprev">${id?esc([...FX[id].e][0]):'🚫'}</div>`;
+    return `<div class="bitem ${on?'on':''}">${avFor({...me,bd:id})}<b>${esc(b.n)}${b.a?' ✨':''}</b><small>${own?(siteBoss()&&!(me.bdo||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+b.p}</small>${own?`<button type="button" class="sbtn ${on?'':'go'}" data-beq="${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-bbuy="${id}" ${myTk()<b.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`+Object.entries(SHOPS).map(([c,S])=>{const cur=me[c]||'';const prev=id=>c==='nm'?`<div class="nmprev"><span class="${id?'nmx nm-'+id:''}" style="color:${esc(me.color||'#fff')}">${esc(dn(me))}</span></div>`:c==='dc'?`<div class="dprev">${avFor(me)}${decoHtml(id)}</div>`:c==='th'?`<div class="tprev ${id?'th-'+id:''}" style="${id?'':'background:'+esc(me.banner)}"></div>`:`<div class="fxprev">${id?esc([...FX[id].e][0]):'🚫'}</div>`;
     return `<label>${S.t}</label><div class="hint" style="margin-top:0">${S.h}${siteBoss()?' 👑 Free for you.':''}</div><div class="bshop"><div class="bitem ${!cur?'on':''}">${prev('')}<b>None</b><small>Free</small><button type="button" class="sbtn" data-seq="${c}:">${!cur?'✓ Using':'Use'}</button></div>${Object.entries(S.d).map(([id,x])=>{const own=ownsS(c,id),on=cur===id;
       return `<div class="bitem ${on?'on':''}" data-sitem="${c}:${id}">${prev(id)}<b>${esc(x.n)}${x.a?' ✨':''}</b><small>${own?(siteBoss()&&!(me[c+'o']||[]).includes(id)?'Free for owner':'Owned'):'🪙 '+x.p}</small>${c==='fx'?`<button type="button" class="sbtn" data-stry="${id}">▶ Try</button>`:''}${own?`<button type="button" class="sbtn ${on?'':'go'}" data-seq="${c}:${id}">${on?'✓ Using':'Use'}</button>`:`<button type="button" class="sbtn go" data-sbuy="${c}:${id}" ${myTk()<x.p?'disabled':''}>Buy</button>`}</div>`}).join('')}</div>`}).join('')}
-$('#tabBody').addEventListener('click',e=>{const t=e.target.closest('[data-stry]');if(t){playFx(t.closest('.bitem'),t.dataset.stry);return}
+$('#tabBody').addEventListener('click',e=>{if(e.target.id==='nfTest'){const was=LS.get('nfOn',true);LS.set('nfOn',true);notify('Concord','🔔 This is what a notification looks like!',me,null);LS.set('nfOn',was);return}if(e.target.id==='nfPerm'){try{Notification.requestPermission().then(()=>renderSettings())}catch(_){}return}
+  const t=e.target.closest('[data-stry]');if(t){playFx(t.closest('.bitem'),t.dataset.stry);return}
   const sb=e.target.closest('[data-sbuy]');if(sb){const [c,id]=sb.dataset.sbuy.split(':'),S=SHOPS[c],x=S&&S.d[id];if(!x||ownsS(c,id))return;if(myTk()<x.p){showBanner('Not enough tokens yet. Keep playing!');return}
     if(!confirm('Buy '+x.n+' for '+x.p+' tokens?'))return;setMine({tk:myTk()-x.p,[c+'o']:[...new Set([...(me[c+'o']||[]),id])],[c]:id});showBanner('🎉 You got '+x.n+'!');if(c==='fx')setTimeout(()=>{const el=document.querySelector(`[data-sitem="fx:${id}"]`);if(el)playFx(el,id)},100);return}
   const se=e.target.closest('[data-seq]');if(se){const [c,id]=se.dataset.seq.split(':');if(!SHOPS[c]||(id&&!ownsS(c,id)))return;setMine({[c]:id});return}});
@@ -1820,7 +1840,7 @@ function renderFeed(jump){
     const canDel=mine||isOwner||hasPerm(myId(),'del');
     const tools=canDel?`<div class="tools">${mine?`<button data-edit="${esc(m.id)}">Edit</button>`:''}<button data-del="${esc(m.id)}">${mine?'Delete':isOwner?'Delete (owner)':'Delete (mod)'}</button></div>`:'';
     const gt=m.g?'<span class="gametag">BLOXRO</span>':'';
-    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine&&!iBlocked(m.a)?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${imgHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
+    html+=`<div class="msg ${first?'first':''} ${mentions(m.t,m.a)&&!mine&&!iBlocked(m.a)?'ment':''}" data-id="${esc(m.id)}">${first?`<div data-prof="${esc(m.a)}">${avFor(p)}</div>`:`<div class="gut">${tfmt(m.ts)}</div>`}<div>${first?`<div><span class="nm${nmCls(p)}" data-prof="${esc(m.a)}" style="color:${esc(nameColor(m.a,p.color))}">${esc(dn(p))}</span>${isOwnerId(m.a)?CROWN+' ':''}${gt}<span class="tm">${day} at ${tfmt(m.ts)}</span></div>`:''}<div class="tx">${fmt(m.t)}${gifHtml(m)}${imgHtml(m)}${m.e?' <span class="ed">(edited)</span>':''}</div></div>${tools}</div>`;
     prev=m;
     if(bv){html+=botMsgHtml(botNote(cur,m,bv));prev=null}else{const br=botReply(m);if(br){html+=botMsgHtml(br);prev=null}}
   }
@@ -1887,7 +1907,26 @@ $('#emoBtn').onclick=()=>{$('#gifpop').classList.add('hide');renderEmo();$('#emo
 $('#gifBtn').onclick=()=>openGifs();
 
 /* ---------- data ---------- */
+/* 🔔 notifications: a real *bing* and a popup. Only on Chromebooks, and you can turn them off in Settings → My account. */
+const isCB=()=>device().k==='chromeos';
+const nfOn=()=>isCB()&&LS.get('nfOn',true),nfSnd=()=>LS.get('nfSnd',true),nfAll=()=>LS.get('nfAll',false);
+const nfBoot=Date.now(),nfLast={};let nfCtx=null,nfBingT=0;
+function bing(){if(!nfSnd()||Date.now()-nfBingT<1200)return;nfBingT=Date.now();try{nfCtx=nfCtx||new (window.AudioContext||window.webkitAudioContext)();if(nfCtx.state!=='running')nfCtx.resume();const t=nfCtx.currentTime;[[1318.5,0],[1760,.13]].forEach(([f,d])=>{const o=nfCtx.createOscillator(),g=nfCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(.16,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.connect(g);g.connect(nfCtx.destination);o.start(t+d);o.stop(t+d+1)})}catch(e){}}
+function notify(title,body,p,go){if(!nfOn())return;bing();
+  let box=document.getElementById('nfbox');if(!box){box=document.createElement('div');box.id='nfbox';box.setAttribute('aria-live','polite');document.body.appendChild(box)}
+  const el=document.createElement('div');el.className='nfpop';el.innerHTML=`${p?avFor(p,'s'):'<div class="av s">🔔</div>'}<div class="nft"><b>${esc(title)}</b><span>${esc(body)}</span></div><button type="button" class="nfx" aria-label="Close">✕</button>`;
+  el.onclick=e=>{el.remove();if(!e.target.closest('.nfx')&&go)go()};box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},6000);
+  try{if(document.visibilityState!=='visible'&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification(title,{body,tag:'concord-'+title,silent:true});n.onclick=()=>{try{window.focus()}catch(_){}n.close();if(go)go()}}}catch(_){}}
+function nfChan(ch){if(!nfOn()||!me)return;const l=cache[ch]||[];const since=Math.max(nfBoot,nfLast[ch]||0);let top=since;
+  for(const m of l){if(!m||!(m.ts>since))continue;top=Math.max(top,m.ts);if(isMine(m)||m.a==='helperbot3000')continue;const looking=ch===cur&&mode==='server'&&document.visibilityState==='visible';if(looking)continue;
+    if(!nfAll()&&!mentions(m.t,m.a))continue;const p=prof(m.a)||normP({name:m.n||'Someone'});notify((mentions(m.t,m.a)?'@ ':'')+dn(p)+' in #'+ch,String(m.t||(m.img?'📷 sent a picture':'sent something')).slice(0,140),p,()=>{if(mode!=='server')switchCh(ch);else switchCh(ch)})}
+  nfLast[ch]=top}
+function nfDm(id){if(!nfOn())return;const k='dm:'+id,since=Math.max(nfBoot,nfLast[k]||0);let top=since,got=null;
+  for(const m of (inOf(id)||[])){if(!(m.ts>since))continue;top=Math.max(top,m.ts);got=m}nfLast[k]=top;if(!got)return;
+  const looking=(got.g?mode==='group':mode==='dm'&&dmWith===id)&&document.visibilityState==='visible';if(looking)return;const p=prof(id)||anonP(id);
+  notify(got.g?'New group message':dn(p),got.g?dn(p)+' sent a message in a group chat':'💬 sent you a message',p,()=>{if(!got.g)openDm(id)})}
 function onData(ch){
+  try{nfChan(ch)}catch(_){}
   (cache[ch]||[]).sort((a,b)=>a.ts-b.ts);try{aiScan(ch)}catch(_){}
   if(ch===cur&&mode==='server'){renderFeed();if(document.visibilityState==='visible')markSeen()}
   renderChans();
@@ -1977,7 +2016,7 @@ function renderMembers(){
   const hgroups=[CO,...roles()].filter(r=>r.hoist).map(r=>({r,list:[]}));for(const g of hgroups){g.list=chat.filter(x=>{const h=rolesOf(x.id).find(y=>y.hoist);return h&&h.id===g.r.id});}chat=chat.filter(x=>!rolesOf(x.id).some(y=>y.hoist));
   const row=r=>{const p=prof(r.id)||normP({name:r.s&&r.s.name,color:r.s&&r.s.color});const st=r.off?'offline':inGame(r.s.where)?'game':(r.you&&me.status==='invisible'?'invisible':r.s.status||'online');
     const sub=r.off?(dupN(r.id)?`<small>@${esc(p.username)}</small>`:''):dupN(r.id)?`<small>@${esc(p.username)}</small>`:inGame(r.s.where)?'<small class="g">Playing '+GAMES[r.s.where]+'</small>':(r.you?V.vc:r.s.vc)?`<small style="color:#23a55a">🔊 In ${esc(vname(r.you?V.vc:r.s.vc))}</small>`:(r.you?V.gc:r.s.gc)?'<small style="color:#23a55a">📞 In a call</small>':`<small>${esc(p.cstat||(r.s.ch?'in #'+r.s.ch:'Online'))}</small>`;
-    return `<button class="mem ${r.off?'off':''}" data-prof="${esc(r.id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b style="color:${esc(nameColor(r.id,'inherit'))}">${esc(dn(p))}${isOwnerId(r.id)?' '+CROWN:''}${punOf(r.id)?' ⏱':''}${r.you?'<span class="you">you</span>':''}</b>${sub}</div></button>`};
+    return `<button class="mem ${r.off?'off':''}" data-prof="${esc(r.id)}" style="width:100%;text-align:left">${avFor(p,'s',st)}<div><b class="${nmCls(p)}" style="color:${esc(nameColor(r.id,'inherit'))}">${esc(dn(p))}${isOwnerId(r.id)?' '+CROWN:''}${punOf(r.id)?' ⏱':''}${r.you?'<span class="you">you</span>':''}</b>${sub}</div></button>`};
   const botRow=botCfg().on?`<div class="cat">Bots — ${aiOn()?2:1}</div><button class="mem" data-prof="${BOT}" style="width:100%;text-align:left">${avFor(BOTP,'s','online')}<div><b style="color:${esc(nameColor(BOT,'inherit'))}">${esc(botName())} <span class="bottag">✓ BOT</span></b><small>${botPowerless()?'⚠️ Needs a role to moderate':'Keeping things safe'}</small></div></button>`:'';
   $('#members').innerHTML=botRow+aiRowHtml(!!botRow)+(game.length?`<div class="cat">In Bloxro — ${game.length}</div>`+game.map(row).join(''):'')+(game2.length?`<div class="cat">In Sunday Night Misery — ${game2.length}</div>`+game2.map(row).join(''):'')+Object.keys(ARCADE).map(k=>{const l=rows.filter(r=>r.s.where===k).sort(byOwner);return l.length?`<div class="cat">In ${GAMES[k]} — ${l.length}</div>`+l.map(row).join(''):''}).join('')+hgroups.filter(g=>g.list.length).map(g=>`<div class="cat"><i class="rdot" style="background:${esc(g.r.color)}"></i>${esc(g.r.name)} — ${g.list.length}</div>`+g.list.map(row).join('')).join('')+`<div class="cat">Online — ${chat.length}</div>`+chat.map(row).join('')+(off.length?`<div class="cat">Offline — ${off.length}</div>`+off.sort(byOwner).map(row).join(''):'')+(room?'':'<div class="cat" style="font-weight:400">Live presence connects when the page is opened on claude.ai.</div>');
 }
@@ -2036,7 +2075,7 @@ function syncDmSubs(){
 const convo=id=>[...dmOut.filter(m=>m.to===id&&!m.g&&!m.rep),...inOf(id).filter(m=>!m.g&&!hiddenMsg(m))].sort((a,b)=>a.ts-b.ts);
 const unreadDm=id=>inOf(id).filter(m=>!m.g&&m.ts>(dmSeen[id]||0)).length;
 function markDmSeen(){if(mode!=='dm'||!dmWith)return;const l=inOf(dmWith).filter(m=>!m.g);const last=l.length?Math.max(...l.map(m=>m.ts)):0;if(last>(dmSeen[dmWith]||0)){dmSeen[dmWith]=last;LS.set('dmSeen',dmSeen)}}
-function onDm(id){gVer++;if(mode==='group'){renderFeed();if(document.visibilityState==='visible')markGrpSeen()}if(mode==='dm'&&dmWith===id){renderFeed();if(document.visibilityState==='visible')markDmSeen()}renderChans()}
+function onDm(id){gVer++;try{nfDm(id)}catch(_){}if(mode==='group'){renderFeed();if(document.visibilityState==='visible')markGrpSeen()}if(mode==='dm'&&dmWith===id){renderFeed();if(document.visibilityState==='visible')markDmSeen()}renderChans()}
 async function sendDm(to,text,extra){text=text.trim().slice(0,1000);if((!text&&!extra)||!me||!canSend())return;if(!canDm(to)){showBanner(iBlocked(to)?'You blocked this person. Unblock them to send messages.':'This person only accepts DMs from friends. Send them a friend request first!');return}if(!dmReady()){showBanner('Sign in on claude.ai to send DMs.');return}
   const m={id:Date.now().toString(36)+rid().slice(0,4),a:uid,n:me?dn(me):'',to,t:text,ts:Date.now(),...(extra||{})};
   try{await db.doc('dms/'+uid+'/m/'+m.id).set(m)}catch(e){showBanner('DM did not send: ask the owner to share Concord with you as a contributor.')}}
@@ -2060,7 +2099,7 @@ function setHeader(){
 $('#grpBtn').onclick=()=>openGroupEditor(grpWith);
 $('#hTitle').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
 function dmRow(id,extra){const p=prof(id)||anonP(id);const un=unreadDm(id);const st=statusOf(id);
-  return `<button class="ch dmrow ${mode==='dm'&&dmWith===id?'on':''} ${un?'unread':''}" data-dm="${esc(id)}">${avFor(p,'s',st)}<span class="dmn"><b>${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b>${extra?`<small>${extra}</small>`:''}</span>${un?`<span class="badge">${un}</span>`:''}</button>`}
+  return `<button class="ch dmrow ${mode==='dm'&&dmWith===id?'on':''} ${un?'unread':''}" data-dm="${esc(id)}">${avFor(p,'s',st)}<span class="dmn"><b class="${nmCls(p)}">${esc(dn(p))}${isOwnerId(id)?' '+CROWN:''}</b>${extra?`<small>${extra}</small>`:''}</span>${un?`<span class="badge">${un}</span>`:''}</button>`}
 function renderDmNav(){
   $('#srvName').textContent='Direct messages';
   const inc=incomingReqs().length;
