@@ -661,6 +661,13 @@ html{overflow:hidden}
 #arc .hn-tip{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);text-align:center;z-index:2;color:#fff;text-shadow:0 2px 4px #000;min-width:240px}#arc .hn-tip b{font-size:18px}#arc .hn-pb{height:14px;margin:6px auto 0;width:240px}#arc .hn-pb i{display:block;height:100%;background:#ffcc66}
 #arc .hn-red{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#c0101099 100%);transition:opacity .3s;z-index:1}
 #arc .hn-res{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;z-index:3;background:#120c1cee;border-radius:16px;padding:16px 26px}#arc .hn-res b{display:block;font:400 32px Bungee,Fredoka,sans-serif;color:#9fffb0}#arc .hn-res.k b{color:#ff5a5a}#arc .hn-res span{color:#e6dcff}
+#arc .hn-kb{position:absolute;left:50%;top:146px;transform:translateX(-50%);width:min(340px,70vw);background:#120c1ce0;border-radius:12px;padding:6px 12px 8px;z-index:2;color:#fff;text-align:center}#arc .hn-kb b{font-size:14px}#arc .hn-kb div{position:relative;height:18px;border-radius:9px;background:#2a2433;margin-top:4px;overflow:hidden}#arc .hn-kb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff3a3a,#ffd23f);transition:width .2s}#arc .hn-kb span{position:relative;font:700 12px/18px Fredoka,sans-serif;text-shadow:0 1px 2px #000}#arc .hn-kb.ko i{background:#6a6a7a}
+#arc .hn-hpn{font:700 22px/1.1 Fredoka,sans-serif;margin-top:4px}#arc .hn-hpn small{font-size:13px;opacity:.7;display:inline}#arc .hn-item small,#arc .hn-pts small{display:inline}#arc .hn-hb{height:10px;border-radius:5px;background:#2a2433;margin:4px 0 6px;overflow:hidden}#arc .hn-hb i{display:block;height:100%;background:linear-gradient(90deg,#ff3a3a,#ff8a5a);transition:width .2s}#arc .hn-hb.s i{background:linear-gradient(90deg,#3ccf6e,#9fff7a)}
+#arc .hn-item{margin-top:6px;font-size:14px;background:#ffffff12;border-radius:8px;padding:4px 8px}#arc .hn-item small{opacity:.7}#arc .hn-pts{margin-top:6px;font:700 14px Fredoka,sans-serif;color:#e0d0ff}#arc .hn-pts small{font-weight:500;opacity:.7}
+#arc .hn-lob{position:absolute;left:50%;top:108px;transform:translateX(-50%);background:#120c1ce0;color:#fff;border-radius:10px;padding:6px 14px;z-index:2;white-space:nowrap;font-size:14px}#arc .hn-lob span{opacity:.7}
+#arc .hn-earn{margin-top:10px;font:700 18px Fredoka,sans-serif;color:#e0d0ff}#arc .hn-earn small{display:block;font:500 13px Fredoka,sans-serif;opacity:.75}#arc .hn-earn.none{color:#aaa}
+#arc .hn-dark{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,#000a 0,#000 60%);transition:opacity .4s;z-index:1}
+#arc .hn-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}#arc .hn-sh{display:flex;flex-direction:column;gap:3px;text-align:left;background:#fff;border:2px solid #e4d8c0;border-radius:12px;padding:10px;font:inherit;color:#20302b;cursor:pointer}#arc .hn-sh b{font-size:15px}#arc .hn-sh span{font-size:12px;color:#5a4a7a;font-weight:700}#arc .hn-sh small{font-size:12px;color:#6a6a6a;line-height:1.3}#arc .hn-sh em{font-style:normal;font-weight:700;margin-top:4px;color:#7a1fd1}#arc .hn-sh.on{border-color:#3ccf6e;background:#effff2}#arc .hn-sh.on em{color:#1f8a3a}#arc .hn-sh:disabled{opacity:.55;cursor:default}#arc .hn-how{font-size:14px;color:#5a5a5a}
 /* last frog hopping */
 #arc.g-hop{--pan:#e9f3ff;--go:#5b4fd0}#arc .a-view.dry:after{content:"";position:absolute;inset:0;background:#ff8a2b3d;pointer-events:none}#arc .h-lob,#arc .h-top{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:#2a2464e0;border-radius:12px;padding:8px 18px;text-align:center;z-index:2;white-space:nowrap}#arc .h-lob b{display:block;font:400 22px Bungee,Fredoka,sans-serif}#arc .h-lob span{white-space:normal}#arc .h-top b{font-size:20px;color:#ffe066}#arc .h-top span{margin-left:12px}#arc .h-top .hot{color:#ffb46b}#arc .h-tip{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);font-size:20px;text-shadow:0 2px 5px #000}
 #arc .h-life{position:absolute;left:12px;bottom:max(12px,env(safe-area-inset-bottom));width:240px;z-index:2}#arc .h-b{height:24px;border-radius:7px;background:#2a2464d9;margin-top:5px;position:relative;overflow:hidden}#arc .h-b i{display:block;height:100%;background:#43b85c}#arc .h-b.sh i{background:#3f8fe0}#arc .h-b span{position:absolute;left:10px;top:0;line-height:24px;font-size:14px;text-shadow:0 1px 2px #000}
@@ -680,20 +687,20 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=4.9.0"></script>
-<script src="snm.js?v=4.9.0"></script>
-<script src="arcade.js?v=4.9.0"></script>
-<script src="pond.js?v=4.9.0"></script>
-<script src="tides.js?v=4.9.0"></script>
-<script src="hop.js?v=4.9.0"></script>
-<script src="hollow.js?v=4.9.0"></script>
-<script src="rng.js?v=4.9.0"></script>
+<script src="web-backend.js?v=5.0.0"></script>
+<script src="snm.js?v=5.0.0"></script>
+<script src="arcade.js?v=5.0.0"></script>
+<script src="pond.js?v=5.0.0"></script>
+<script src="tides.js?v=5.0.0"></script>
+<script src="hop.js?v=5.0.0"></script>
+<script src="hollow.js?v=5.0.0"></script>
+<script src="rng.js?v=5.0.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='4.9.0';
+const VERSION='5.0.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -1268,7 +1275,7 @@ const ARCADE={
  pond:{c:'#7a4fb0',d:'#4b2d78',t:'Build a world together',art:'<rect width="240" height="92" fill="#a5e6ee"/><rect y="62" width="240" height="30" fill="#8a5f7d"/><rect y="56" width="240" height="12" fill="#3fae8f"/><g><rect x="30" y="30" width="26" height="26" fill="#e8b56a"/><rect x="56" y="30" width="26" height="26" fill="#d3f4ff"/><rect x="82" y="30" width="26" height="26" fill="#e8b56a"/><path d="M22 30h94L98 10H40z" fill="#c9604f"/></g><rect x="160" y="24" width="10" height="32" fill="#5d7f86"/><rect x="142" y="4" width="46" height="28" rx="4" fill="#ff9ecb"/><rect x="204" y="44" width="16" height="16" fill="#ffd76a"/>'},
  tides:{c:'#0d7f94',d:'#075063',t:'Fruit powers, islands, bosses',art:'<rect width="240" height="92" fill="#9fe6f2"/><rect y="58" width="240" height="34" fill="#2fb4c9"/><ellipse cx="70" cy="62" rx="58" ry="12" fill="#ffe6b0"/><ellipse cx="70" cy="56" rx="40" ry="9" fill="#7ed67a"/><path d="M68 56q2-24 10-36" stroke="#a7744c" stroke-width="5" fill="none"/><path d="M78 20q-20-10-30 4 16-4 30-4zm0 0q22-12 32 6-16-6-32-6zm0 0q-10 8-8 20 8-8 8-20z" fill="#3fb56a"/><circle cx="166" cy="40" r="15" fill="#ff8a2b"/><circle cx="161" cy="35" r="5" fill="#ffe08a"/><path d="M166 26q2-9 12-8-2 9-12 8z" fill="#5fd35a"/>'},
  hop:{c:'#5b4fd0',d:'#2f2782',t:'14 frogs land, 1 keeps hopping',art:'<rect width="240" height="92" fill="#b9e6ff"/><path d="M0 70q60-26 120-6t120-6v34H0z" fill="#68c283"/><rect x="170" y="0" width="70" height="92" fill="#ff9a3c" opacity=".5"/><ellipse cx="80" cy="16" rx="30" ry="8" fill="#5fce7a"/><path d="M58 20l16 22M102 20L86 42" stroke="#2f2782" stroke-width="2"/><circle cx="72" cy="42" r="6" fill="#ff8a5c"/><circle cx="88" cy="42" r="6" fill="#ff8a5c"/><ellipse cx="80" cy="50" rx="14" ry="10" fill="#ff8a5c"/><circle cx="72" cy="42" r="2" fill="#14201d"/><circle cx="88" cy="42" r="2" fill="#14201d"/><rect x="136" y="46" width="26" height="24" fill="#d99f62"/>'},
- hollow:{c:'#2a1838',d:'#0c0712',t:'1 Hollow hunts, frogs light lanterns',art:'<rect width="240" height="92" fill="#0a0d1a"/><circle cx="200" cy="18" r="10" fill="#dfe6ff"/><path d="M0 74q60-10 120-2t120-4v24H0z" fill="#16271c"/><rect x="40" y="36" width="3" height="40" fill="#2b2b30"/><rect x="40" y="36" width="12" height="2" fill="#2b2b30"/><rect x="48" y="38" width="7" height="9" fill="#ffcc66"/><circle cx="51" cy="43" r="14" fill="#ffcc66" opacity=".18"/><path d="M150 30c-10 0-15 8-15 18v30h30V48c0-10-5-18-15-18z" fill="#140d1c"/><ellipse cx="150" cy="44" rx="8" ry="10" fill="#e6dfcf"/><circle cx="146.5" cy="43" r="2" fill="#ff2a2a"/><circle cx="153.5" cy="43" r="2" fill="#ff2a2a"/><circle cx="95" cy="70" r="7" fill="#5fd35a"/><circle cx="92" cy="64" r="3" fill="#5fd35a"/><circle cx="98" cy="64" r="3" fill="#5fd35a"/>'}};
+ hollow:{c:'#2a1838',d:'#0c0712',t:'5 killers, 6 frogs, 4 maps',art:'<rect width="240" height="92" fill="#0a0d1a"/><circle cx="200" cy="18" r="10" fill="#dfe6ff"/><path d="M0 74q60-10 120-2t120-4v24H0z" fill="#16271c"/><rect x="40" y="36" width="3" height="40" fill="#2b2b30"/><rect x="40" y="36" width="12" height="2" fill="#2b2b30"/><rect x="48" y="38" width="7" height="9" fill="#ffcc66"/><circle cx="51" cy="43" r="14" fill="#ffcc66" opacity=".18"/><path d="M150 30c-10 0-15 8-15 18v30h30V48c0-10-5-18-15-18z" fill="#140d1c"/><ellipse cx="150" cy="44" rx="8" ry="10" fill="#e6dfcf"/><circle cx="146.5" cy="43" r="2" fill="#ff2a2a"/><circle cx="153.5" cy="43" r="2" fill="#ff2a2a"/><circle cx="95" cy="70" r="7" fill="#5fd35a"/><circle cx="92" cy="64" r="3" fill="#5fd35a"/><circle cx="98" cy="64" r="3" fill="#5fd35a"/>'}};
 const arcCard=(k,l)=>`<div class="gamecard ar" style="background:linear-gradient(160deg,${ARCADE[k].c},${ARCADE[k].d})"><svg class="art" viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice">${ARCADE[k].art}</svg><div class="gc"><b>${GAMES[k]}</b><small>${l.length?l.length+' playing now':'Multiplayer · '+ARCADE[k].t}</small><div class="gplayers">${l.slice(0,8).map(p=>avFor(prof(p.s.id)||normP({name:p.s.name,color:p.s.color}),'xs')).join('')}</div><button class="playbtn" data-arc="${k}">Play</button></div></div>`;
 function renderServerNav(){
   const bp=bloxPlayers(),sp=livePeers().filter(p=>p.s.where==='snm');$('#srvName').textContent=srv.name;
