@@ -132,6 +132,7 @@ html{overflow:hidden}
 .av[data-bd=galaxy]::before{background:conic-gradient(#2a0a5e,#7a3cff,#ff6bd6,#1b1446,#40c4ff,#2a0a5e);animation:bdspin 6s linear infinite;filter:drop-shadow(0 0 5px #9b6bff)}
 .av[data-bd=void]::before{background:conic-gradient(#000,#3b0066,#000,#00ffd0,#000);animation:bdspin 2.6s linear infinite reverse;filter:drop-shadow(0 0 5px #00ffd0)}
 @keyframes bdspin{to{transform:rotate(360deg)}}
+.avcover{background:linear-gradient(135deg,#1e1f22,#2b2d31);display:grid;place-items:center;min-height:120px}.avplay{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center;padding:12px}.avplay span{width:56px;height:56px;border-radius:50%;background:#5865f2;display:grid;place-items:center;font-size:24px;padding-left:4px;box-sizing:border-box;box-shadow:0 4px 14px #0007}.avplay b{font-size:14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.avplay small{color:#b5bac1}.avplay:hover span{filter:brightness(1.15)}.avgo{margin-top:4px}
 .mem.npl{position:relative;overflow:hidden;isolation:isolate;margin:2px 0;box-shadow:inset 0 0 0 1px #ffffff22}.mem.npl>*{position:relative;z-index:1}.mem.npl::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0008,#0002 70%,#0000);z-index:0;pointer-events:none}.mem.npl::before{z-index:0}.mem.npl b,.mem.npl small{text-shadow:0 1px 3px #000}.mem.npl b.nmx{text-shadow:none;filter:drop-shadow(0 1px 2px #000)}.mem.npl small{color:#eee}.mem.npl:hover{filter:brightness(1.12)}.mem.npl.off{opacity:.75}.npprev{width:100%;padding:4px 0}.npprev .mem{width:100%;pointer-events:none}.npprev .mem{gap:6px;padding:8px 6px;min-height:56px}.npprev .mem>div:last-child{min-width:0;flex:1}.npprev .av{width:30px!important;height:30px!important;font-size:13px!important;margin:0!important;flex:none}.npprev .mem b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:left}
 .vawrap{display:flex;flex-direction:column;align-items:center;gap:0}.viewas{background:#5865f2;color:#fff;font:700 13px Inter;padding:8px 14px;border-radius:10px 10px 0 0;width:min(340px,100%);text-align:center}.viewas+.pcard{border-top-left-radius:0;border-top-right-radius:0}
 .cropov{position:fixed;inset:0;z-index:10000;background:#000c;display:grid;place-items:center;padding:16px}.cropcard{background:var(--side,#2b2d31);color:var(--ink,#fff);border-radius:16px;padding:18px 20px;max-width:100%}.cropcard h3{margin:0 0 4px;font-size:20px}.cropcard p{margin:0 0 12px;color:var(--mute,#aaa);font-size:14px}.cropbox{border-radius:10px;overflow:hidden;outline:3px solid #fff;box-shadow:0 0 0 9999px #0006;touch-action:none;line-height:0;width:max-content;max-width:100%}.cropbox canvas{cursor:grab;touch-action:none}.cropbox canvas:active{cursor:grabbing}.cropzl{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.cropz{flex:1}.cropbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -705,20 +706,20 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=5.3.1"></script>
-<script src="snm.js?v=5.3.1"></script>
-<script src="arcade.js?v=5.3.1"></script>
-<script src="pond.js?v=5.3.1"></script>
-<script src="tides.js?v=5.3.1"></script>
-<script src="hop.js?v=5.3.1"></script>
-<script src="hollow.js?v=5.3.1"></script>
-<script src="rng.js?v=5.3.1"></script>
+<script src="web-backend.js?v=5.4.0"></script>
+<script src="snm.js?v=5.4.0"></script>
+<script src="arcade.js?v=5.4.0"></script>
+<script src="pond.js?v=5.4.0"></script>
+<script src="tides.js?v=5.4.0"></script>
+<script src="hop.js?v=5.4.0"></script>
+<script src="hollow.js?v=5.4.0"></script>
+<script src="rng.js?v=5.4.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='5.3.1';
+const VERSION='5.4.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -1786,9 +1787,11 @@ const dmSeenImg=new Set(),repDone=new Set(LS.get('repDone',[]));
 const AV_RE=/^(video\/(mp4|webm|quicktime|ogg)|audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|ogg|wav|x-wav|wave|webm|flac|x-flac))$/;
 const avOn=()=>srv.av!==false;
 const kindWord=a=>a&&a.k==='v'?'video':a&&a.k==='a'?'sound':'picture';
+const avOk=new Set();
 function mediaBox(a,u,cls,attrs,ref,zoom){const k=a.k;
-  if(k==='a')return `<div class="attaud ${cls||''}" ${attrs||''}><span class="audic">🔊</span><div class="audin"><b>${esc(a.nm||'Sound')}</b>${u?`<audio controls preload="metadata" src="${u}"></audio>`:'<span class="attload">Loading sound…</span>'}</div></div>`;
-  const inner=k==='v'?(u?`<video controls playsinline preload="metadata" src="${u}"></video>`:'<span class="attload">Loading video…</span>'):(u?`<img src="${u}" alt="Attached picture" ${zoom?`data-zoom="${esc(ref)}"`:''}>`:'<span class="attload">Loading image…</span>');
+  if(k&&u&&!avOk.has(ref||a.u)){const R=esc(ref||a.u);return k==='a'?`<div class="attaud ${cls||''}" ${attrs||''}><span class="audic">🔊</span><div class="audin"><b>${esc(a.nm||'Sound')}</b><button type="button" class="sbtn go avgo" data-avok="${R}" data-avk="a">🎧 Listen</button></div></div>`:`<div class="attimg avcover ${cls||''}" ${attrs||''} style="aspect-ratio:${(+a.w||16)}/${(+a.h||9)};max-width:min(100%,${Math.min(picW(),2*(+a.w||picW()))}px)"><button type="button" class="avplay" data-avok="${R}" data-avk="v"><span>▶</span><b>${esc(a.nm||'Video')}</b><small>Tap to watch</small></button></div>`}
+  if(k==='a')return `<div class="attaud ${cls||''}" ${attrs||''}><span class="audic">🔊</span><div class="audin"><b>${esc(a.nm||'Sound')}</b>${u?`<audio controls preload="metadata" data-avref="${esc(ref||a.u)}" src="${u}"></audio>`:'<span class="attload">Loading sound…</span>'}</div></div>`;
+  const inner=k==='v'?(u?`<video controls playsinline preload="metadata" data-avref="${esc(ref||a.u)}" src="${u}"></video>`:'<span class="attload">Loading video…</span>'):(u?`<img src="${u}" alt="Attached picture" ${zoom?`data-zoom="${esc(ref)}"`:''}>`:'<span class="attload">Loading image…</span>');
   return `<div class="attimg ${cls||''}" ${attrs||''} style="aspect-ratio:${(+a.w||4)}/${(+a.h||3)};max-width:min(100%,${Math.min(picW(),2*(+a.w||picW()))}px)">${inner}</div>`}
 function dmImgHtml(m){const a=m.img;if(!a||typeof a.u!=='string')return '';if(!srv.dmPics)return '<div class="attnote">🖼 Pictures in DMs are turned off</div>';if(a.k&&!avOn())return '<div class="attnote">🔇 Sounds &amp; videos are turned off</div>';
   const mine=m.a===myId(),u=picUrl(a.u),open=mine||dmSeenImg.has(m.id);
@@ -1811,17 +1814,27 @@ function imgHtml(m){const a=m.img;if(!a||typeof a.u!=='string')return '';const r
   if(hasPerm(myId(),'approve'))return box(pic,'pend')+`<div class="attnote">🕓 Needs approval <button type="button" class="sbtn go" data-appr="1" data-ref="${esc(ref)}">Approve</button><button type="button" class="sbtn red" data-appr="0" data-ref="${esc(ref)}">Reject</button></div>`;
   if(m.a===myId())return box(pic,'pend')+'<div class="attnote">🕓 Waiting for approval. Only you can see it for now.</div>';
   return '<div class="attnote">🕓 '+WW+' waiting for approval</div>'}
-async function sendAttachment(file){
+const AV_EXT={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',flac:'audio/flac',opus:'audio/ogg',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+function fixType(f){const ext=(String(f.name||'').split('.').pop()||'').toLowerCase(),t=AV_EXT[ext];if(!t||AV_RE.test(f.type)||/^image\//.test(f.type))return f;try{return new File([f],f.name,{type:t})}catch(e){return f}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-avok]');if(!b)return;e.preventDefault();e.stopPropagation();const ref=b.dataset.avok,k=b.dataset.avk;
+  if(!confirm(k==='v'?'🎬 Are you sure you want to watch?':'🎧 Are you sure you want to listen?'))return;avOk.add(ref);
+  const go=()=>{const el=[...document.querySelectorAll('[data-avref]')].find(x=>x.dataset.avref===ref);if(el){try{const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}};
+  const u=picUrl(ref);if(!u){renderFeed(false);setTimeout(go,60);return}
+  if(k==='a'){const au=document.createElement('audio');au.controls=true;au.src=u;au.dataset.avref=ref;b.replaceWith(au)}
+  else{const box=b.closest('.avcover');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=u;v.dataset.avref=ref;box.classList.remove('avcover');box.innerHTML='';box.appendChild(v)}
+  go()},true);
+async function sendAttachment(file){file=fixType(file);
   if(!me||!canSend())return;const why=attWhy();if(why){showBanner(why);return}if(mode==='server'&&!slowOk(cur))return;
   const lim=!medBytes()?(isOwner?1048576:0):Math.max(medBytes(),hasPerm(myId(),'biggif')?4194304:0,isOwner?1048576:0);if(!lim){showBanner('📎 The owner turned off picture uploads.');return}
   const isAV=AV_RE.test(file.type);if(isAV&&!avOn()){showBanner('🔇 The owner turned off sounds & videos.');return}
+  const lim2=isAV?(isOwner||siteBoss()?10485760:Math.max(lim,5242880)):lim;
   if(!isAV&&!/^image\/(png|jpeg|gif|webp)$/.test(file.type)){showBanner('📎 Pick a picture, GIF, video (MP4, WebM, MOV) or sound (MP3, WAV, M4A, OGG).');return}
   const ch=cur,text=ta.value,md=mode,to=dmWith,gk=grpWith;let w=800,h=600;const k=/^video/.test(file.type)?'v':/^audio/.test(file.type)?'a':'';
-  if(k&&file.size>lim){showBanner('📎 That '+(k==='v'?'video':'sound')+' is too big. Pick one under '+fmtSize(lim)+'.'+(isOwner?' (Change the max in Server settings.)':''));return}
+  if(k&&file.size>lim2){showBanner('📎 That '+(k==='v'?'video':'sound')+' is too big. Pick one under '+fmtSize(lim2)+'.');return}
   if(k==='v'){const d=await probeVideo(file);w=d.w;h=d.h}else if(k==='a'){w=1;h=1}
   else try{const bmp=await createImageBitmap(file);w=bmp.width;h=bmp.height;if(file.type!=='image/gif'){const k=Math.min(1,960/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))}}catch(e){if(file.type!=='image/gif'){showBanner('📎 That picture couldn’t be opened.');return}}
   showBanner(file.size>4194304?'⚠️ Big file! Uploading can take up to a minute. Don’t close Concord until it’s done.':'📎 Uploading…');
-  try{const ref=await uploadImg(file,w,h,lim,pc=>showBanner((file.size>4194304?'⚠️ Big file, keep Concord open… ':'📎 Uploading… ')+pc+'%'));ta.value='';grow();const ex={img:k?{u:ref,w,h,k,nm:String(file.name||'').replace(/\.[a-z0-9]+$/i,'').slice(0,60)||(k==='v'?'Video':'Sound')}:{u:ref,w,h}};if(md==='dm')await sendDm(to,text,ex);else if(md==='group')await sendGroup(gk,text,ex);else await sendMsg(ch,text,false,ex);$('#banner').classList.add('hide')}
+  try{const ref=await uploadImg(file,w,h,k?lim2:lim,pc=>showBanner((file.size>4194304?'⚠️ Big file, keep Concord open… ':'📎 Uploading… ')+pc+'%'));ta.value='';grow();const ex={img:k?{u:ref,w,h,k,nm:String(file.name||'').replace(/\.[a-z0-9]+$/i,'').slice(0,60)||(k==='v'?'Video':'Sound')}:{u:ref,w,h}};if(md==='dm')await sendDm(to,text,ex);else if(md==='group')await sendGroup(gk,text,ex);else await sendMsg(ch,text,false,ex);$('#banner').classList.add('hide')}
   catch(err){showBanner('📎 '+((err&&err.message)||'Upload failed.'))}}
 function probeVideo(file){return new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(file);let done=false;const fin=(w,h)=>{if(done)return;done=true;URL.revokeObjectURL(u);res({w:w||16,h:h||9})};v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>fin(v.videoWidth,v.videoHeight);v.onerror=()=>fin();setTimeout(()=>fin(),5000);v.src=u})}
 function attWhy(){if(mode==='server')return '';if(!srv.dmPics)return '📎 The owner turned off pictures in DMs.';if(mode==='dm'&&relation(dmWith)!=='friend')return '📎 You can only send pictures to friends.';if(mode==='group'&&!groups()[grpWith])return '📎 Can’t send here.';if(mode==='friends')return '📎 Open a chat first.';return ''}
