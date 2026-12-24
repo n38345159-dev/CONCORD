@@ -715,20 +715,20 @@ html{overflow:hidden}
 
 <script src="vendor/nostr.bundle.js?v=2.26.1"></script>
 <script src="vendor/pq.min.js?v=0.8.0"></script>
-<script src="web-backend.js?v=5.9.2"></script>
-<script src="snm.js?v=5.9.2"></script>
-<script src="arcade.js?v=5.9.2"></script>
-<script src="pond.js?v=5.9.2"></script>
-<script src="tides.js?v=5.9.2"></script>
-<script src="hop.js?v=5.9.2"></script>
-<script src="hollow.js?v=5.9.2"></script>
-<script src="rng.js?v=5.9.2"></script>
+<script src="web-backend.js?v=5.10.0"></script>
+<script src="snm.js?v=5.10.0"></script>
+<script src="arcade.js?v=5.10.0"></script>
+<script src="pond.js?v=5.10.0"></script>
+<script src="tides.js?v=5.10.0"></script>
+<script src="hop.js?v=5.10.0"></script>
+<script src="hollow.js?v=5.10.0"></script>
+<script src="rng.js?v=5.10.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('concord:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('concord:'+k,JSON.stringify(v))}catch(e){}}};
-const VERSION='5.9.2';
+const VERSION='5.10.0';
 /* No tap zooming. Phones can ignore the page's "don't zoom" rules, so the page takes the taps itself: the phone's own tap
    (and its double-tap zoom) is cancelled, and a normal click is sent to the button instead. */
 (()=>{const vv=window.visualViewport,GAME='#game,#snm,#arc',NATIVE='input,select,textarea,label,a,video,audio,iframe,summary,[contenteditable]',downs=new Map();let lastEnd=0,lastFix=0;
@@ -1118,13 +1118,32 @@ function dbgWhy(r,up){const own=r.reason?' It said: “'+r.reason+'”.':'';
   if(r.never)w=r.took>8000?'It never answered. That server is probably down or super busy.':'Couldn’t connect. That server may be down, or your wifi (like school wifi) or browser may be blocking it.';
   else w=({1000:'The server closed the connection normally.',1001:'The server is restarting or going away.',1006:'The connection dropped suddenly. The server or your internet cut out.',1008:'The server kicked us for breaking one of its rules, like sending too much.',1009:'The server said a message was too big.',1011:'The server had an error.',1012:'The server is restarting.',1013:'The server is too busy.'})[r.code]||'The server closed the connection.';
   return (r.st==='open'?'Working now. Last problem: ':'')+w+own+(up?' The others work, so your internet is OK.':'')}
-function dbgHtml(){const D=window.concordWeb.debug(),now=Date.now(),up=D.list.filter(r=>r.st==='open').length,n=D.list.length;
-  const sum=up===n?`All ${n} servers are connected. Everything is good!`:up?`${n-up} of the ${n} servers ${n-up===1?'isn’t':'aren’t'} connected. Chat still works, because it only needs 1.`:'No servers are connected, so messages can’t send or load right now.';
-  return `<div class="dbgsum"><b>${up}/${n} online</b><span>${sum}</span></div>${D.list.map(r=>{const ok=r.st==='open',c=ok?(r.msg?'warn':'ok'):r.st==='connecting'?'warn':'bad';
+/* 📬 the notification helper, checked like the chat servers (it counts in the #/# number when it's set up) */
+const NH={st:'off',since:Date.now(),ms:0,tries:0,drops:0,code:undefined,why:'',next:0,log:[]};
+function nhLog(t){NH.log.push({at:Date.now(),url:'📬 notification helper',t});if(NH.log.length>40)NH.log.shift()}
+async function nhProbe(){clearTimeout(NH.tm);const u=pushUrl();if(!u){if(NH.st!=='off'){NH.st='off';NH.since=Date.now()}NH.tm=setTimeout(nhProbe,15000);return}
+  if(NH.st==='off'){NH.st='connecting';NH.since=Date.now()}const t0=Date.now();NH.tries++;
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);const res=await fetch(u+'/vapid',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);if(!res.ok)throw {code:res.status};const j=await res.json().catch(()=>({}));if(!j.key)throw {code:res.status,bad:1};
+    NH.ms=Date.now()-t0;if(NH.st!=='open'){NH.since=Date.now();nhLog('connected ('+NH.ms+' ms)')}NH.st='open';NH.code=undefined;NH.why=''}
+  catch(e){NH.why=e&&e.name==='AbortError'?'timeout':e&&e.bad?'bad':e&&e.code?'http':'blocked';NH.code=e&&e.code;if(NH.st==='open')NH.drops++;if(NH.st!=='down'){NH.since=Date.now();nhLog(NH.why==='timeout'?'didn’t answer in time':NH.why==='http'?'answered with error '+NH.code:NH.why==='bad'?'answered, but it isn’t the Concord helper':'couldn’t connect')}NH.st='down'}
+  const wait=NH.st==='open'?60000:20000;NH.next=Date.now()+wait;NH.tm=setTimeout(nhProbe,wait);renderVer()}
+setTimeout(nhProbe,3000);
+function nhWhy(){if(NH.st==='off')return '';if(navigator.onLine===false)return 'Your device has no internet right now.';
+  const dev=pushActive()?' This device gets notifications when Concord is closed.':!pushSupported()?' This browser can’t get notifications when Concord is closed (but it can still send them to others).':sysNfState()!=='on'?' This device hasn’t allowed notifications yet, so it won’t get them when Concord is closed.':' This device isn’t signed up for them yet (Settings → My account → 🔔 Notifications).';
+  if(NH.st==='open')return 'Working. Notifications can be sent even when people have Concord closed.'+dev;
+  if(NH.st==='connecting')return 'Checking the notification helper for the first time.';
+  return (NH.why==='timeout'?'The notification helper didn’t answer in time. It may be busy, or your wifi is slow.':NH.why==='http'?'The notification helper answered with an error (code '+NH.code+'). The owner should check it on Cloudflare.':NH.why==='bad'?'That link answered, but it isn’t the Concord notification helper. The owner should check the link in 👑 Owner settings.':'Couldn’t reach the notification helper. Your wifi (like school wifi) may be blocking it, or it’s down.')+' Chat still works. Only notifications when Concord is closed are affected.'}
+function nhRow(now){if(NH.st==='off')return '';const ok=NH.st==='open',c=ok?'ok':NH.st==='connecting'?'warn':'bad';
+  const x=[ok?'Connected for '+dbgAgo(now-NH.since):NH.st==='connecting'?'Trying now':'Down for '+dbgAgo(now-NH.since)+(NH.next?', tries again in '+dbgAgo(Math.max(0,NH.next-now)):''),ok?NH.ms+' ms to answer':'',NH.tries+(NH.tries===1?' try':' tries'),NH.drops?NH.drops+(NH.drops===1?' drop':' drops'):'',!ok&&NH.code?'code '+NH.code:''].filter(Boolean).join(' · ');
+  return `<label>Notifications</label><div class="dbgrow ${c}"><b>📬 Notification helper<em>${ok?'Online':NH.st==='connecting'?'Connecting':'Offline'}</em></b><p>${esc(nhWhy())}</p><small>${esc(x)}</small></div>`}
+const nhOn=()=>NH.st!=='off',nhUp=()=>NH.st==='open'?1:0;
+function dbgHtml(){const D=window.concordWeb.debug(),now=Date.now(),up=D.list.filter(r=>r.st==='open').length,n=D.list.length,UP=up+nhUp(),N=n+(nhOn()?1:0);
+  const sum=(nhOn()&&NH.st!=='open'&&up?'The notification helper isn’t connected (see Notifications below). ':'')+(up===n?`All ${n} servers are connected. Everything is good!`:up?`${n-up} of the ${n} servers ${n-up===1?'isn’t':'aren’t'} connected. Chat still works, because it only needs 1.`:'No servers are connected, so messages can’t send or load right now.');
+  return `<div class="dbgsum"><b>${UP}/${N} online</b><span>${sum}</span></div>${D.list.map(r=>{const ok=r.st==='open',c=ok?(r.msg?'warn':'ok'):r.st==='connecting'?'warn':'bad';
     const x=[ok?'Connected for '+dbgAgo(now-r.since):r.st==='connecting'?'Trying now ('+dbgAgo(now-r.since)+')':'Down for '+dbgAgo(now-r.since)+(r.next?', tries again in '+dbgAgo(r.next-now):''),ok?r.ms+' ms to connect':'',r.tries+(r.tries===1?' try':' tries'),r.drops?r.drops+(r.drops===1?' drop':' drops'):'',!ok&&r.code!==undefined?'code '+r.code:''].filter(Boolean).join(' · ');
-    return `<div class="dbgrow ${c}"><b>${esc(dbgName(r.url))}<em>${ok?'Online':r.st==='connecting'?'Connecting':'Offline'}</em></b><p>${esc(dbgWhy(r,up))}</p><small>${esc(x)}</small></div>`}).join('')}
-  <label>What happened</label><div class="dbglog">${D.log.slice().reverse().map(l=>`<div><time>${new Date(l.at).toLocaleTimeString()}</time> <b>${esc(dbgName(l.url))}</b> ${esc(l.t)}</div>`).join('')||'Nothing yet.'}</div>`}
-function dbgText(){const D=window.concordWeb.debug(),now=Date.now(),up=D.list.filter(r=>r.st==='open').length;return ['Concord v'+VERSION+' · '+DEV.n+' · '+up+'/'+D.list.length+' online',...D.list.map(r=>dbgName(r.url)+': '+r.st+' for '+dbgAgo(now-r.since)+', tries '+r.tries+', drops '+r.drops+(r.code!==undefined?', last code '+r.code:'')+' - '+dbgWhy(r,up)),...D.log.map(l=>new Date(l.at).toLocaleTimeString()+' '+dbgName(l.url)+' '+l.t)].join('\n')}
+    return `<div class="dbgrow ${c}"><b>${esc(dbgName(r.url))}<em>${ok?'Online':r.st==='connecting'?'Connecting':'Offline'}</em></b><p>${esc(dbgWhy(r,up))}</p><small>${esc(x)}</small></div>`}).join('')}${nhRow(now)}
+  <label>What happened</label><div class="dbglog">${D.log.concat(NH.log).sort((a,b)=>a.at-b.at).slice().reverse().map(l=>`<div><time>${new Date(l.at).toLocaleTimeString()}</time> <b>${esc(dbgName(l.url))}</b> ${esc(l.t)}</div>`).join('')||'Nothing yet.'}</div>`}
+function dbgText(){const D=window.concordWeb.debug(),now=Date.now(),up=D.list.filter(r=>r.st==='open').length;return ['Concord v'+VERSION+' · '+DEV.n+' · '+(up+nhUp())+'/'+(D.list.length+(nhOn()?1:0))+' online',...(nhOn()?['Notification helper: '+NH.st+' for '+dbgAgo(now-NH.since)+', tries '+NH.tries+', drops '+NH.drops+(NH.code?', last code '+NH.code:'')+' - '+nhWhy()]:[]),...D.list.map(r=>dbgName(r.url)+': '+r.st+' for '+dbgAgo(now-r.since)+', tries '+r.tries+', drops '+r.drops+(r.code!==undefined?', last code '+r.code:'')+' - '+dbgWhy(r,up)),...D.log.map(l=>new Date(l.at).toLocaleTimeString()+' '+dbgName(l.url)+' '+l.t)].join('\n')}
 function dbgTick(){const b=$('#dbgBox');if(!b||tab!=='debug'||$('#settings').classList.contains('hide'))return;const l=b.querySelector('.dbglog'),y=l?l.scrollTop:0;b.innerHTML=dbgHtml();const m=b.querySelector('.dbglog');if(m)m.scrollTop=y;const c=$('#dbgCopy');if(c)c.dataset.copy=dbgText();renderVer()}
 setInterval(dbgTick,1000);
 function renderTabs(){const t=[['account','My account'],['profile','Profile'],['blox','Bloxro outfit']];if(isOwner&&!firstRun)t.push(['server','Server settings']);if(!firstRun)t.push(['shop','🪙 Shop']);if(!firstRun&&siteBoss())t.push(['owner','👑 Owner settings']);if(window.concordWeb)t.push(['debug','Debug']);$('#tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" role="tab">${l}</button>`).join('');const on=$('#tabs .on');if(on)$('#tabs').scrollLeft=on.offsetLeft-$('#tabs').offsetLeft-60}
@@ -1133,7 +1152,7 @@ function renderSettings(){
   renderTabs();const d=draft;let h='';
   $('#setSave').classList.toggle('hide',tab==='debug'||tab==='shop');
   if(tab==='owner'){h=`<div class="hint" style="margin-top:0">👑 These settings change Concord for <b>everyone</b>, on every server.</div><label>🔔 Notifications</label><div class="rolebox"><label class="swrow" style="margin-top:0!important"><span class="switch"><input type="checkbox" id="oNfAny" ${mSrv().nfAny?'checked':''}><i></i></span><span><b>Notifications on every device</b><small>Normally only Chromebooks get the *bing* and the popup. Turn this on and everyone gets them on every device: iPads, phones and computers too. People can still switch them off for themselves in My account.</small></span></label></div><label>📬 Notifications when Concord is closed</label><div class="rolebox"><div class="hint" style="margin-top:0">Paste the link of your <b>Cloudflare notification helper</b> here (it looks like <code>https://concord-push.yourname.workers.dev</code>). Then everyone who allows notifications gets them even when Concord is closed, like Discord. How to make one: open <b>push/README.md</b> in the Concord GitHub repo.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="oPush" placeholder="https://concord-push.yourname.workers.dev" value="${esc(mSrv().push||'')}" style="flex:1;min-width:220px" autocomplete="off" spellcheck="false"><button type="button" class="sbtn go" id="oPushSave">Save</button><button type="button" class="sbtn" id="oPushTest">🔌 Test the link</button></div><div class="hint" id="oPushStat"></div></div><div class="hint" id="oStat"></div>`}else if(tab==='shop'){h=shopHtml();
-  }else if(tab==='debug'){h=`<label>What does “${window.concordWeb.total}/${window.concordWeb.total} online” mean?</label><div class="hint" style="margin-top:0">The chat uses ${window.concordWeb.total} free servers run by other people. The number is how many <b>your</b> device is connected to, so your friends can see a different one.</div><div id="dbgBox">${dbgHtml()}</div><button type="button" class="sbtn" id="dbgCopy" data-copy="${esc(dbgText())}">Copy</button>`;
+  }else if(tab==='debug'){h=`<label>What does “${window.concordWeb.total+(nhOn()?1:0)}/${window.concordWeb.total+(nhOn()?1:0)} online” mean?</label><div class="hint" style="margin-top:0">The chat uses ${window.concordWeb.total} free servers run by other people${nhOn()?', plus 1 for notifications when Concord is closed (the 📬 notification helper)':''}. The number is how many <b>your</b> device is connected to, so your friends can see a different one.</div><div id="dbgBox">${dbgHtml()}</div><button type="button" class="sbtn" id="dbgCopy" data-copy="${esc(dbgText())}">Copy</button>`;
   }else if(tab==='account'){
     h=`${firstRun&&window.concordWeb?'<div class="haveacct">👋 <b>Already have a Concord account</b> on another device or browser? <button type="button" class="sbtn go" id="goKey">Log in with your key</button><div class="hint" style="margin:4px 0 0">Don’t make a second account! Use your login key to get your old one back.</div></div>':''}<label>Theme</label><div class="stat themes">${THEMES.map(([k,l])=>`<button type="button" data-thm="${k}" class="${LS.get('theme','dark')===k?'on':''}">${l}</button>`).join('')}</div>
     <label>Get the app</label>${getAppHtml()}
@@ -2059,6 +2078,7 @@ function useMyRing(f,inp){const done=m=>{showBanner(m);inp.value=''};if(f.size>1
     a.onerror=()=>done('That file isn’t a sound Concord can play. Try an MP3.');a.src=url};rd.readAsDataURL(f)}
 /* 📰 What's new — add a new entry at the TOP for every update (new / fix / gone) */
 const CHANGELOG=[
+ {v:'5.10.0',d:'Dec 24, 2026',t:'Notifications in Debug',i:[['new','📬 The “online” number under the version now counts the notification helper too, so 5/5 becomes 6/6.'],['new','🛠 Settings → Debug has a new “Notifications” section that shows if notifications when Concord is closed are working, and why not if they aren’t.']]},
  {v:'5.9.2',d:'Dec 24, 2026',t:'No more double notifications',i:[['fix','🔔 You only get ONE notification per message now (before, some messages showed up twice).'],['fix','💬 If one of the two said “sent you a message”, the one that shows the real text wins.']]},
  {v:'5.9.1',d:'Dec 24, 2026',t:'Notifications show the message',i:[['fix','💬 Notifications now show what people actually said, not just “sent you a message”.'],['fix','👥 Group chat notifications show the group name and who said what.'],['new','📬 Don’t want your DM text in notifications when Concord is closed? Turn it off in Settings → My account → Privacy.']]},
  {v:'5.9.0',d:'Dec 24, 2026',t:'The “What’s new” menu',i:[['new','📰 This menu! Every time Concord updates, it pops up and tells you what’s new, what got fixed and what got removed.'],['new','You can open it again any time: Settings → My account → 📰 What’s new.']]},
@@ -2204,7 +2224,7 @@ async function initRoom(){
   room.onPeers(ps=>{peers=Array.isArray(ps)?ps:Object.values(ps||{});renderMembers();renderChans();renderTyping();if(G)G.syncPeers(livePeers());if(ARC1&&ARCADE[where])ARC1.sync(livePeers())});
   pushPresence();
 }
-function renderVer(){const w=window.concordWeb;let st;if(w)st=w.relays()+'/'+w.total+' online';else if(typeof claude!=='undefined')st='claude.ai';else st='offline';$('#ver').innerHTML='v'+VERSION+'<small>'+esc(st)+'</small>'}
+function renderVer(){const w=window.concordWeb;let st;if(w)st=(w.relays()+nhUp())+'/'+(w.total+(nhOn()?1:0))+' online';else if(typeof claude!=='undefined')st='claude.ai';else st='offline';$('#ver').innerHTML='v'+VERSION+'<small>'+esc(st)+'</small>'}
 renderVer();setInterval(renderVer,3000);
 async function initUser(){
   try{assets=await claude.use('assets')}catch(e){assets=null}
